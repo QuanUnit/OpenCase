@@ -4,6 +4,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using Features.Inventory.Services;
 using Features.Inventory.UI.Panels;
+using Features.Inventory.UI.Presenters;
 using Features.Skins.Data;
 using Features.Skins.Services;
 using Features.Upgrade.Configs;
@@ -13,7 +14,6 @@ using Features.Upgrade.UI.Panels;
 using Features.Wallet.Services;
 using QCore.UISystem.Presenters;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace Features.Upgrade.UI.Presenters
 {
@@ -27,6 +27,7 @@ namespace Features.Upgrade.UI.Presenters
         private readonly ISkinsUIContextDataService _skinsUIContextDataService;
         private readonly SoftCurrencyWallet _wallet;
         private readonly UpgradeConfig _upgradeConfig;
+        private readonly ISkinCardDataFactory _skinCardDataFactory;
         private readonly List<Skin> _sources = new List<Skin>();
         private readonly List<Skin> _targets = new List<Skin>();
         private readonly List<float> _chances = new List<float>();
@@ -38,8 +39,9 @@ namespace Features.Upgrade.UI.Presenters
         private float _extra;
         private bool _isRolling;
         private CancellationTokenSource _rollCancellation;
+        private SkinPickerController _skinPicker;
 
-        public UpgradeSubPanelPresenter(IUpgradeService upgradeService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ISkinsUIContextDataService skinsUIContextDataService, SoftCurrencyWallet wallet, UpgradeConfig upgradeConfig)
+        public UpgradeSubPanelPresenter(IUpgradeService upgradeService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ISkinsUIContextDataService skinsUIContextDataService, SoftCurrencyWallet wallet, UpgradeConfig upgradeConfig, ISkinCardDataFactory skinCardDataFactory)
         {
             _upgradeService = upgradeService;
             _inventoryService = inventoryService;
@@ -47,6 +49,7 @@ namespace Features.Upgrade.UI.Presenters
             _skinsUIContextDataService = skinsUIContextDataService;
             _wallet = wallet;
             _upgradeConfig = upgradeConfig;
+            _skinCardDataFactory = skinCardDataFactory;
         }
 
         protected override void StartPresentingInternal()
@@ -54,7 +57,10 @@ namespace Features.Upgrade.UI.Presenters
             _multipliersAvailability = new bool[_upgradeService.Multipliers.Count];
             _rollCancellation = new CancellationTokenSource();
 
-            Panel.SkinClicked += SkinClickHandle;
+            _skinPicker = new SkinPickerController(Panel.SkinPicker, _skinCardDataFactory);
+            _skinPicker.SkinClicked += SkinClickHandle;
+            _skinPicker.Start(GetCardState);
+
             Panel.MultiplierClicked += MultiplierClickHandle;
             Panel.UpgradeClicked += UpgradeClickHandle;
             Panel.TargetClicked += TargetClickHandle;
@@ -66,21 +72,28 @@ namespace Features.Upgrade.UI.Presenters
             _wallet.Changed += WalletChangeHandle;
 
             Panel.SetMultipliers(_upgradeService.Multipliers);
-            Panel.AddSkinViews(_inventoryService.AllSkins, CreateSkinView);
+            RefreshSkins();
             Panel.SetInputBlocked(false);
             Panel.ResetResult();
 
             ClearSelection();
         }
 
-        private void SkinClickHandle(SkinInstanceId skinId)
+        private SkinCardState GetCardState(Skin skin)
         {
-            var selectedIndex = _sources.FindIndex(source => source.Id == skinId);
+            var isSelected = _sources.Exists(source => source.Id == skin.Id);
+
+            return isSelected == true ? SkinCardState.Selected : SkinCardState.Normal;
+        }
+
+        private void SkinClickHandle(Skin skin)
+        {
+            var selectedIndex = _sources.FindIndex(source => source.Id == skin.Id);
             var isSelecting = selectedIndex == NoSelection;
 
             if (isSelecting == true)
             {
-                _sources.Add(_inventoryService.Get(skinId));
+                _sources.Add(skin);
             }
             else
             {
@@ -88,7 +101,7 @@ namespace Features.Upgrade.UI.Presenters
             }
 
             Panel.ResetResult();
-            Panel.SetSkinSelected(skinId, isSelecting);
+            _skinPicker.RefreshStates();
 
             RefreshSources();
         }
@@ -228,7 +241,7 @@ namespace Features.Upgrade.UI.Presenters
 
             _isRolling = false;
 
-            RebuildSkinViews();
+            RefreshSkins();
             ClearSelection();
             Panel.ResetResult();
             Panel.SetInputBlocked(false);
@@ -312,18 +325,16 @@ namespace Features.Upgrade.UI.Presenters
             _targets.Clear();
             Array.Clear(_multipliersAvailability, 0, _multipliersAvailability.Length);
 
-            Panel.HideSelectionFrames();
+            _skinPicker.RefreshStates();
             Panel.SetSourceEmpty();
             Panel.SetMultiplierStates(_multipliersAvailability, _multiplierIndex);
 
             ShowTargets();
         }
 
-        private void RebuildSkinViews()
+        private void RefreshSkins()
         {
-            Panel.HideSelectionFrames();
-            Panel.RemoveAllSkinViews();
-            Panel.AddSkinViews(_inventoryService.AllSkins, CreateSkinView);
+            _skinPicker.SetSkins(_inventoryService.AllSkins);
         }
 
         private void SkinAddHandle(Skin skin)
@@ -333,7 +344,7 @@ namespace Features.Upgrade.UI.Presenters
                 return;
             }
 
-            Panel.AddSkinView(skin, CreateSkinView);
+            RefreshSkins();
         }
 
         private void SkinRemoveHandle(Skin skin)
@@ -343,7 +354,7 @@ namespace Features.Upgrade.UI.Presenters
                 return;
             }
 
-            Panel.RemoveSkinView(skin.Id);
+            RefreshSkins();
 
             var removedCount = _sources.RemoveAll(source => source.Id == skin.Id);
 
@@ -395,29 +406,15 @@ namespace Features.Upgrade.UI.Presenters
             };
         }
 
-        private SkinView CreateSkinView(Skin skin, SkinView prefab, Transform parent)
-        {
-            var view = Object.Instantiate(prefab, parent);
-            var skinConfig = _skinsDatabaseService.GetSkinConfigById(skin.ConfigId);
-
-            view.SetView(new SkinView.Data()
-            {
-                Icon = (Sprite)skinConfig.ContextData.SpriteSource.Asset,
-                Name = skinConfig.Name,
-                Price = skin.Price,
-                RarityColor = GetRarityColor(skin),
-            });
-
-            return view;
-        }
-
         protected override void StopPresentingInternal()
         {
             _rollCancellation.Cancel();
             _rollCancellation.Dispose();
             _isRolling = false;
 
-            Panel.SkinClicked -= SkinClickHandle;
+            _skinPicker.SkinClicked -= SkinClickHandle;
+            _skinPicker.Stop();
+
             Panel.MultiplierClicked -= MultiplierClickHandle;
             Panel.UpgradeClicked -= UpgradeClickHandle;
             Panel.TargetClicked -= TargetClickHandle;
@@ -428,8 +425,6 @@ namespace Features.Upgrade.UI.Presenters
             _inventoryService.Removed -= SkinRemoveHandle;
             _wallet.Changed -= WalletChangeHandle;
 
-            Panel.HideSelectionFrames();
-            Panel.RemoveAllSkinViews();
             Panel.SetInputBlocked(false);
         }
     }

@@ -1,163 +1,175 @@
-using System.Collections.Generic;
 using System.Linq;
-using Shared.UI.SelectableSet;
+using Features.Inventory.Data;
+using Features.Inventory.Services;
 using Features.Inventory.UI.Panels;
 using Features.Skins.Data;
 using QCore.UISystem.Presenters;
 using QCore.UISystem.Services;
-using Features.Inventory.Services;
-using Features.Skins.Services;
-using Features.Skins.Configs;
-using UnityEngine;
-using Features.Inventory.Data;
 
 namespace Features.Inventory.UI.Presenters
 {
     public class InventorySubPanelPresenter : PanelPresenter<InventorySubPanel>
     {
         private readonly IInventoryService _inventoryService;
-        private readonly ISkinsDatabaseService _skinsDatabaseService;
-        private readonly ISkinsUIContextDataService _skinsUIContextDataService;
         private readonly IUIPanelsService _uiPanelsService;
         private readonly ISkinSellService _skinSellService;
-        
-        private SelectableSetController _controller;
-        private SelectedSkinsBuffer _selectedSkinsBuffer;
-        
-        public InventorySubPanelPresenter(IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ISkinsUIContextDataService skinsUIContextDataService, IUIPanelsService uiPanelsService, ISkinSellService skinSellService)
+        private readonly ISkinCardDataFactory _skinCardDataFactory;
+
+        private readonly SelectedSkinsBuffer _selectedSkinsBuffer = new SelectedSkinsBuffer();
+
+        private SkinPickerController _skinPicker;
+        private bool _isSelecting;
+        private bool _isSelling;
+
+        public InventorySubPanelPresenter(IInventoryService inventoryService, IUIPanelsService uiPanelsService, ISkinSellService skinSellService, ISkinCardDataFactory skinCardDataFactory)
         {
             _inventoryService = inventoryService;
-            _skinsDatabaseService = skinsDatabaseService;
-            _skinsUIContextDataService = skinsUIContextDataService;
             _uiPanelsService = uiPanelsService;
             _skinSellService = skinSellService;
-
-            _controller = new SelectableSetController();
-            _selectedSkinsBuffer = new SelectedSkinsBuffer();
+            _skinCardDataFactory = skinCardDataFactory;
         }
-        
+
         protected override void StartPresentingInternal()
         {
-            var skins = _inventoryService.AllSkins;
+            _skinPicker = new SkinPickerController(Panel.SkinPicker, _skinCardDataFactory);
+            _skinPicker.SkinClicked += SkinClickHandle;
+            _skinPicker.Start(GetCardState);
 
-            Panel.SkinClicked += SkinClickHandle;
             Panel.SellClicked += SellClickHandle;
-            Panel.AddSkinViews(skins, CreateSkinView);
+            Panel.StartSelectingClicked += StartSelectingClickHandle;
+            Panel.StopSelectingClicked += StopSelectingClickHandle;
+            Panel.SelectAllClicked += SelectAllClickHandle;
+            Panel.DeselectAllClicked += DeselectAllClickHandle;
 
-            _inventoryService.Removed += SkinRemoveHandle;
             _inventoryService.Added += SkinAddHandle;
+            _inventoryService.Removed += SkinRemoveHandle;
 
-            var controlBlock = Panel.SelectableSetControlBlock;
-            
-            _controller.SelectingModeChanged += SelectingModeChangeHandle;
-            _controller.SelectionChanged += SelectionChangeHandle;
-            _controller.Init(new SelectableSetController.Data()
-            {
-                DeselectAllButton = controlBlock.DeselectAllButton,
-                SelectAllButton = controlBlock.SelectAllButton,
-                StartSelectingButton = controlBlock.StartSelectingButton,
-                StopSelectingButton = controlBlock.StopSelectingButton,
-                SelectableItemsGetter = GetSelectableItems,
-            });
+            SetSelecting(false);
+            RefreshSkins();
         }
 
-        private void SelectionChangeHandle(SelectableItem item)
+        private SkinCardState GetCardState(Skin skin)
         {
-            var isSelected = item.IsSelected;
+            return _selectedSkinsBuffer.Contains(skin) == true ? SkinCardState.Selected : SkinCardState.Normal;
+        }
 
-            var skinView = item.GetComponent<SkinView>();
-            var skinId = Panel.GetSkinId(skinView);
-            var skin = _inventoryService.Get(skinId);
-            
-            if (isSelected)
+        private void SkinClickHandle(Skin skin)
+        {
+            if (_isSelecting == false)
             {
-                _selectedSkinsBuffer.AddSelected(skin);
+                _uiPanelsService.OpenWithPayload(() => Panel.SkinDetailsPopup, skin.Id);
+                return;
             }
-            else
+
+            if (_selectedSkinsBuffer.Contains(skin) == true)
             {
                 _selectedSkinsBuffer.RemoveSelected(skin);
             }
-            
-            UpdateSellButtonCurrency();
-        }
-
-        private void SelectingModeChangeHandle(bool isSelectingMode)
-        {
-            if (isSelectingMode == false)
+            else
             {
-                _selectedSkinsBuffer.Clear();
+                _selectedSkinsBuffer.AddSelected(skin);
             }
-            
-            Panel.SwitchEnableSellButton(isSelectingMode);
-            UpdateSellButtonCurrency();
+
+            RefreshSelection();
         }
 
-        private void UpdateSellButtonCurrency()
+        private void StartSelectingClickHandle()
         {
-            var totalCurrency = _skinSellService.GetSellPrice(_selectedSkinsBuffer.Skins.ToList());
-            Panel.SetSellButtonPrice(totalCurrency);
+            SetSelecting(true);
         }
 
-        private IEnumerable<GameObject> GetSelectableItems()
+        private void StopSelectingClickHandle()
         {
-            return Panel.ActiveViews.Select(a => a.gameObject);
+            SetSelecting(false);
+        }
+
+        private void SelectAllClickHandle()
+        {
+            foreach (var entry in _skinPicker.Model.Filtered)
+            {
+                _selectedSkinsBuffer.AddSelected(entry.Skin);
+            }
+
+            RefreshSelection();
+        }
+
+        private void DeselectAllClickHandle()
+        {
+            _selectedSkinsBuffer.Clear();
+
+            RefreshSelection();
+        }
+
+        private void SellClickHandle()
+        {
+            var skins = _selectedSkinsBuffer.Skins.ToList();
+
+            SetSelecting(false);
+
+            _isSelling = true;
+            _skinSellService.SellAll(skins);
+            _isSelling = false;
+
+            RefreshSkins();
+        }
+
+        private void SetSelecting(bool isSelecting)
+        {
+            _isSelecting = isSelecting;
+            _selectedSkinsBuffer.Clear();
+
+            Panel.SetSelectingMode(isSelecting);
+            RefreshSelection();
+        }
+
+        private void RefreshSelection()
+        {
+            Panel.SetSellButtonPrice(_skinSellService.GetSellPrice(_selectedSkinsBuffer.Skins.ToList()));
+            _skinPicker.RefreshStates();
         }
 
         private void SkinAddHandle(Skin skin)
         {
-            Panel.AddSkinView(skin, CreateSkinView);
+            RefreshSkins();
         }
 
         private void SkinRemoveHandle(Skin skin)
         {
-            Panel.RemoveSkinView(skin.Id);
-        }
+            _selectedSkinsBuffer.RemoveSelected(skin);
 
-        private void SkinClickHandle(SkinInstanceId skinId)
-        {
-            _uiPanelsService.OpenWithPayload(() => Panel.SkinDetailsPopup, skinId);
-        }
-        
-        private void SellClickHandle()
-        {
-            _skinSellService.SellAll(_selectedSkinsBuffer.Skins.ToList());
-            _selectedSkinsBuffer.Clear();
-            _controller.StopSelecting();
-        }
-
-        private SkinView CreateSkinView(Skin skin, SkinView prefab, Transform parent)
-        {
-            var view = Object.Instantiate(prefab, parent);
-            var skinConfig = _skinsDatabaseService.GetSkinConfigById(skin.ConfigId);
-            var rarityVisual = _skinsUIContextDataService.GetRarityVisual(skinConfig.Rarity);
-            
-            view.SetView(new SkinView.Data()
+            if (_isSelling == true)
             {
-                Icon = (Sprite)skinConfig.ContextData.SpriteSource.Asset,
-                Name = skinConfig.Name,
-                Price = _skinSellService.GetSellPrice(skin),
-                RarityColor = rarityVisual.RarityMainColor,
-            });
+                return;
+            }
 
-            return view;
+            RefreshSkins();
+            Panel.SetSellButtonPrice(_skinSellService.GetSellPrice(_selectedSkinsBuffer.Skins.ToList()));
+        }
+
+        private void RefreshSkins()
+        {
+            var skins = _inventoryService.AllSkins.ToList();
+
+            _skinPicker.SetSkins(skins);
+            Panel.SetSummary(skins.Count, _skinSellService.GetSellPrice(skins));
         }
 
         protected override void StopPresentingInternal()
         {
-            Panel.SkinClicked -= SkinClickHandle;
+            _skinPicker.SkinClicked -= SkinClickHandle;
+            _skinPicker.Stop();
+
             Panel.SellClicked -= SellClickHandle;
+            Panel.StartSelectingClicked -= StartSelectingClickHandle;
+            Panel.StopSelectingClicked -= StopSelectingClickHandle;
+            Panel.SelectAllClicked -= SelectAllClickHandle;
+            Panel.DeselectAllClicked -= DeselectAllClickHandle;
 
-            _inventoryService.Removed -= SkinRemoveHandle;
             _inventoryService.Added -= SkinAddHandle;
-            
-            Panel.RemoveAllSkinViews();
-            _uiPanelsService.Close<SkinDetailsPopup>();
-            
-            _controller.SelectionChanged -= SelectionChangeHandle;
-            _controller.SelectingModeChanged -= SelectingModeChangeHandle;
-            _controller.Dispose();
+            _inventoryService.Removed -= SkinRemoveHandle;
 
-            SelectingModeChangeHandle(false);
+            _uiPanelsService.Close<SkinDetailsPopup>();
+            _selectedSkinsBuffer.Clear();
         }
     }
 }

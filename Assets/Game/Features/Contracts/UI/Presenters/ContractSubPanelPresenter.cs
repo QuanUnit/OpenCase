@@ -8,12 +8,12 @@ using Features.Contracts.Services;
 using Features.Contracts.UI.Panels;
 using Features.Inventory.Services;
 using Features.Inventory.UI.Panels;
+using Features.Inventory.UI.Presenters;
 using Features.Skins.Configs;
 using Features.Skins.Data;
 using Features.Skins.Services;
 using QCore.UISystem.Presenters;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace Features.Contracts.UI.Presenters
 {
@@ -24,25 +24,31 @@ namespace Features.Contracts.UI.Presenters
         private readonly ISkinsDatabaseService _skinsDatabaseService;
         private readonly ISkinsUIContextDataService _skinsUIContextDataService;
         private readonly ContractConfig _contractConfig;
+        private readonly ISkinCardDataFactory _skinCardDataFactory;
 
         private readonly List<Skin> _inputs = new List<Skin>();
         private bool _isExecuting;
         private CancellationTokenSource _executeCancellation;
+        private SkinPickerController _skinPicker;
 
-        public ContractSubPanelPresenter(IContractService contractService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ISkinsUIContextDataService skinsUIContextDataService, ContractConfig contractConfig)
+        public ContractSubPanelPresenter(IContractService contractService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ISkinsUIContextDataService skinsUIContextDataService, ContractConfig contractConfig, ISkinCardDataFactory skinCardDataFactory)
         {
             _contractService = contractService;
             _inventoryService = inventoryService;
             _skinsDatabaseService = skinsDatabaseService;
             _skinsUIContextDataService = skinsUIContextDataService;
             _contractConfig = contractConfig;
+            _skinCardDataFactory = skinCardDataFactory;
         }
 
         protected override void StartPresentingInternal()
         {
             _executeCancellation = new CancellationTokenSource();
 
-            Panel.SkinClicked += SkinClickHandle;
+            _skinPicker = new SkinPickerController(Panel.SkinPicker, _skinCardDataFactory);
+            _skinPicker.SkinClicked += SkinClickHandle;
+            _skinPicker.Start(GetCardState);
+
             Panel.SlotClicked += SlotClickHandle;
             Panel.SignClicked += SignClickHandle;
             Panel.SignatureClearClicked += SignatureClearClickHandle;
@@ -57,21 +63,28 @@ namespace Features.Contracts.UI.Presenters
             Panel.HideSignature();
             Panel.HideResult();
             Panel.SetInputBlocked(false);
-            Panel.AddSkinViews(_inventoryService.AllSkins, CreateSkinView);
 
             Refresh();
         }
 
-        private void SkinClickHandle(SkinInstanceId skinId)
+        private SkinCardState GetCardState(Skin skin)
         {
-            var skin = _inventoryService.Get(skinId);
+            return _contractService.CanAdd(_inputs, skin) == true ? SkinCardState.Normal : SkinCardState.Unavailable;
+        }
 
+        private void SkinClickHandle(Skin skin)
+        {
             if (_contractService.CanAdd(_inputs, skin) == false)
             {
                 return;
             }
 
             _inputs.Add(skin);
+
+            if (_inputs.Count == 1)
+            {
+                _skinPicker.Model.ApplyAutoRarity(_skinsDatabaseService.GetSkinRarity(skin));
+            }
 
             Refresh();
         }
@@ -181,14 +194,12 @@ namespace Features.Contracts.UI.Presenters
 
         private void Refresh()
         {
-            foreach (var skinId in Panel.SkinIds.ToList())
+            if (_inputs.Count == 0)
             {
-                var skin = _inventoryService.Get(skinId);
-                var isInContract = _inputs.Any(input => input.Id == skinId);
-                var isAvailable = isInContract == false && _contractService.CanAdd(_inputs, skin);
-
-                Panel.SetSkinState(skinId, isInContract, isAvailable);
+                _skinPicker.Model.ReleaseAutoRarity();
             }
+
+            RefreshSkins();
 
             for (var index = 0; index < Panel.SlotsCount; index++)
             {
@@ -216,7 +227,13 @@ namespace Features.Contracts.UI.Presenters
             Panel.SetOutcomes(outcomes);
             Panel.SetSummary(_inputs.Count, _contractService.InputsCount, _inputs.Sum(input => input.Price));
             Panel.SetSignInteractable(_inputs.Count == _contractService.InputsCount);
-            Panel.SetEmptyState(_inventoryService.AllSkins.Any() == false);
+        }
+
+        private void RefreshSkins()
+        {
+            var skins = _inventoryService.AllSkins.Where(skin => _inputs.Exists(input => input.Id == skin.Id) == false);
+
+            _skinPicker.SetSkins(skins);
         }
 
         private void RemoveMissingInputs()
@@ -226,20 +243,20 @@ namespace Features.Contracts.UI.Presenters
 
         private void SkinAddHandle(Skin skin)
         {
-            Panel.AddSkinView(skin, CreateSkinView);
-
-            if (_isExecuting == false)
+            if (_isExecuting == true)
             {
-                Refresh();
+                RefreshSkins();
+                return;
             }
+
+            Refresh();
         }
 
         private void SkinRemoveHandle(Skin skin)
         {
-            Panel.RemoveSkinView(skin.Id);
-
             if (_isExecuting == true)
             {
+                RefreshSkins();
                 return;
             }
 
@@ -253,29 +270,15 @@ namespace Features.Contracts.UI.Presenters
             return _skinsUIContextDataService.GetRarityVisual(rarity).RarityMainColor;
         }
 
-        private SkinView CreateSkinView(Skin skin, SkinView prefab, Transform parent)
-        {
-            var view = Object.Instantiate(prefab, parent);
-            var skinConfig = _skinsDatabaseService.GetSkinConfigById(skin.ConfigId);
-
-            view.SetView(new SkinView.Data()
-            {
-                Icon = (Sprite)skinConfig.ContextData.SpriteSource.Asset,
-                Name = skinConfig.Name,
-                Price = skin.Price,
-                RarityColor = GetRarityColor(skinConfig.Rarity),
-            });
-
-            return view;
-        }
-
         protected override void StopPresentingInternal()
         {
             _executeCancellation.Cancel();
             _executeCancellation.Dispose();
             _isExecuting = false;
 
-            Panel.SkinClicked -= SkinClickHandle;
+            _skinPicker.SkinClicked -= SkinClickHandle;
+            _skinPicker.Stop();
+
             Panel.SlotClicked -= SlotClickHandle;
             Panel.SignClicked -= SignClickHandle;
             Panel.SignatureClearClicked -= SignatureClearClickHandle;
@@ -287,7 +290,6 @@ namespace Features.Contracts.UI.Presenters
             _inventoryService.Added -= SkinAddHandle;
             _inventoryService.Removed -= SkinRemoveHandle;
 
-            Panel.RemoveAllSkinViews();
             Panel.HideSignature();
             Panel.HideResult();
             Panel.SetInputBlocked(false);

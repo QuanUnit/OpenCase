@@ -19,6 +19,11 @@ namespace Features.Inventory.Data
             _skins.Remove(skin);
         }
 
+        public bool Contains(Skin skin)
+        {
+            return _skins.Contains(skin);
+        }
+
         public void Clear()
         {
             _skins.Clear();

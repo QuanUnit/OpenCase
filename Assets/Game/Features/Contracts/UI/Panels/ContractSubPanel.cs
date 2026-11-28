@@ -14,7 +14,6 @@ namespace Features.Contracts.UI.Panels
 {
     public class ContractSubPanel : Panel
     {
-        public event Action<SkinInstanceId> SkinClicked;
         public event Action<int> SlotClicked;
         public event Action SignClicked;
         public event Action SignatureClearClicked;
@@ -23,11 +22,10 @@ namespace Features.Contracts.UI.Panels
         public event Action<float> SignatureCoverageChanged;
         public event Action ResultCloseClicked;
 
+        public SkinPicker SkinPicker => _skinPicker;
+
         [Header("Inventory")]
-        [SerializeField] private Transform _skinsViewport;
-        [SerializeField] private SkinView _skinViewPrefab;
-        [SerializeField] private GameObject _emptyState;
-        [SerializeField, Range(0f, 1f)] private float _unavailableSkinAlpha = 0.3f;
+        [SerializeField] private SkinPicker _skinPicker;
 
         [Header("Contract")]
         [SerializeField] private ContractSlotView[] _slots;
@@ -53,11 +51,7 @@ namespace Features.Contracts.UI.Panels
         [SerializeField] private Button _resultCloseButton;
         [SerializeField] private ScreenFlash _screenFlash;
 
-        private readonly Dictionary<SkinInstanceId, SkinView> _activeViews = new Dictionary<SkinInstanceId, SkinView>();
-        private readonly Dictionary<SkinView, SkinInstanceId> _viewToSkinIdMap = new Dictionary<SkinView, SkinInstanceId>();
         private readonly List<ContractOutcomeView> _outcomeViews = new List<ContractOutcomeView>();
-
-        public IEnumerable<SkinInstanceId> SkinIds => _activeViews.Keys;
 
         private void OnEnable()
         {
@@ -73,66 +67,6 @@ namespace Features.Contracts.UI.Panels
             _signatureCancelButton.onClick.AddListener(SignatureCancelButtonClickHandle);
             _resultCloseButton.onClick.AddListener(ResultCloseButtonClickHandle);
             _signaturePad.CoverageChanged += SignatureCoverageChangeHandle;
-        }
-
-        public void AddSkinViews(IEnumerable<Skin> skins, InventorySubPanel.CreateSkinViewAction createAction)
-        {
-            foreach (var skin in skins)
-            {
-                AddSkinView(skin, createAction);
-            }
-        }
-
-        public void AddSkinView(Skin skin, InventorySubPanel.CreateSkinViewAction createAction)
-        {
-            var created = createAction.Invoke(skin, _skinViewPrefab, _skinsViewport);
-
-            created.Clicked += SkinViewClickHandle;
-            _activeViews.Add(skin.Id, created);
-            _viewToSkinIdMap.Add(created, skin.Id);
-        }
-
-        public void RemoveSkinView(SkinInstanceId id)
-        {
-            var removed = _activeViews.Remove(id, out var view);
-
-            if (removed == false)
-            {
-                return;
-            }
-
-            _viewToSkinIdMap.Remove(view);
-
-            view.Clicked -= SkinViewClickHandle;
-            Destroy(view.gameObject);
-        }
-
-        public void RemoveAllSkinViews()
-        {
-            while (_activeViews.Count > 0)
-            {
-                RemoveSkinView(_activeViews.First().Key);
-            }
-        }
-
-        public void SetSkinState(SkinInstanceId id, bool isInContract, bool isAvailable)
-        {
-            var view = _activeViews[id];
-            var canvasGroup = view.GetComponent<CanvasGroup>();
-
-            if (canvasGroup == null)
-            {
-                canvasGroup = view.gameObject.AddComponent<CanvasGroup>();
-            }
-
-            view.gameObject.SetActive(isInContract == false);
-            canvasGroup.alpha = isAvailable == true ? 1f : _unavailableSkinAlpha;
-            canvasGroup.interactable = isAvailable;
-        }
-
-        public void SetEmptyState(bool isEmpty)
-        {
-            _emptyState.SetActive(isEmpty);
         }
 
         public void SetSlot(int index, Sprite icon, Color rarityColor)
@@ -226,11 +160,6 @@ namespace Features.Contracts.UI.Panels
         public void HideResult()
         {
             _resultPopup.SetActive(false);
-        }
-
-        private void SkinViewClickHandle(SkinView sender)
-        {
-            SkinClicked?.Invoke(_viewToSkinIdMap[sender]);
         }
 
         private void SlotClickHandle(ContractSlotView sender)

@@ -1,9 +1,6 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using Shared.UI;
 using Shared.UI.SelectableSet;
-using Features.Skins.Data;
 using QCore.UISystem.Panels;
 using TMPro;
 using UnityEngine;
@@ -13,107 +10,50 @@ namespace Features.Inventory.UI.Panels
 {
     public class InventorySubPanel : Panel
     {
-        public event Action<SkinInstanceId> SkinClicked;
-        public event Action SellClicked; 
+        public event Action SellClicked;
+        public event Action StartSelectingClicked;
+        public event Action StopSelectingClicked;
+        public event Action SelectAllClicked;
+        public event Action DeselectAllClicked;
 
         public SkinDetailsPopup SkinDetailsPopup => _skinDetailsPopup;
-        public IEnumerable<SkinView> ActiveViews => _activeViews.Values;
-        public SelectableSetControlBlock SelectableSetControlBlock => _selectableSetControlBlock;
-        
-        [SerializeField] private Transform _skinsViewport;
+        public SkinPicker SkinPicker => _skinPicker;
+
+        [SerializeField] private SkinPicker _skinPicker;
         [SerializeField] private SelectableSetControlBlock _selectableSetControlBlock;
-        [SerializeField] private SkinView _skinViewPrefab;
         [SerializeField] private SkinDetailsPopup _skinDetailsPopup;
         [SerializeField] private Button _sellButton;
         [SerializeField] private TextedCurrencyView _sellButtonCurrency;
         [SerializeField] private TMP_Text _itemsCount;
         [SerializeField] private TextedCurrencyView _totalValue;
-        [SerializeField] private GameObject _emptyState;
-
-        private readonly Dictionary<SkinInstanceId, SkinView> _activeViews = new Dictionary<SkinInstanceId, SkinView>();
-        private readonly Dictionary<SkinView, SkinInstanceId> _viewToSkinIdMap = new Dictionary<SkinView, SkinInstanceId>();
 
         private void OnEnable()
         {
             _sellButton.onClick.AddListener(SellClickHandle);
-
-            UpdateSummary();
+            _selectableSetControlBlock.StartSelectingButton.onClick.AddListener(StartSelectingClickHandle);
+            _selectableSetControlBlock.StopSelectingButton.onClick.AddListener(StopSelectingClickHandle);
+            _selectableSetControlBlock.SelectAllButton.onClick.AddListener(SelectAllClickHandle);
+            _selectableSetControlBlock.DeselectAllButton.onClick.AddListener(DeselectAllClickHandle);
         }
 
-        public void AddSkinViews(IEnumerable<Skin> skins, CreateSkinViewAction createAction)
+        public void SetSelectingMode(bool isSelecting)
         {
-            foreach (var skin in skins)
-            {
-                AddSkinView(skin, createAction);
-            }
-        }
-        
-        public void AddSkinView(Skin skin, CreateSkinViewAction createAction)
-        {
-            var created = createAction.Invoke(skin, _skinViewPrefab, _skinsViewport);
-
-            created.Clicked += SkinClickHandle;
-            _activeViews.Add(skin.Id, created);
-            _viewToSkinIdMap.Add(created, skin.Id);
-
-            UpdateSummary();
-        }
-
-        private void SkinClickHandle(SkinView sender)
-        {
-            var skinId = GetSkinId(sender);
-            SkinClicked?.Invoke(skinId);
-        }
-
-        public void RemoveSkinView(SkinInstanceId id)
-        {
-            var removed = _activeViews.Remove(id, out var view);
-
-            if(removed == false) return;
-            
-            _viewToSkinIdMap.Remove(view);
-
-            view.Clicked -= SkinClickHandle;
-            Destroy(view.gameObject);
-
-            UpdateSummary();
-        }
-
-        public void RemoveAllSkinViews()
-        {
-            while (_activeViews.Count > 0)
-            {
-                RemoveSkinView(_activeViews.First().Key);
-            }
-        }
-
-        public SkinInstanceId GetSkinId(SkinView view)
-        {
-            return _viewToSkinIdMap[view];
-        }
-
-        public void SwitchEnableSellButton(bool value)
-        {
-            _sellButton.gameObject.SetActive(value);
+            _selectableSetControlBlock.StartSelectingButton.gameObject.SetActive(isSelecting == false);
+            _selectableSetControlBlock.StopSelectingButton.gameObject.SetActive(isSelecting);
+            _selectableSetControlBlock.SelectAllButton.gameObject.SetActive(isSelecting);
+            _selectableSetControlBlock.DeselectAllButton.gameObject.SetActive(isSelecting);
+            _sellButton.gameObject.SetActive(isSelecting);
         }
 
         public void SetSellButtonPrice(float price)
         {
             _sellButtonCurrency.SetView(price);
         }
-        
-        private void UpdateSummary()
+
+        public void SetSummary(int count, float totalValue)
         {
-            var totalValue = 0f;
-
-            foreach (var view in _activeViews.Values)
-            {
-                totalValue += view.Price;
-            }
-
-            _itemsCount.SetText("{0}", _activeViews.Count);
+            _itemsCount.SetText("{0}", count);
             _totalValue.SetView(totalValue);
-            _emptyState.SetActive(_activeViews.Count == 0);
         }
 
         private void SellClickHandle()
@@ -121,11 +61,33 @@ namespace Features.Inventory.UI.Panels
             SellClicked?.Invoke();
         }
 
+        private void StartSelectingClickHandle()
+        {
+            StartSelectingClicked?.Invoke();
+        }
+
+        private void StopSelectingClickHandle()
+        {
+            StopSelectingClicked?.Invoke();
+        }
+
+        private void SelectAllClickHandle()
+        {
+            SelectAllClicked?.Invoke();
+        }
+
+        private void DeselectAllClickHandle()
+        {
+            DeselectAllClicked?.Invoke();
+        }
+
         private void OnDisable()
         {
             _sellButton.onClick.RemoveListener(SellClickHandle);
+            _selectableSetControlBlock.StartSelectingButton.onClick.RemoveListener(StartSelectingClickHandle);
+            _selectableSetControlBlock.StopSelectingButton.onClick.RemoveListener(StopSelectingClickHandle);
+            _selectableSetControlBlock.SelectAllButton.onClick.RemoveListener(SelectAllClickHandle);
+            _selectableSetControlBlock.DeselectAllButton.onClick.RemoveListener(DeselectAllClickHandle);
         }
-
-        public delegate SkinView CreateSkinViewAction(Skin skin, SkinView prefab, Transform parent);
     }
 }

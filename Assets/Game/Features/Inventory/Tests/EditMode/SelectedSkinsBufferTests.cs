@@ -75,5 +75,19 @@ namespace Features.Inventory.Tests.EditMode
 
             Assert.IsTrue(buffer.Skins.Any() == false);
         }
+    
+        [Test]
+        public void Contains_SelectedAndNotSelected_ReturnsMembership()
+        {
+            var buffer = new SelectedSkinsBuffer();
+            var selected = CreateSkin(5f);
+            var other = CreateSkin(7.5f);
+
+            buffer.AddSelected(selected);
+
+            Assert.IsTrue(buffer.Contains(selected) == true);
+            Assert.IsTrue(buffer.Contains(other) == false);
+        }
     }
+
 }

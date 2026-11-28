@@ -15,18 +15,16 @@ namespace Features.Upgrade.UI.Panels
 {
     public class UpgradeSubPanel : Panel
     {
-        public event Action<SkinInstanceId> SkinClicked;
         public event Action<int> MultiplierClicked;
         public event Action UpgradeClicked;
         public event Action<int> TargetClicked;
         public event Action RefreshTargetsClicked;
         public event Action<float> ExtraChanged;
 
+        public SkinPicker SkinPicker => _skinPicker;
+
         [Header("Inventory")]
-        [SerializeField] private Transform _skinsViewport;
-        [SerializeField] private SkinView _skinViewPrefab;
-        [SerializeField] private GameObject _emptyState;
-        [SerializeField] private RectTransform _selectionFrame;
+        [SerializeField] private SkinPicker _skinPicker;
 
         [Header("Upgrade")]
         [SerializeField] private UpgradeSkinCard _sourceCard;
@@ -56,9 +54,6 @@ namespace Features.Upgrade.UI.Panels
         [SerializeField] private Color _failColor;
         [SerializeField] private ScreenFlash _screenFlash;
 
-        private readonly Dictionary<SkinInstanceId, SkinView> _activeViews = new Dictionary<SkinInstanceId, SkinView>();
-        private readonly Dictionary<SkinView, SkinInstanceId> _viewToSkinIdMap = new Dictionary<SkinView, SkinInstanceId>();
-        private readonly Dictionary<SkinInstanceId, RectTransform> _selectionFrames = new Dictionary<SkinInstanceId, RectTransform>();
         private readonly List<UpgradeMultiplierOption> _multiplierOptions = new List<UpgradeMultiplierOption>();
         private readonly List<UpgradeTargetOption> _targetOptions = new List<UpgradeTargetOption>();
 
@@ -68,89 +63,6 @@ namespace Features.Upgrade.UI.Panels
             _refreshTargetsButton.onClick.AddListener(RefreshTargetsButtonClickHandle);
             _extraInput.ValueChanged += ExtraValueChangeHandle;
             _resultText.gameObject.SetActive(false);
-        }
-
-        public void AddSkinViews(IEnumerable<Skin> skins, InventorySubPanel.CreateSkinViewAction createAction)
-        {
-            foreach (var skin in skins)
-            {
-                AddSkinView(skin, createAction);
-            }
-        }
-
-        public void AddSkinView(Skin skin, InventorySubPanel.CreateSkinViewAction createAction)
-        {
-            var created = createAction.Invoke(skin, _skinViewPrefab, _skinsViewport);
-
-            created.Clicked += SkinViewClickHandle;
-            _activeViews.Add(skin.Id, created);
-            _viewToSkinIdMap.Add(created, skin.Id);
-
-            UpdateEmptyState();
-        }
-
-        public void RemoveSkinView(SkinInstanceId id)
-        {
-            var removed = _activeViews.Remove(id, out var view);
-
-            if (removed == false)
-            {
-                return;
-            }
-
-            _viewToSkinIdMap.Remove(view);
-
-            _selectionFrames.Remove(id);
-
-            view.Clicked -= SkinViewClickHandle;
-            Destroy(view.gameObject);
-
-            UpdateEmptyState();
-        }
-
-        public void RemoveAllSkinViews()
-        {
-            while (_activeViews.Count > 0)
-            {
-                RemoveSkinView(_activeViews.First().Key);
-            }
-        }
-
-        public void SetSkinSelected(SkinInstanceId skinId, bool isSelected)
-        {
-            var hasFrame = _selectionFrames.Remove(skinId, out var frame);
-
-            if (hasFrame == true)
-            {
-                Destroy(frame.gameObject);
-            }
-
-            if (isSelected == false)
-            {
-                return;
-            }
-
-            var view = _activeViews[skinId];
-            var created = Instantiate(_selectionFrame, view.transform, false);
-
-            created.SetAsLastSibling();
-            created.anchorMin = Vector2.zero;
-            created.anchorMax = Vector2.one;
-            created.offsetMin = Vector2.zero;
-            created.offsetMax = Vector2.zero;
-            created.gameObject.SetActive(true);
-
-            _selectionFrames.Add(skinId, created);
-        }
-
-        public void HideSelectionFrames()
-        {
-            foreach (var frame in _selectionFrames.Values)
-            {
-                Destroy(frame.gameObject);
-            }
-
-            _selectionFrames.Clear();
         }
 
         public void SetMultipliers(IReadOnlyList<float> multipliers)
@@ -299,11 +211,6 @@ namespace Features.Upgrade.UI.Panels
             _screenFlash.Play(_failColor);
         }
 
-        private void UpdateEmptyState()
-        {
-            _emptyState.SetActive(_activeViews.Count == 0);
-        }
-
         private void RemoveMultiplierOptions()
         {
             foreach (var option in _multiplierOptions)
@@ -340,11 +247,6 @@ namespace Features.Upgrade.UI.Panels
         private void ExtraValueChangeHandle(float value)
         {
             ExtraChanged?.Invoke(value);
-        }
-
-        private void SkinViewClickHandle(SkinView sender)
-        {
-            SkinClicked?.Invoke(_viewToSkinIdMap[sender]);
         }
 
         private void MultiplierOptionClickHandle(UpgradeMultiplierOption sender)
