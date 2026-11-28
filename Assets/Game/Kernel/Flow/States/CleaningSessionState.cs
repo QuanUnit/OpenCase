@@ -15,6 +15,13 @@ namespace Kernel.Flow.States
 
         public override void Enter()
         {
+            ReleaseAssets();
+
+            StateMachine.EnterState<LoadingSaveState>();
+        }
+
+        public void ReleaseAssets()
+        {
             foreach (var loader in _loaders)
             {
                 loader.ReleaseAssets();

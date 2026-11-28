@@ -38,6 +38,13 @@ namespace Features.Skins.Services
             return new Skin(config.Id, id, floatValue, price, isStatTrak, false);
         }
 
+        public Skin Restore(SkinConfig config, SkinInstanceId id, float floatValue, bool isStatTrak, bool isSouvenir)
+        {
+            var price = CalculatePrice(config.Price, floatValue, isStatTrak, isSouvenir);
+
+            return new Skin(config.Id, id, floatValue, price, isStatTrak, isSouvenir);
+        }
+
         private bool RandomStatTrak(SkinConfig config)
         {
             if (config.AvailableStatTrak == false) return false;

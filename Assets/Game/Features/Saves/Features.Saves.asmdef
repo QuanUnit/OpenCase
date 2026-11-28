@@ -1,0 +1,21 @@
+{
+    "name": "Features.Saves",
+    "rootNamespace": "Features.Saves",
+    "references": [
+        "Features.Wallet",
+        "Features.Inventory",
+        "Features.Skins",
+        "Shared",
+        "Zenject",
+        "UniTask"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

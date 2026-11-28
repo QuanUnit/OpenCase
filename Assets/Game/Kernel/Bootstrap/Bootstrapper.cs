@@ -6,18 +6,17 @@ namespace Kernel.Bootstrap
 {
     public class Bootstrapper : MonoBehaviour
     {
-        private GlobalStateMachineFactory _stateMachineFactory;
+        private GlobalStateMachine _stateMachine;
 
         [Inject]
-        public void Construct(GlobalStateMachineFactory stateMachineFactory)
+        public void Construct(GlobalStateMachine stateMachine)
         {
-            _stateMachineFactory = stateMachineFactory;
+            _stateMachine = stateMachine;
         }
 
         public void Start()
         {
-            var stateMachine = _stateMachineFactory.Create();
-            stateMachine.EnterFirstState();
+            _stateMachine.EnterFirstState();
         }
     }
 }

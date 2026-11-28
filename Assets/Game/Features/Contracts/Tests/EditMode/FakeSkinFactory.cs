@@ -24,5 +24,10 @@ namespace Features.Contracts.Tests.EditMode
 
             return new Skin(config.Id, EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), floatValue, 0f, isStatTrak, false);
         }
+
+        public Skin Restore(SkinConfig config, SkinInstanceId id, float floatValue, bool isStatTrak, bool isSouvenir)
+        {
+            return new Skin(config.Id, id, floatValue, 0f, isStatTrak, isSouvenir);
+        }
     }
 }

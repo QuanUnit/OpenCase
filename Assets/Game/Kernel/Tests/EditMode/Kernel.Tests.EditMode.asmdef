@@ -4,6 +4,10 @@
     "references": [
         "Kernel",
         "Shared",
+        "Features.Saves",
+        "Features.Wallet",
+        "Features.Inventory",
+        "Features.Skins",
         "Zenject",
         "UniTask",
         "QCore.UI",

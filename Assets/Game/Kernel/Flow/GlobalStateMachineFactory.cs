@@ -24,6 +24,7 @@ namespace Kernel.Flow
             stateMachine.AddState(CreateState<OpeningSessionState>());
             stateMachine.AddState(CreateState<PlayingSessionState>());
             stateMachine.AddState(CreateState<CleaningSessionState>());
+            stateMachine.AddState(CreateState<ResettingProgressState>());
 
             return stateMachine;
         }

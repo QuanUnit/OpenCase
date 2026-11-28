@@ -1,4 +1,5 @@
 using Features.Skins.Configs;
+using Features.Skins.Data;
 using Features.Skins.Services;
 using NUnit.Framework;
 using UnityEngine;
@@ -142,6 +143,37 @@ namespace Features.Skins.Tests.EditMode
             var skin = factory.Create(config, 0.5f, false);
 
             Assert.IsTrue(skin.IsSouvenir == false);
+        }
+
+        [Test]
+        public void Restore_KeepsIdFloatAndFlags()
+        {
+            var globalConfig = new SkinsGlobalSettingsConfigBuilder().Build();
+            var factory = new SkinFactory(globalConfig);
+            var config = CreateSkinConfig(true, true);
+            var id = new SkinInstanceId("SkinInstance_Test");
+
+            var skin = factory.Restore(config, id, 0.3f, true, false);
+
+            Assert.IsTrue(skin.Id == id);
+            Assert.AreEqual(0.3f, skin.FloatValue, 0.0001f);
+            Assert.IsTrue(skin.IsStatTrak == true);
+            Assert.IsTrue(skin.IsSouvenir == false);
+            Assert.IsTrue(skin.ConfigId == config.Id);
+        }
+
+        [Test]
+        public void Restore_SameInputs_SamePriceAsCreate()
+        {
+            var globalConfig = new SkinsGlobalSettingsConfigBuilder().Build();
+            var factory = new SkinFactory(globalConfig);
+            var config = CreateSkinConfig(false, false);
+            var id = new SkinInstanceId("SkinInstance_Test");
+
+            var restored = factory.Restore(config, id, 0.5f, false, false);
+            var created = factory.Create(config, 0.5f, false);
+
+            Assert.AreEqual(created.Price, restored.Price, 0.0001f);
         }
     }
 }

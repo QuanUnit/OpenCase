@@ -48,6 +48,11 @@ namespace Features.Skins.Services
             return _skinsMap[id];
         }
 
+        public bool TryGetSkinConfig(SkinId id, out SkinConfig config)
+        {
+            return _skinsMap.TryGetValue(id, out config);
+        }
+
         public Wear GetSkinWear(Skin skin)
         {
             var floatValue = skin.FloatValue;

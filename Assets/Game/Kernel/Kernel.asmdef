@@ -9,6 +9,8 @@
         "Features.OthersDrop",
         "Features.Cases",
         "Features.GameHub",
+        "Features.Saves",
+        "Features.Settings",
         "Shared",
         "QCore.StateMachine",
         "QCore.UI",

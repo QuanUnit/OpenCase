@@ -20,7 +20,7 @@ namespace Kernel.Flow.States
         {
             InitServices();
 
-            StateMachine.EnterState<SettingPersistentWithoutSaveState>();
+            StateMachine.EnterState<LoadingSaveState>();
         }
 
         public void InitServices()

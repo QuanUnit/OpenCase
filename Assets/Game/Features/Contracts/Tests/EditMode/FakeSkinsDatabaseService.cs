@@ -21,6 +21,13 @@ namespace Features.Contracts.Tests.EditMode
             return _configs.Find(config => config.Id == id);
         }
 
+        public bool TryGetSkinConfig(SkinId id, out SkinConfig config)
+        {
+            config = _configs.Find(item => item.Id == id);
+
+            return config != null;
+        }
+
         public Wear GetSkinWear(Skin skin)
         {
             return default;

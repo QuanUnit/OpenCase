@@ -1,3 +1,4 @@
+using Features.Settings.Services;
 using Kernel.Flow;
 using Zenject;
 
@@ -8,6 +9,8 @@ namespace Kernel.Installers
         public override void InstallBindings()
         {
             Container.Bind<GlobalStateMachineFactory>().AsSingle();
+            Container.Bind<GlobalStateMachine>().FromMethod(context => context.Container.Resolve<GlobalStateMachineFactory>().Create()).AsSingle();
+            Container.Bind<IProgressResetter>().To<ProgressResetter>().AsSingle();
         }
     }
 }

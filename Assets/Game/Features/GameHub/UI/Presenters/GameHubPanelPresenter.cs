@@ -2,6 +2,7 @@ using Features.Cases.UI.Panels;
 using Features.Inventory.UI.Panels;
 using Features.OthersDrop.UI.Panels;
 using Features.GameHub.UI.Panels;
+using Features.Settings.UI.Panels;
 using QCore.UISystem.Panels;
 using QCore.UISystem.Presenters;
 using QCore.UISystem.Services;
@@ -29,12 +30,15 @@ namespace Features.GameHub.UI.Presenters
             Panel.EarnClickHandle += EarnClickHandle;
             Panel.UpgradeClickHandle += UpgradeClickHandle;
             Panel.ContractsClickHandle += ContractsClickHandle;
+            Panel.ProfileClickHandle += ProfileClickHandle;
 
             _softCurrencyWallet.Changed += SoftCurrencyWalletChangeHandle;
             
             Panel.SetSoftCurrency(_softCurrencyWallet.Currency);
 
             _panelsService.Open(() => Panel.OthersDropBar);
+
+            OpenCasesTab();
         }
 
         private void SoftCurrencyWalletChangeHandle(IWallet sender, float delta, float current)
@@ -52,6 +56,11 @@ namespace Features.GameHub.UI.Presenters
         }
 
         private void CasesClickHandle()
+        {
+            OpenCasesTab();
+        }
+
+        private void OpenCasesTab()
         {
             CloseActiveChildPanel();
             Panel.SetActiveTab(GameHubTab.Cases);
@@ -87,6 +96,11 @@ namespace Features.GameHub.UI.Presenters
             _openedChildPanel = data.Panel;
         }
 
+        private void ProfileClickHandle()
+        {
+            _panelsService.Open(() => Panel.SettingsPanel);
+        }
+
         private void CloseActiveChildPanel()
         {
             if (_openedChildPanel != null)
@@ -102,10 +116,12 @@ namespace Features.GameHub.UI.Presenters
             Panel.EarnClickHandle -= EarnClickHandle;
             Panel.UpgradeClickHandle -= UpgradeClickHandle;
             Panel.ContractsClickHandle -= ContractsClickHandle;
+            Panel.ProfileClickHandle -= ProfileClickHandle;
             _softCurrencyWallet.Changed -= SoftCurrencyWalletChangeHandle;
 
             CloseActiveChildPanel();
             
+            _panelsService.Close<SettingsPanel>();
             _panelsService.Close<OthersDropBar>();
         }
     }

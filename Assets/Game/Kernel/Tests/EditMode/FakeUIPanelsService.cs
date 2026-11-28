@@ -94,7 +94,7 @@ namespace Kernel.Tests.EditMode
 
         public void Close<T>(bool useAnimation = true) where T : Panel
         {
-            throw new NotImplementedException();
+            _callOrder.Add("close");
         }
 
         public void Close(Type type, bool useAnimation = true)
