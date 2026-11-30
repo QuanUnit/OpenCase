@@ -1,5 +1,6 @@
 using Features.Wallet.Configs;
 using Features.Wallet.Services;
+using Shared.Economy;
 using UnityEngine;
 using Zenject;
 
@@ -11,7 +12,7 @@ namespace Features.Wallet.Installers
 
         public override void InstallBindings()
         {
-            Container.BindInterfacesAndSelfTo<SoftCurrencyWallet>().AsSingle();
+            Container.Bind<IWallet<Money>>().To<SoftCurrencyWallet>().AsSingle();
 
             Container.BindInstance(_softCurrencyWalletConfig).AsSingle();
         }

@@ -2,6 +2,7 @@ using Features.Saves.Data;
 using Features.Saves.Services.Sections;
 using Features.Wallet.Services;
 using NUnit.Framework;
+using Shared.Economy;
 
 namespace Features.Saves.Tests.EditMode
 {
@@ -26,55 +27,70 @@ namespace Features.Saves.Tests.EditMode
         [Test]
         public void Write_StoresBalance()
         {
-            _wallet.Add(12.5f);
+            _wallet.Add(new Money(1250));
             var data = new GameSaveData();
 
             _save.Write(data);
 
-            Assert.AreEqual(12.5f, data.Wallet.Balance);
+            Assert.AreEqual(1250L, data.Wallet.BalanceCents);
+        }
+
+        [Test]
+        public void WriteThenRead_Cents_RoundTripsExactly()
+        {
+            _wallet.Add(new Money(12345));
+            var data = new GameSaveData();
+            _save.Write(data);
+            var restoredWallet = new SoftCurrencyWallet();
+            var restoredSave = new WalletSave(restoredWallet);
+
+            restoredSave.Read(data);
+            restoredSave.Dispose();
+
+            Assert.AreEqual(new Money(12345), restoredWallet.Current);
         }
 
         [Test]
         public void Read_ReplacesBalance()
         {
-            _wallet.Add(100f);
-            var data = new GameSaveData { Wallet = new WalletSaveData { Balance = 7f } };
+            _wallet.Add(new Money(10000));
+            var data = new GameSaveData { Wallet = new WalletSaveData { BalanceCents = 700 } };
 
             _save.Read(data);
 
-            Assert.AreEqual(7f, _wallet.Currency);
+            Assert.AreEqual(new Money(700), _wallet.Current);
         }
 
         [Test]
         public void Read_ZeroBalance_LeavesZero()
         {
-            _wallet.Add(100f);
-            var data = new GameSaveData { Wallet = new WalletSaveData { Balance = 0f } };
+            _wallet.Add(new Money(10000));
+            var data = new GameSaveData { Wallet = new WalletSaveData { BalanceCents = 0 } };
 
             Assert.DoesNotThrow(() => _save.Read(data));
 
-            Assert.AreEqual(0f, _wallet.Currency);
+            Assert.AreEqual(default(Money), _wallet.Current);
         }
 
         [Test]
         public void Read_CurrentZero_SetsBalance()
         {
-            var data = new GameSaveData { Wallet = new WalletSaveData { Balance = 5f } };
+            var data = new GameSaveData { Wallet = new WalletSaveData { BalanceCents = 500 } };
 
             _save.Read(data);
 
-            Assert.AreEqual(5f, _wallet.Currency);
+            Assert.AreEqual(new Money(500), _wallet.Current);
         }
 
         [Test]
         public void Read_NullSection_DoesNotTouchWallet()
         {
-            _wallet.Add(100f);
+            _wallet.Add(new Money(10000));
             var data = new GameSaveData { Wallet = null };
 
             _save.Read(data);
 
-            Assert.AreEqual(100f, _wallet.Currency);
+            Assert.AreEqual(new Money(10000), _wallet.Current);
         }
 
         [Test]
@@ -83,7 +99,7 @@ namespace Features.Saves.Tests.EditMode
             var count = 0;
             _save.Changed += () => count++;
 
-            _wallet.Add(1f);
+            _wallet.Add(new Money(100));
 
             Assert.AreEqual(1, count);
         }

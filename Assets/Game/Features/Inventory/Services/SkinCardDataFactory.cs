@@ -28,7 +28,7 @@ namespace Features.Inventory.Services
             {
                 Icon = (Sprite)skinConfig.ContextData.SpriteSource.Asset,
                 Name = skinConfig.Name,
-                Price = _skinSellService.GetSellPrice(skin),
+                Price = _skinSellService.GetSellPrice(skin).ToUnits(),
                 RarityColor = rarityVisual.RarityMainColor,
                 IsStatTrak = skin.IsStatTrak,
                 IsSouvenir = skin.IsSouvenir,

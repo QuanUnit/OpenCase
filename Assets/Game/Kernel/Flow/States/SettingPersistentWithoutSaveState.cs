@@ -1,21 +1,21 @@
-using System.Linq;
 using Features.Inventory.Services;
 using Features.Wallet.Configs;
 using Features.Wallet.Services;
 using QCore.StateMachine.States;
+using Shared.Economy;
 
 namespace Kernel.Flow.States
 {
     public class SettingPersistentWithoutSaveState : State
     {
         private readonly SoftCurrencyWalletConfig _softCurrencyWalletConfig;
-        private readonly SoftCurrencyWallet _softCurrencyWallet;
+        private readonly IWallet<Money> _wallet;
         private readonly IInventoryService _inventoryService;
 
-        public SettingPersistentWithoutSaveState(SoftCurrencyWalletConfig softCurrencyWalletConfig, SoftCurrencyWallet softCurrencyWallet, IInventoryService inventoryService)
+        public SettingPersistentWithoutSaveState(SoftCurrencyWalletConfig softCurrencyWalletConfig, IWallet<Money> wallet, IInventoryService inventoryService)
         {
             _softCurrencyWalletConfig = softCurrencyWalletConfig;
-            _softCurrencyWallet = softCurrencyWallet;
+            _wallet = wallet;
             _inventoryService = inventoryService;
         }
 
@@ -34,25 +34,22 @@ namespace Kernel.Flow.States
 
         private void ResetBalance()
         {
-            if (_softCurrencyWallet.Currency > 0f)
+            if (_wallet.Current > default(Money))
             {
-                _softCurrencyWallet.Spend(_softCurrencyWallet.Currency);
+                _wallet.Spend(_wallet.Current);
             }
 
-            if (_softCurrencyWalletConfig.DefaultValue > 0f)
+            var defaultValue = MoneyMath.FromUnits(_softCurrencyWalletConfig.DefaultValue);
+
+            if (defaultValue > default(Money))
             {
-                _softCurrencyWallet.Add(_softCurrencyWalletConfig.DefaultValue);
+                _wallet.Add(defaultValue);
             }
         }
 
         private void ClearInventory()
         {
-            var skins = _inventoryService.AllSkins.ToList();
-
-            foreach (var skin in skins)
-            {
-                _inventoryService.Remove(skin);
-            }
+            _inventoryService.Clear();
         }
     }
 }

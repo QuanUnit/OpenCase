@@ -1,6 +1,6 @@
 using System;
 using System.Globalization;
-using Shared.Tools.Mathematics;
+using Shared.Economy;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -75,7 +75,9 @@ namespace Features.Upgrade.UI.Panels
 
         private float Clamp(float value)
         {
-            return Mathf.Clamp(MoneyMath.RoundToMoney(value), 0f, _max);
+            var clamped = Mathf.Clamp(value, 0f, _max);
+
+            return MoneyMath.FromUnits(clamped).ToUnits();
         }
 
         private bool TryParse(string text, out float value)

@@ -4,7 +4,10 @@
     "references": [
         "Features.Cases",
         "Features.Skins",
+        "Features.Inventory",
+        "Features.Wallet",
         "Shared",
+        "Shared.Tests.EditMode",
         "QCore.Tools",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

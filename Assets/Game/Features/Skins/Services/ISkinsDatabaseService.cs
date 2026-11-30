@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Features.Skins.Configs;
 using Features.Skins.Data;
+using Shared.Economy;
 
 namespace Features.Skins.Services
 {
@@ -12,5 +13,7 @@ namespace Features.Skins.Services
         public Wear GetSkinWear(Skin skin);
         public Rarity GetSkinRarity(Skin skin);
         public SkinConfig GetRandomSkinConfig();
+        public IReadOnlyList<SkinConfig> GetByPriceOverlap(Money min, Money max);
+        public IReadOnlyList<SkinConfig> GetByCollectionAndRarity(SkinCollectionId collection, Rarity rarity);
     }
 }

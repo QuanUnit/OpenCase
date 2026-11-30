@@ -1,6 +1,7 @@
 using System;
 using Features.Saves.Data;
 using Features.Wallet.Services;
+using Shared.Economy;
 
 namespace Features.Saves.Services.Sections
 {
@@ -8,9 +9,9 @@ namespace Features.Saves.Services.Sections
     {
         public event Action Changed;
 
-        private readonly SoftCurrencyWallet _wallet;
+        private readonly IWallet<Money> _wallet;
 
-        public WalletSave(SoftCurrencyWallet wallet)
+        public WalletSave(IWallet<Money> wallet)
         {
             _wallet = wallet;
             _wallet.Changed += WalletChangedHandle;
@@ -28,7 +29,7 @@ namespace Features.Saves.Services.Sections
                 data.Wallet = new WalletSaveData();
             }
 
-            data.Wallet.Balance = _wallet.Currency;
+            data.Wallet.BalanceCents = _wallet.Current.Cents;
         }
 
         public void Read(GameSaveData data)
@@ -38,18 +39,20 @@ namespace Features.Saves.Services.Sections
                 return;
             }
 
-            if (_wallet.Currency > 0f)
+            if (_wallet.Current > default(Money))
             {
-                _wallet.Spend(_wallet.Currency);
+                _wallet.Spend(_wallet.Current);
             }
 
-            if (data.Wallet.Balance > 0f)
+            var balance = new Money(data.Wallet.BalanceCents);
+
+            if (balance > default(Money))
             {
-                _wallet.Add(data.Wallet.Balance);
+                _wallet.Add(balance);
             }
         }
 
-        private void WalletChangedHandle(IWallet sender, float delta, float current)
+        private void WalletChangedHandle(IWallet<Money> sender, Money delta, Money current)
         {
             Changed?.Invoke();
         }

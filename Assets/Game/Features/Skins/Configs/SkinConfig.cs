@@ -23,7 +23,20 @@ namespace Features.Skins.Configs
         public bool AvailableStatTrak;
         public bool AvailableSouvenir;
 
-        public string WeaponName => GetWeaponName();
+        private string _weaponName;
+
+        public string WeaponName
+        {
+            get
+            {
+                if (_weaponName == null)
+                {
+                    _weaponName = GetWeaponName();
+                }
+
+                return _weaponName;
+            }
+        }
 
         public async UniTask LoadAssets(CancellationToken cancellationToken = default)
         {

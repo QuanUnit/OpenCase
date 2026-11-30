@@ -1,7 +1,7 @@
 using Features.Clicker.Services;
 using Features.Wallet.Services;
 using NUnit.Framework;
-using Shared.Tools.Mathematics;
+using Shared.Economy;
 
 namespace Features.Clicker.Tests.EditMode
 {
@@ -9,13 +9,13 @@ namespace Features.Clicker.Tests.EditMode
     {
         private const float Tolerance = 0.0001f;
 
-        private SoftCurrencyWallet CreateWallet(float currency)
+        private SoftCurrencyWallet CreateWallet(long cents)
         {
             var wallet = new SoftCurrencyWallet();
 
-            if (currency > 0f)
+            if (cents > 0L)
             {
-                wallet.Add(currency);
+                wallet.Add(new Money(cents));
             }
 
             return wallet;
@@ -31,27 +31,27 @@ namespace Features.Clicker.Tests.EditMode
             return new ClickerService(wallet, config);
         }
 
-        [TestCase(0f)]
-        [TestCase(2f)]
-        [TestCase(5000f)]
-        public void Earn_AnyBalance_AddsRewardAndReturnsIt(float currency)
+        [TestCase(0L)]
+        [TestCase(200L)]
+        [TestCase(500000L)]
+        public void Earn_AnyBalance_AddsRewardAndReturnsIt(long cents)
         {
-            var wallet = CreateWallet(currency);
+            var wallet = CreateWallet(cents);
             var service = CreateService(wallet);
             var changesCount = 0;
             wallet.Changed += (sender, delta, current) => changesCount++;
 
             var reward = service.Earn();
 
-            Assert.AreEqual(1, MoneyMath.ToMinorUnits(reward));
-            Assert.AreEqual(MoneyMath.RoundToMoney(currency + 0.01f), wallet.Currency);
+            Assert.AreEqual(new Money(1), reward);
+            Assert.AreEqual(new Money(cents + 1L), wallet.Current);
             Assert.AreEqual(1, changesCount);
         }
 
         [Test]
         public void Earn_39TimesFromZero_AffordsPrice039()
         {
-            var wallet = CreateWallet(0f);
+            var wallet = CreateWallet(0L);
             var service = CreateService(wallet);
 
             for (var index = 0; index < 39; index++)
@@ -59,43 +59,32 @@ namespace Features.Clicker.Tests.EditMode
                 service.Earn();
             }
 
-            Assert.IsTrue(wallet.IsEnoughForSpend(0.39f) == true);
+            Assert.IsTrue(wallet.IsEnoughForSpend(MoneyMath.FromUnits(0.39f)) == true);
         }
 
         [Test]
-        public void Earn_RepeatedFromZero_StaysOnCentGrid()
+        public void Earn_RepeatedFromZero_AddsOneCentEachTime()
         {
-            var wallet = CreateWallet(0f);
+            var wallet = CreateWallet(0L);
             var service = CreateService(wallet);
 
             for (var index = 1; index <= 300; index++)
             {
                 service.Earn();
 
-                Assert.AreEqual(index / 100f, wallet.Currency);
+                Assert.AreEqual(new Money(index), wallet.Current);
             }
         }
 
-        [Test]
-        public void Earn_OffCentBalance_SnapsBalanceToCentGrid()
+        [TestCase(1L, 4)]
+        [TestCase(2L, 8)]
+        [TestCase(0L, 3)]
+        [TestCase(100L, 12)]
+        public void GetParticlesCount_ByAmount_ScalesAndClamps(long cents, int expected)
         {
-            var wallet = CreateWallet(0.3899999f);
-            var service = CreateService(wallet);
+            var service = CreateService(CreateWallet(0L));
 
-            service.Earn();
-
-            Assert.AreEqual(0.4f, wallet.Currency);
-        }
-
-        [TestCase(0.01f, 4)]
-        [TestCase(0.02f, 8)]
-        [TestCase(0.005f, 3)]
-        [TestCase(1f, 12)]
-        public void GetParticlesCount_ByAmount_ScalesAndClamps(float amount, int expected)
-        {
-            var service = CreateService(CreateWallet(0f));
-
-            var count = service.GetParticlesCount(amount);
+            var count = service.GetParticlesCount(new Money(cents));
 
             Assert.AreEqual(expected, count);
         }
@@ -103,7 +92,7 @@ namespace Features.Clicker.Tests.EditMode
         [Test]
         public void HoldInterval_ReturnsConfigValue()
         {
-            var service = CreateService(CreateWallet(0f));
+            var service = CreateService(CreateWallet(0L));
 
             Assert.AreEqual(0.15f, service.HoldInterval, Tolerance);
         }

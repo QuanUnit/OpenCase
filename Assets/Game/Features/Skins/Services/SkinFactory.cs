@@ -1,6 +1,6 @@
 using Features.Skins.Configs;
-using Shared.Tools.Mathematics;
-using UnityEngine;
+using Shared.Economy;
+using Shared.Tools.Random;
 using Shared.Identifiers;
 using Features.Skins.Data;
 
@@ -9,72 +9,80 @@ namespace Features.Skins.Services
     public class SkinFactory : ISkinFactory
     {
         private readonly SkinsGlobalSettingsConfig _globalConfig;
+        private readonly IRandomSource _random;
 
-        public SkinFactory(SkinsGlobalSettingsConfig globalConfig)
+        public SkinFactory(SkinsGlobalSettingsConfig globalConfig, IRandomSource random)
         {
             _globalConfig = globalConfig;
+            _random = random;
         }
         
         public Skin CreateRandom(SkinConfig config)
         {
-            var isStatTrack = RandomStatTrak(config);
-            var isSouvenir = RandomSouvenir(config);
-            
-            var floatValue = Random.Range(0f, 1f);
-            
-            floatValue = _globalConfig.FloatValueCurve.Evaluate(floatValue);
+            var isStatTrak = RollStatTrak(config);
+            var isSouvenir = RollSouvenir(config);
+            var floatValue = RollFloat();
 
-            var price = CalculatePrice(config.Price, floatValue, isStatTrack, isSouvenir);
-            var id = EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName);
-            
-            return new Skin(config.Id, id, floatValue, price, isStatTrack, isSouvenir);
+            return CreateSkin(config, floatValue, isStatTrak, isSouvenir);
         }
 
-        public Skin Create(SkinConfig config, float floatValue, bool isStatTrak)
+        public Skin Create(SkinConfig config, float floatValue, bool isStatTrak, bool isSouvenir)
         {
-            var price = CalculatePrice(config.Price, floatValue, isStatTrak, false);
-            var id = EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName);
-
-            return new Skin(config.Id, id, floatValue, price, isStatTrak, false);
+            return CreateSkin(config, floatValue, isStatTrak, isSouvenir);
         }
 
         public Skin Restore(SkinConfig config, SkinInstanceId id, float floatValue, bool isStatTrak, bool isSouvenir)
         {
-            var price = CalculatePrice(config.Price, floatValue, isStatTrak, isSouvenir);
+            var price = CalculatePrice(config, floatValue, isStatTrak, isSouvenir);
 
             return new Skin(config.Id, id, floatValue, price, isStatTrak, isSouvenir);
         }
 
-        private bool RandomStatTrak(SkinConfig config)
+        public float RollFloat()
+        {
+            var floatValue = _random.Range(0f, 1f);
+
+            return _globalConfig.FloatValueCurve.Evaluate(floatValue);
+        }
+
+        public bool RollStatTrak(SkinConfig config)
         {
             if (config.AvailableStatTrak == false) return false;
 
-            return _globalConfig.StatTrakChance.IsProke();
+            return _random.Roll(_globalConfig.StatTrakChance);
         }
-        
-        private bool RandomSouvenir(SkinConfig config)
-        {
-            if (config.AvailableSouvenir == false) return false;
 
-            return _globalConfig.SouvenirChance.IsProke();
-        }
-        
-        private float CalculatePrice(PriceRange priceRange, float floatValue, bool isStatTrak, bool isSouvenir)
+        public Money CalculatePrice(SkinConfig config, float floatValue, bool isStatTrak, bool isSouvenir)
         {
             var priceT = _globalConfig.PriceByFloatValueCurve.Evaluate(floatValue);
-            var price = priceRange.GetInRange(priceT);
+            var price = config.Price.GetInRange(priceT);
 
-            if (isStatTrak)
+            if (isStatTrak == true)
             {
                 price *= _globalConfig.PriceMultiplierByStatTrak;
             }
 
-            if (isSouvenir)
+            if (isSouvenir == true)
             {
                 price *= _globalConfig.PriceMultiplierBySouvenir;
             }
 
-            return price;
+            return MoneyMath.FromUnits(price);
+        }
+
+        private Skin CreateSkin(SkinConfig config, float floatValue, bool isStatTrak, bool isSouvenir)
+        {
+            var price = CalculatePrice(config, floatValue, isStatTrak, isSouvenir);
+            var id = new SkinInstanceId(SkinInstanceId.EntityName + EntityIds.Separator + EntityIds.CreateUniqueVariant());
+
+            return new Skin(config.Id, id, floatValue, price, isStatTrak, isSouvenir);
+        }
+
+        public bool RollSouvenir(SkinConfig config)
+        {
+            if (config.AvailableSouvenir == false) return false;
+
+            return _random.Roll(_globalConfig.SouvenirChance);
         }
     }
 }

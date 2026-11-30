@@ -4,6 +4,7 @@ using Features.Skins.Data;
 using Features.Wallet.Services;
 using Kernel.Flow.States;
 using NUnit.Framework;
+using Shared.Economy;
 using Shared.Identifiers;
 
 namespace Kernel.Tests.EditMode
@@ -22,7 +23,7 @@ namespace Kernel.Tests.EditMode
 
             state.Apply();
 
-            Assert.AreEqual(DefaultValue, wallet.Currency);
+            Assert.AreEqual(MoneyMath.FromUnits(DefaultValue), wallet.Current);
         }
 
         [Test]
@@ -30,7 +31,7 @@ namespace Kernel.Tests.EditMode
         {
             var config = new SoftCurrencyWalletConfigBuilder().WithDefaultValue(DefaultValue).Build();
             var wallet = new SoftCurrencyWallet();
-            wallet.Add(500f);
+            wallet.Add(new Money(50000));
             var inventory = new InventoryService();
             inventory.Add(CreateSkin());
             inventory.Add(CreateSkin());
@@ -38,13 +39,13 @@ namespace Kernel.Tests.EditMode
 
             state.Apply();
 
-            Assert.AreEqual(DefaultValue, wallet.Currency);
+            Assert.AreEqual(MoneyMath.FromUnits(DefaultValue), wallet.Current);
             Assert.AreEqual(0, inventory.AllSkins.Count());
         }
 
         private Skin CreateSkin()
         {
-            return new Skin(EntityIds.CreateUnique<SkinId>("TestSkin"), EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), 0.1f, 5f, false, false);
+            return new Skin(EntityIds.CreateUnique<SkinId>("TestSkin"), EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), 0.1f, new Money(500), false, false);
         }
     }
 }

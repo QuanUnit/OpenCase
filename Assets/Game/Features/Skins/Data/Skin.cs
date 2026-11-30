@@ -1,3 +1,5 @@
+using Shared.Economy;
+
 namespace Features.Skins.Data
 {
     public class Skin
@@ -7,9 +9,9 @@ namespace Features.Skins.Data
         public float FloatValue { get; private set; }
         public bool IsStatTrak { get; private set; }
         public bool IsSouvenir { get; private set; }
-        public float Price { get; private set; }
+        public Money Price { get; private set; }
         
-        public Skin(SkinId configId, SkinInstanceId id, float floatValue, float price, bool isStatTrak, bool isSouvenir)
+        public Skin(SkinId configId, SkinInstanceId id, float floatValue, Money price, bool isStatTrak, bool isSouvenir)
         {
             Id = id;
             ConfigId = configId;

@@ -1,10 +1,12 @@
+using Shared.Economy;
+
 namespace Features.Clicker.Services
 {
     public interface IClickerService
     {
         public float HoldInterval { get; }
 
-        public float Earn();
-        public int GetParticlesCount(float amount);
+        public Money Earn();
+        public int GetParticlesCount(Money amount);
     }
 }

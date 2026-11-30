@@ -3,6 +3,7 @@ using Features.Skins.Configs;
 using Features.Skins.Services;
 using Features.Skins.Tests.EditMode;
 using NUnit.Framework;
+using Shared.Tools.Random;
 using UnityEngine;
 
 namespace Features.RemoteConfigs.Editor.Tests
@@ -46,7 +47,7 @@ namespace Features.RemoteConfigs.Editor.Tests
         public void Sample_MatchesSkinFactoryMonteCarloMean()
         {
             var distribution = new SkinValueSampler(512).Sample(new SkinValueModel(_globalConfig), _skinConfig.Price, true, true);
-            var factory = new SkinFactory(_globalConfig);
+            var factory = new SkinFactory(_globalConfig, new UnityRandomSource());
             var previousState = Random.state;
             var total = 0d;
 
@@ -54,7 +55,7 @@ namespace Features.RemoteConfigs.Editor.Tests
 
             for (var index = 0; index < OpensCount; index++)
             {
-                total += factory.CreateRandom(_skinConfig).Price;
+                total += factory.CreateRandom(_skinConfig).Price.ToUnits();
             }
 
             Random.state = previousState;

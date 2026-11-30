@@ -7,6 +7,7 @@ using Features.Saves.Services.Sections;
 using Features.Skins.Configs;
 using Features.Skins.Data;
 using NUnit.Framework;
+using Shared.Economy;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -44,8 +45,8 @@ namespace Features.Saves.Tests.EditMode
         [Test]
         public void Write_StoresSkinFieldsWithoutPrice()
         {
-            _inventory.Add(new Skin(new SkinId("AK47_Redline"), new SkinInstanceId("i1"), 0.1f, 50f, true, false));
-            _inventory.Add(new Skin(new SkinId("AWP_Asiimov"), new SkinInstanceId("i2"), 0.9f, 70f, false, true));
+            _inventory.Add(new Skin(new SkinId("AK47_Redline"), new SkinInstanceId("i1"), 0.1f, new Money(5000), true, false));
+            _inventory.Add(new Skin(new SkinId("AWP_Asiimov"), new SkinInstanceId("i2"), 0.9f, new Money(7000), false, true));
             var data = new GameSaveData();
 
             _save.Write(data);
@@ -68,7 +69,7 @@ namespace Features.Saves.Tests.EditMode
         [Test]
         public void Read_ReplacesInventory()
         {
-            _inventory.Add(new Skin(new SkinId("AK47_Redline"), new SkinInstanceId("a"), 0.1f, 1f, false, false));
+            _inventory.Add(new Skin(new SkinId("AK47_Redline"), new SkinInstanceId("a"), 0.1f, new Money(100), false, false));
             var data = new GameSaveData
             {
                 Inventory = new InventorySaveData
@@ -175,7 +176,7 @@ namespace Features.Saves.Tests.EditMode
         [Test]
         public void Read_NullSection_DoesNotTouchInventory()
         {
-            _inventory.Add(new Skin(new SkinId("AK47_Redline"), new SkinInstanceId("a"), 0.1f, 1f, false, false));
+            _inventory.Add(new Skin(new SkinId("AK47_Redline"), new SkinInstanceId("a"), 0.1f, new Money(100), false, false));
             var data = new GameSaveData { Inventory = null };
 
             _save.Read(data);
@@ -189,7 +190,7 @@ namespace Features.Saves.Tests.EditMode
             var count = 0;
             _save.Changed += () => count++;
 
-            _inventory.Add(new Skin(new SkinId("AK47_Redline"), new SkinInstanceId("a"), 0.1f, 1f, false, false));
+            _inventory.Add(new Skin(new SkinId("AK47_Redline"), new SkinInstanceId("a"), 0.1f, new Money(100), false, false));
 
             Assert.AreEqual(1, count);
         }

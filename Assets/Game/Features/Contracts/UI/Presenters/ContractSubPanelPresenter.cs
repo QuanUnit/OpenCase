@@ -6,6 +6,7 @@ using Cysharp.Threading.Tasks;
 using Features.Contracts.Configs;
 using Features.Contracts.Services;
 using Features.Contracts.UI.Panels;
+using Features.Inventory.Data;
 using Features.Inventory.Services;
 using Features.Inventory.UI.Panels;
 using Features.Inventory.UI.Presenters;
@@ -13,6 +14,7 @@ using Features.Skins.Configs;
 using Features.Skins.Data;
 using Features.Skins.Services;
 using QCore.UISystem.Presenters;
+using Shared.Economy;
 using UnityEngine;
 
 namespace Features.Contracts.UI.Presenters
@@ -57,8 +59,7 @@ namespace Features.Contracts.UI.Presenters
             Panel.SignatureCoverageChanged += SignatureCoverageChangeHandle;
             Panel.ResultCloseClicked += ResultCloseClickHandle;
 
-            _inventoryService.Added += SkinAddHandle;
-            _inventoryService.Removed += SkinRemoveHandle;
+            _inventoryService.Changed += InventoryChangeHandle;
 
             Panel.HideSignature();
             Panel.HideResult();
@@ -177,7 +178,7 @@ namespace Features.Contracts.UI.Presenters
             {
                 Icon = (Sprite)config.ContextData.SpriteSource.Asset,
                 Name = config.Name,
-                Price = result.Price,
+                Price = result.Price.ToUnits(),
                 RarityColor = GetRarityColor(config.Rarity),
             });
 
@@ -225,7 +226,7 @@ namespace Features.Contracts.UI.Presenters
                 .ToList();
 
             Panel.SetOutcomes(outcomes);
-            Panel.SetSummary(_inputs.Count, _contractService.InputsCount, _inputs.Sum(input => input.Price));
+            Panel.SetSummary(_inputs.Count, _contractService.InputsCount, MoneyMath.Sum(_inputs.Select(input => input.Price)).ToUnits());
             Panel.SetSignInteractable(_inputs.Count == _contractService.InputsCount);
         }
 
@@ -241,7 +242,7 @@ namespace Features.Contracts.UI.Presenters
             _inputs.RemoveAll(input => _inventoryService.TryGet(input.Id, out _) == false);
         }
 
-        private void SkinAddHandle(Skin skin)
+        private void InventoryChangeHandle(InventoryChange change)
         {
             if (_isExecuting == true)
             {
@@ -249,18 +250,10 @@ namespace Features.Contracts.UI.Presenters
                 return;
             }
 
-            Refresh();
-        }
-
-        private void SkinRemoveHandle(Skin skin)
-        {
-            if (_isExecuting == true)
+            foreach (var skin in change.Removed)
             {
-                RefreshSkins();
-                return;
+                _inputs.RemoveAll(input => input.Id == skin.Id);
             }
-
-            _inputs.RemoveAll(input => input.Id == skin.Id);
 
             Refresh();
         }
@@ -287,8 +280,7 @@ namespace Features.Contracts.UI.Presenters
             Panel.SignatureCoverageChanged -= SignatureCoverageChangeHandle;
             Panel.ResultCloseClicked -= ResultCloseClickHandle;
 
-            _inventoryService.Added -= SkinAddHandle;
-            _inventoryService.Removed -= SkinRemoveHandle;
+            _inventoryService.Changed -= InventoryChangeHandle;
 
             Panel.HideSignature();
             Panel.HideResult();

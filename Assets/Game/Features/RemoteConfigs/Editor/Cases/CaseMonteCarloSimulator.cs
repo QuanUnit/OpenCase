@@ -1,6 +1,8 @@
 using Features.Cases.Configs;
 using Features.Skins.Configs;
 using Features.Skins.Services;
+using Shared.Economy;
+using Shared.Tools.Random;
 
 namespace Features.RemoteConfigs.Editor.Cases
 {
@@ -10,7 +12,7 @@ namespace Features.RemoteConfigs.Editor.Cases
 
         public CaseMonteCarloSimulator(SkinsGlobalSettingsConfig globalSettingsConfig)
         {
-            _skinFactory = new SkinFactory(globalSettingsConfig);
+            _skinFactory = new SkinFactory(globalSettingsConfig, new UnityRandomSource());
         }
 
         public CaseSimulationResult Run(CaseConfig caseConfig, int opensCount)
@@ -23,9 +25,9 @@ namespace Features.RemoteConfigs.Editor.Cases
                 var skinConfig = caseConfig.SkinsMapEntries.GetRandom();
                 var skin = _skinFactory.CreateRandom(skinConfig);
 
-                totalValue += skin.Price;
+                totalValue += skin.Price.ToUnits();
 
-                if (skin.Price >= caseConfig.Price)
+                if (skin.Price >= MoneyMath.FromUnits(caseConfig.Price))
                 {
                     profitableCount++;
                 }

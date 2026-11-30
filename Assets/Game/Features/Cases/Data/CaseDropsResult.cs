@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using Features.Skins.Data;
-using Shared.Tools.Mathematics;
+using Shared.Economy;
 
 namespace Features.Cases.Data
 {
     public class CaseDropsResult
     {
         public int Count => _drops.Count;
-        public float SoldTotal { get; private set; }
+        public Money SoldTotal { get; private set; }
 
         private readonly List<Drop> _drops = new List<Drop>();
 
@@ -24,7 +24,7 @@ namespace Features.Cases.Data
         public void Clear()
         {
             _drops.Clear();
-            SoldTotal = 0f;
+            SoldTotal = default(Money);
         }
 
         public Skin GetSkin(int index)
@@ -37,10 +37,10 @@ namespace Features.Cases.Data
             return _drops[index].IsSold;
         }
 
-        public void MarkSold(int index, float amount)
+        public void MarkSold(int index, Money amount)
         {
             _drops[index].IsSold = true;
-            SoldTotal = MoneyMath.RoundToMoney(SoldTotal + amount);
+            SoldTotal += amount;
         }
 
         public List<int> GetUnsoldIndices()

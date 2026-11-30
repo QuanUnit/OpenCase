@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Features.Skins.Configs;
 using Features.Skins.Data;
 using Features.Skins.Services;
+using Shared.Economy;
 
 namespace Features.Saves.Tests.EditMode
 {
@@ -38,6 +39,16 @@ namespace Features.Saves.Tests.EditMode
         }
 
         public SkinConfig GetRandomSkinConfig()
+        {
+            throw new NotSupportedException();
+        }
+
+        public IReadOnlyList<SkinConfig> GetByPriceOverlap(Money min, Money max)
+        {
+            throw new NotSupportedException();
+        }
+
+        public IReadOnlyList<SkinConfig> GetByCollectionAndRarity(SkinCollectionId collection, Rarity rarity)
         {
             throw new NotSupportedException();
         }

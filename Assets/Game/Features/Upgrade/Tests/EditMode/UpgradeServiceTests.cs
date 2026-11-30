@@ -8,7 +8,9 @@ using Features.Upgrade.Data;
 using Features.Upgrade.Services;
 using Features.Wallet.Services;
 using NUnit.Framework;
+using Shared.Economy;
 using Shared.Identifiers;
+using Shared.Tests.EditMode;
 using UnityEngine;
 
 namespace Features.Upgrade.Tests.EditMode
@@ -19,7 +21,7 @@ namespace Features.Upgrade.Tests.EditMode
 
         private FakeSkinsDatabaseService _skinsDatabase;
         private FakeSkinFactory _skinFactory;
-        private FakeChanceRoller _chanceRoller;
+        private FakeRandomSource _random;
         private InventoryService _inventory;
         private SoftCurrencyWallet _wallet;
 
@@ -28,19 +30,24 @@ namespace Features.Upgrade.Tests.EditMode
         {
             _skinsDatabase = new FakeSkinsDatabaseService();
             _skinFactory = new FakeSkinFactory();
-            _chanceRoller = new FakeChanceRoller();
+            _random = new FakeRandomSource();
             _inventory = new InventoryService();
             _wallet = new SoftCurrencyWallet();
         }
 
         private UpgradeService CreateService(UpgradeConfig config)
         {
-            return new UpgradeService(config, _skinsDatabase, _skinFactory, _inventory, _chanceRoller, _wallet);
+            return new UpgradeService(config, _skinsDatabase, _skinFactory, _inventory, _random, _wallet);
         }
 
         private UpgradeService CreateService()
         {
             return CreateService(new UpgradeConfigBuilder().Build());
+        }
+
+        private Money Units(float units)
+        {
+            return MoneyMath.FromUnits(units);
         }
 
         private SkinConfig AddSkinConfig(float minPrice, float maxPrice, params float[] factoryPrices)
@@ -57,7 +64,7 @@ namespace Features.Upgrade.Tests.EditMode
 
         private Skin AddSourceSkin(float price)
         {
-            var skin = new Skin(EntityIds.CreateUnique<SkinId>("TestSkin"), EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), 0.1f, price, false, false);
+            var skin = new Skin(EntityIds.CreateUnique<SkinId>("TestSkin"), EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), 0.1f, Units(price), false, false);
             _inventory.Add(skin);
 
             return skin;
@@ -65,7 +72,7 @@ namespace Features.Upgrade.Tests.EditMode
 
         private Skin CreateSkin(float price)
         {
-            return new Skin(EntityIds.CreateUnique<SkinId>("TestSkin"), EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), 0.1f, price, false, false);
+            return new Skin(EntityIds.CreateUnique<SkinId>("TestSkin"), EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), 0.1f, Units(price), false, false);
         }
 
         [Test]
@@ -81,9 +88,9 @@ namespace Features.Upgrade.Tests.EditMode
             var targets = service.CreateTargets(new[] { source }, 2f);
 
             Assert.AreEqual(3, targets.Count);
-            Assert.AreEqual(19f, targets[0].Price, Tolerance);
-            Assert.AreEqual(20f, targets[1].Price, Tolerance);
-            Assert.AreEqual(21f, targets[2].Price, Tolerance);
+            Assert.AreEqual(Units(19f), targets[0].Price);
+            Assert.AreEqual(Units(20f), targets[1].Price);
+            Assert.AreEqual(Units(21f), targets[2].Price);
             Assert.AreEqual(3, targets.Select(target => target.ConfigId).Distinct().Count());
         }
 
@@ -113,6 +120,51 @@ namespace Features.Upgrade.Tests.EditMode
             var targets = service.CreateTargets(new[] { source }, 2f);
 
             Assert.AreEqual(0, targets.Count);
+        }
+
+        [Test]
+        public void BuildTargets_EmptyPriceWindow_ReturnsEmptyList()
+        {
+            AddSkinConfig(100f, 200f, 150f);
+            var source = AddSourceSkin(10f);
+            var service = CreateService();
+
+            var targets = service.CreateTargets(new[] { source }, 2f);
+
+            Assert.IsNotNull(targets);
+            Assert.AreEqual(0, targets.Count);
+            Assert.AreEqual(0, _skinFactory.CalculatedCount);
+        }
+
+        [Test]
+        public void BuildTargets_CreatesSkinsOnlyForReturnedTargets()
+        {
+            AddSkinConfig(15f, 25f, 19f, 30f, 21f);
+            AddSkinConfig(15f, 25f, 30f);
+            AddSkinConfig(15f, 25f, 20f);
+            var source = AddSourceSkin(10f);
+            var service = CreateService();
+
+            var targets = service.CreateTargets(new[] { source }, 2f);
+
+            Assert.AreEqual(2, targets.Count);
+            Assert.AreEqual(targets.Count, _skinFactory.CreatedCount);
+        }
+
+        [Test]
+        public void CreateTargets_SouvenirRolled_TargetIsSouvenirWithMultipliedPrice()
+        {
+            AddSkinConfig(15f, 25f, 10f);
+            _skinFactory.IsSouvenirRolled = true;
+            _skinFactory.SouvenirPriceMultiplier = 2f;
+            var source = AddSourceSkin(10f);
+            var service = CreateService();
+
+            var targets = service.CreateTargets(new[] { source }, 2f);
+
+            Assert.AreEqual(1, targets.Count);
+            Assert.IsTrue(targets[0].IsSouvenir == true);
+            Assert.AreEqual(Units(20f), targets[0].Price);
         }
 
         [Test]
@@ -152,7 +204,7 @@ namespace Features.Upgrade.Tests.EditMode
 
             service.CreateTargets(new[] { source }, 2f);
 
-            Assert.AreEqual(6, _skinFactory.CreatedCount);
+            Assert.AreEqual(6, _skinFactory.CalculatedCount);
         }
 
         [Test]
@@ -162,7 +214,7 @@ namespace Features.Upgrade.Tests.EditMode
             var target = CreateSkin(40f);
             var service = CreateService(new UpgradeConfigBuilder().Build());
 
-            var chance = service.GetChance(new[] { source }, target, 10f);
+            var chance = service.GetChance(new[] { source }, target, Units(10f));
 
             Assert.AreEqual(0.5f, chance, Tolerance);
         }
@@ -178,7 +230,7 @@ namespace Features.Upgrade.Tests.EditMode
             var target = CreateSkin(targetPrice);
             var service = CreateService();
 
-            var chance = service.GetChance(new[] { source }, target, 0f);
+            var chance = service.GetChance(new[] { source }, target, default(Money));
 
             Assert.AreEqual(expected, chance, Tolerance);
         }
@@ -190,7 +242,7 @@ namespace Features.Upgrade.Tests.EditMode
             var target = CreateSkin(12f);
             var service = CreateService(new UpgradeConfigBuilder().WithMaxChance(0.8f).Build());
 
-            var chance = service.GetChance(new[] { source }, target, 5f);
+            var chance = service.GetChance(new[] { source }, target, Units(5f));
 
             Assert.AreEqual(0.8f, chance, Tolerance);
         }
@@ -201,11 +253,11 @@ namespace Features.Upgrade.Tests.EditMode
             var source = AddSourceSkin(10f);
             var target = CreateSkin(40f);
             var service = CreateService(new UpgradeConfigBuilder().WithMaxChance(0.8f).Build());
-            _wallet.Add(1000f);
+            _wallet.Add(Units(1000f));
 
             var maxExtra = service.GetMaxExtra(new[] { source }, target);
 
-            Assert.AreEqual(22f, maxExtra, Tolerance);
+            Assert.AreEqual(Units(22f), maxExtra);
         }
 
         [Test]
@@ -214,11 +266,11 @@ namespace Features.Upgrade.Tests.EditMode
             var source = AddSourceSkin(10f);
             var target = CreateSkin(40f);
             var service = CreateService();
-            _wallet.Add(5f);
+            _wallet.Add(Units(5f));
 
             var maxExtra = service.GetMaxExtra(new[] { source }, target);
 
-            Assert.AreEqual(5f, maxExtra, Tolerance);
+            Assert.AreEqual(Units(5f), maxExtra);
         }
 
         [Test]
@@ -230,7 +282,7 @@ namespace Features.Upgrade.Tests.EditMode
 
             var maxExtra = service.GetMaxExtra(new[] { source }, target);
 
-            Assert.AreEqual(0f, maxExtra, Tolerance);
+            Assert.AreEqual(default(Money), maxExtra);
         }
 
         [Test]
@@ -239,11 +291,11 @@ namespace Features.Upgrade.Tests.EditMode
             var source = AddSourceSkin(10f);
             var target = CreateSkin(11f);
             var service = CreateService();
-            _wallet.Add(1000f);
+            _wallet.Add(Units(1000f));
 
             var maxExtra = service.GetMaxExtra(new[] { source }, target);
 
-            Assert.AreEqual(0f, maxExtra, Tolerance);
+            Assert.AreEqual(default(Money), maxExtra);
         }
 
         [Test]
@@ -252,12 +304,12 @@ namespace Features.Upgrade.Tests.EditMode
             var source = AddSourceSkin(10f);
             var target = CreateSkin(40.01f);
             var service = CreateService(new UpgradeConfigBuilder().WithMaxChance(0.8f).Build());
-            _wallet.Add(1000f);
+            _wallet.Add(Units(1000f));
 
             var maxExtra = service.GetMaxExtra(new[] { source }, target);
-            var uncappedChance = (10f + maxExtra) / 40.01f;
+            var uncappedChance = MoneyMath.Ratio(Units(10f) + maxExtra, Units(40.01f));
 
-            Assert.AreEqual(22f, maxExtra, Tolerance);
+            Assert.AreEqual(Units(22f), maxExtra);
             Assert.IsTrue(uncappedChance <= 0.8f + 0.000001f);
         }
 
@@ -267,28 +319,28 @@ namespace Features.Upgrade.Tests.EditMode
             var source = AddSourceSkin(10f);
             var target = CreateSkin(40f);
             var service = CreateService();
-            _wallet.Add(0.29f);
+            _wallet.Add(Units(0.29f));
 
             var maxExtra = service.GetMaxExtra(new[] { source }, target);
 
-            Assert.AreEqual(0.29f, maxExtra);
+            Assert.AreEqual(Units(0.29f), maxExtra);
         }
 
         [Test]
-        public void Upgrade_MaxOfferWithAccumulatedFloatBalance_IsNotRejectedAndSpendsExtra()
+        public void Upgrade_MaxExtraOffer_IsNotRejectedAndSpendsExtra()
         {
             var source = AddSourceSkin(10f);
             var target = CreateSkin(400f);
             var service = CreateService();
-            _wallet.Add(5.299999f);
+            _wallet.Add(Units(5.299999f));
             var offer = service.CreateOffer(new[] { source }, target, service.GetMaxExtra(new[] { source }, target));
-            var balanceBefore = _wallet.Currency;
-            _chanceRoller.Result = true;
+            var balanceBefore = _wallet.Current;
+            _random.DefaultValue = 0f;
 
             var result = service.Upgrade(offer);
 
             Assert.AreNotEqual(UpgradeResult.Rejected, result);
-            Assert.AreEqual(balanceBefore - offer.Extra, _wallet.Currency, Tolerance);
+            Assert.AreEqual(balanceBefore - offer.Extra, _wallet.Current);
         }
 
         [Test]
@@ -297,12 +349,13 @@ namespace Features.Upgrade.Tests.EditMode
             var source = AddSourceSkin(10f);
             var target = CreateSkin(40f);
             var service = CreateService();
-            _wallet.Add(5f);
+            _wallet.Add(Units(5f));
 
-            var offer = service.CreateOffer(new[] { source }, target, 100f);
+            var offer = service.CreateOffer(new[] { source }, target, Units(100f));
 
-            Assert.AreEqual(5f, offer.Extra, Tolerance);
-            Assert.AreEqual(service.GetChance(new[] { source }, target, 5f), offer.Chance, Tolerance);
+            Assert.AreEqual(Units(5f), offer.Extra);
+            Assert.AreEqual(Units(10f), offer.SourcesPrice);
+            Assert.AreEqual(service.GetChance(new[] { source }, target, Units(5f)), offer.Chance, Tolerance);
         }
 
         [Test]
@@ -311,14 +364,14 @@ namespace Features.Upgrade.Tests.EditMode
             var source = AddSourceSkin(10f);
             var target = CreateSkin(40f);
             var service = CreateService();
-            _wallet.Add(100f);
-            var offer = service.CreateOffer(new[] { source }, target, 12.34f);
-            _chanceRoller.Result = true;
+            _wallet.Add(Units(100f));
+            var offer = service.CreateOffer(new[] { source }, target, Units(12.34f));
+            _random.DefaultValue = 0f;
 
             var result = service.Upgrade(offer);
 
             Assert.AreEqual(UpgradeResult.Success, result);
-            Assert.AreEqual(87.66f, _wallet.Currency, Tolerance);
+            Assert.AreEqual(Units(87.66f), _wallet.Current);
             Assert.IsTrue(_inventory.TryGet(target.Id, out _) == true);
         }
 
@@ -328,14 +381,14 @@ namespace Features.Upgrade.Tests.EditMode
             var source = AddSourceSkin(10f);
             var target = CreateSkin(40f);
             var service = CreateService();
-            _wallet.Add(100f);
-            var offer = service.CreateOffer(new[] { source }, target, 10f);
-            _chanceRoller.Result = false;
+            _wallet.Add(Units(100f));
+            var offer = service.CreateOffer(new[] { source }, target, Units(10f));
+            _random.DefaultValue = 1f;
 
             var result = service.Upgrade(offer);
 
             Assert.AreEqual(UpgradeResult.Lost, result);
-            Assert.AreEqual(90f, _wallet.Currency, Tolerance);
+            Assert.AreEqual(Units(90f), _wallet.Current);
             Assert.IsTrue(_inventory.TryGet(source.Id, out _) == false);
             Assert.IsTrue(_inventory.TryGet(target.Id, out _) == false);
         }
@@ -346,13 +399,13 @@ namespace Features.Upgrade.Tests.EditMode
             var source = AddSourceSkin(10f);
             var target = CreateSkin(40f);
             var service = CreateService();
-            var offer = service.CreateOffer(new[] { source }, target, 0f);
-            _chanceRoller.Result = true;
+            var offer = service.CreateOffer(new[] { source }, target, default(Money));
+            _random.DefaultValue = 0f;
 
             var result = service.Upgrade(offer);
 
             Assert.AreEqual(UpgradeResult.Success, result);
-            Assert.AreEqual(0f, _wallet.Currency, Tolerance);
+            Assert.AreEqual(default(Money), _wallet.Current);
         }
 
         [Test]
@@ -361,16 +414,16 @@ namespace Features.Upgrade.Tests.EditMode
             var source = AddSourceSkin(10f);
             var target = CreateSkin(40f);
             var service = CreateService();
-            _wallet.Add(10f);
-            var offer = service.CreateOffer(new[] { source }, target, 10f);
-            _wallet.Spend(5f);
+            _wallet.Add(Units(10f));
+            var offer = service.CreateOffer(new[] { source }, target, Units(10f));
+            _wallet.Spend(Units(5f));
 
             var result = service.Upgrade(offer);
 
             Assert.AreEqual(UpgradeResult.Rejected, result);
             Assert.IsTrue(_inventory.TryGet(source.Id, out _) == true);
-            Assert.AreEqual(5f, _wallet.Currency, Tolerance);
-            Assert.AreEqual(0, _chanceRoller.RollsCount);
+            Assert.AreEqual(Units(5f), _wallet.Current);
+            Assert.AreEqual(0, _random.RollsCount);
         }
 
         [Test]
@@ -379,14 +432,14 @@ namespace Features.Upgrade.Tests.EditMode
             var source = AddSourceSkin(10f);
             var target = CreateSkin(40f);
             var service = CreateService();
-            var offer = service.CreateOffer(new[] { source }, target, 0f);
+            var offer = service.CreateOffer(new[] { source }, target, default(Money));
             _inventory.Remove(source);
-            _chanceRoller.Result = true;
+            _random.DefaultValue = 0f;
 
             var result = service.Upgrade(offer);
 
             Assert.AreEqual(UpgradeResult.Rejected, result);
-            Assert.AreEqual(0, _chanceRoller.RollsCount);
+            Assert.AreEqual(0, _random.RollsCount);
             Assert.IsTrue(_inventory.TryGet(target.Id, out _) == false);
         }
 
@@ -396,11 +449,11 @@ namespace Features.Upgrade.Tests.EditMode
             var source = AddSourceSkin(10f);
             var target = CreateSkin(20f);
             var service = CreateService();
-            var offer = service.CreateOffer(new[] { source }, target, 0f);
+            var offer = service.CreateOffer(new[] { source }, target, default(Money));
 
             service.Upgrade(offer);
 
-            Assert.AreEqual(offer.Chance, _chanceRoller.LastChance, Tolerance);
+            Assert.AreEqual(offer.Chance, _random.LastChance, Tolerance);
         }
 
         [Test]
@@ -414,7 +467,7 @@ namespace Features.Upgrade.Tests.EditMode
             var targets = service.CreateTargets(sources, 2f);
 
             Assert.AreEqual(1, targets.Count);
-            Assert.AreEqual(20f, targets[0].Price, Tolerance);
+            Assert.AreEqual(Units(20f), targets[0].Price);
         }
 
         [Test]
@@ -435,7 +488,7 @@ namespace Features.Upgrade.Tests.EditMode
             var target = CreateSkin(40f);
             var service = CreateService();
 
-            var chance = service.GetChance(sources, target, 5f);
+            var chance = service.GetChance(sources, target, Units(5f));
 
             Assert.AreEqual(0.5f, chance, Tolerance);
         }
@@ -446,11 +499,11 @@ namespace Features.Upgrade.Tests.EditMode
             var sources = new[] { AddSourceSkin(4f), AddSourceSkin(6f) };
             var target = CreateSkin(40f);
             var service = CreateService(new UpgradeConfigBuilder().WithMaxChance(0.8f).Build());
-            _wallet.Add(1000f);
+            _wallet.Add(Units(1000f));
 
             var maxExtra = service.GetMaxExtra(sources, target);
 
-            Assert.AreEqual(22f, maxExtra, Tolerance);
+            Assert.AreEqual(Units(22f), maxExtra);
         }
 
         [Test]
@@ -460,8 +513,8 @@ namespace Features.Upgrade.Tests.EditMode
             var second = AddSourceSkin(5f);
             var target = CreateSkin(20f);
             var service = CreateService();
-            var offer = service.CreateOffer(new[] { first, second }, target, 0f);
-            _chanceRoller.Result = true;
+            var offer = service.CreateOffer(new[] { first, second }, target, default(Money));
+            _random.DefaultValue = 0f;
 
             var result = service.Upgrade(offer);
 
@@ -478,8 +531,8 @@ namespace Features.Upgrade.Tests.EditMode
             var second = AddSourceSkin(5f);
             var target = CreateSkin(20f);
             var service = CreateService();
-            var offer = service.CreateOffer(new[] { first, second }, target, 0f);
-            _chanceRoller.Result = false;
+            var offer = service.CreateOffer(new[] { first, second }, target, default(Money));
+            _random.DefaultValue = 1f;
 
             var result = service.Upgrade(offer);
 
@@ -496,16 +549,16 @@ namespace Features.Upgrade.Tests.EditMode
             var second = AddSourceSkin(5f);
             var target = CreateSkin(20f);
             var service = CreateService();
-            _wallet.Add(10f);
-            var offer = service.CreateOffer(new[] { first, second }, target, 2f);
+            _wallet.Add(Units(10f));
+            var offer = service.CreateOffer(new[] { first, second }, target, Units(2f));
             _inventory.Remove(second);
 
             var result = service.Upgrade(offer);
 
             Assert.AreEqual(UpgradeResult.Rejected, result);
             Assert.IsTrue(_inventory.TryGet(first.Id, out _) == true);
-            Assert.AreEqual(10f, _wallet.Currency, Tolerance);
-            Assert.AreEqual(0, _chanceRoller.RollsCount);
+            Assert.AreEqual(Units(10f), _wallet.Current);
+            Assert.AreEqual(0, _random.RollsCount);
         }
 
         [Test]
@@ -516,7 +569,7 @@ namespace Features.Upgrade.Tests.EditMode
             var sources = new List<Skin>() { first, second };
             var service = CreateService();
 
-            var offer = service.CreateOffer(sources, CreateSkin(20f), 0f);
+            var offer = service.CreateOffer(sources, CreateSkin(20f), default(Money));
             sources.Clear();
 
             Assert.AreEqual(2, offer.Sources.Count);

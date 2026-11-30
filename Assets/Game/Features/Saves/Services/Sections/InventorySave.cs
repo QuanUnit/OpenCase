@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Features.Inventory.Data;
 using Features.Inventory.Services;
 using Features.Saves.Data;
 using Features.Skins.Data;
@@ -23,14 +24,12 @@ namespace Features.Saves.Services.Sections
             _skinsDatabase = skinsDatabase;
             _skinFactory = skinFactory;
 
-            _inventory.Added += SkinChangedHandle;
-            _inventory.Removed += SkinChangedHandle;
+            _inventory.Changed += InventoryChangeHandle;
         }
 
         public void Dispose()
         {
-            _inventory.Added -= SkinChangedHandle;
-            _inventory.Removed -= SkinChangedHandle;
+            _inventory.Changed -= InventoryChangeHandle;
         }
 
         public void Write(GameSaveData data)
@@ -52,13 +51,10 @@ namespace Features.Saves.Services.Sections
                 return;
             }
 
-            var current = _inventory.AllSkins.ToList();
+            _inventory.Clear();
 
-            foreach (var skin in current)
-            {
-                _inventory.Remove(skin);
-            }
-
+            var restored = new List<Skin>();
+            var restoredIds = new HashSet<SkinInstanceId>();
             var records = data.Inventory.Skins ?? new List<SkinSaveData>();
 
             foreach (var record in records)
@@ -77,7 +73,7 @@ namespace Features.Saves.Services.Sections
 
                 var instanceId = new SkinInstanceId(record.InstanceId);
 
-                if (_inventory.TryGet(instanceId, out var existing) == true)
+                if (restoredIds.Contains(instanceId) == true)
                 {
                     Debug.LogWarning($"Save skipped skin {record.InstanceId}: duplicate instance id");
                     continue;
@@ -98,8 +94,11 @@ namespace Features.Saves.Services.Sections
                     record.IsStatTrak,
                     record.IsSouvenir);
 
-                _inventory.Add(skin);
+                restored.Add(skin);
+                restoredIds.Add(instanceId);
             }
+
+            _inventory.AddRange(restored);
         }
 
         private SkinSaveData CreateRecord(Skin skin)
@@ -114,7 +113,7 @@ namespace Features.Saves.Services.Sections
             };
         }
 
-        private void SkinChangedHandle(Skin skin)
+        private void InventoryChangeHandle(InventoryChange change)
         {
             Changed?.Invoke();
         }

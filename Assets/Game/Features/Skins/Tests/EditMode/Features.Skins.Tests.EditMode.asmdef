@@ -4,6 +4,7 @@
     "references": [
         "Features.Skins",
         "Shared",
+        "Shared.Tests.EditMode",
         "QCore.Tools",
         "UniTask",
         "UnityEngine.TestRunner",

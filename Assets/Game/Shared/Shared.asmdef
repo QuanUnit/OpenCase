@@ -6,6 +6,7 @@
         "UnityEngine.UI",
         "UniTask",
         "QCore.UI",
+        "QCore.Tools",
         "Zenject"
     ],
     "includePlatforms": [],

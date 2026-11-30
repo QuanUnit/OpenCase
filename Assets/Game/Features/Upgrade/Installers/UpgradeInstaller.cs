@@ -16,7 +16,6 @@ namespace Features.Upgrade.Installers
         {
             Container.BindInstance(_upgradeConfig).AsSingle();
 
-            Container.Bind<IChanceRoller>().To<ChanceRoller>().AsSingle();
             Container.Bind<IUpgradeService>().To<UpgradeService>().AsSingle();
 
             Container.BindPanelPresenter<UpgradeSubPanel, UpgradeSubPanelPresenter>();

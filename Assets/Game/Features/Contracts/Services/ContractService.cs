@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Features.Contracts.Configs;
@@ -7,6 +6,7 @@ using Features.Inventory.Services;
 using Features.Skins.Configs;
 using Features.Skins.Data;
 using Features.Skins.Services;
+using Shared.Tools.Random;
 
 namespace Features.Contracts.Services
 {
@@ -16,21 +16,17 @@ namespace Features.Contracts.Services
         private readonly ISkinsDatabaseService _skinsDatabaseService;
         private readonly ISkinFactory _skinFactory;
         private readonly IInventoryService _inventoryService;
-        private readonly IContractRandom _contractRandom;
-
-        private static readonly IReadOnlyList<SkinConfig> EmptyCandidates = Array.Empty<SkinConfig>();
-
-        private Dictionary<(SkinCollectionId Collection, Rarity Rarity), List<SkinConfig>> _index;
+        private readonly IRandomSource _random;
 
         public int InputsCount => _config.InputsCount;
 
-        public ContractService(ContractConfig config, ISkinsDatabaseService skinsDatabaseService, ISkinFactory skinFactory, IInventoryService inventoryService, IContractRandom contractRandom)
+        public ContractService(ContractConfig config, ISkinsDatabaseService skinsDatabaseService, ISkinFactory skinFactory, IInventoryService inventoryService, IRandomSource random)
         {
             _config = config;
             _skinsDatabaseService = skinsDatabaseService;
             _skinFactory = skinFactory;
             _inventoryService = inventoryService;
-            _contractRandom = contractRandom;
+            _random = random;
         }
 
         public bool IsEligible(Skin skin)
@@ -163,14 +159,9 @@ namespace Features.Contracts.Services
             var picked = PickOutcome(outcomes);
             var floatValue = inputs.Average(input => input.FloatValue);
 
-            result = _skinFactory.Create(picked.Config, floatValue, inputs[0].IsStatTrak);
+            result = _skinFactory.Create(picked.Config, floatValue, inputs[0].IsStatTrak, false);
 
-            var snapshot = inputs.ToList();
-
-            foreach (var input in snapshot)
-            {
-                _inventoryService.Remove(input);
-            }
+            _inventoryService.RemoveRange(inputs.ToList());
 
             _inventoryService.Add(result);
 
@@ -179,7 +170,7 @@ namespace Features.Contracts.Services
 
         private ContractOutcome PickOutcome(IReadOnlyList<ContractOutcome> outcomes)
         {
-            var roll = _contractRandom.Next();
+            var roll = _random.Value();
             var cumulative = 0f;
 
             foreach (var outcome in outcomes)
@@ -197,42 +188,7 @@ namespace Features.Contracts.Services
 
         private IReadOnlyList<SkinConfig> GetCandidates(SkinCollectionId collection, Rarity rarity)
         {
-            EnsureIndex();
-
-            if (_index.TryGetValue((collection, rarity), out var candidates) == true)
-            {
-                return candidates;
-            }
-
-            return EmptyCandidates;
-        }
-
-        private void EnsureIndex()
-        {
-            if (_index != null)
-            {
-                return;
-            }
-
-            _index = new Dictionary<(SkinCollectionId Collection, Rarity Rarity), List<SkinConfig>>();
-
-            foreach (var config in _skinsDatabaseService.AllSkinsConfigs)
-            {
-                if (config.Collection.IsEmpty == true)
-                {
-                    continue;
-                }
-
-                var key = (config.Collection, config.Rarity);
-
-                if (_index.TryGetValue(key, out var list) == false)
-                {
-                    list = new List<SkinConfig>();
-                    _index.Add(key, list);
-                }
-
-                list.Add(config);
-            }
+            return _skinsDatabaseService.GetByCollectionAndRarity(collection, rarity);
         }
     }
 }

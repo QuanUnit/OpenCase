@@ -19,7 +19,6 @@ namespace Features.Inventory.UI.Presenters
 
         private SkinPickerController _skinPicker;
         private bool _isSelecting;
-        private bool _isSelling;
 
         public InventorySubPanelPresenter(IInventoryService inventoryService, IUIPanelsService uiPanelsService, ISkinSellService skinSellService, ISkinCardDataFactory skinCardDataFactory)
         {
@@ -41,8 +40,7 @@ namespace Features.Inventory.UI.Presenters
             Panel.SelectAllClicked += SelectAllClickHandle;
             Panel.DeselectAllClicked += DeselectAllClickHandle;
 
-            _inventoryService.Added += SkinAddHandle;
-            _inventoryService.Removed += SkinRemoveHandle;
+            _inventoryService.Changed += InventoryChangeHandle;
 
             SetSelecting(false);
             RefreshSkins();
@@ -106,11 +104,7 @@ namespace Features.Inventory.UI.Presenters
 
             SetSelecting(false);
 
-            _isSelling = true;
             _skinSellService.SellAll(skins);
-            _isSelling = false;
-
-            RefreshSkins();
         }
 
         private void SetSelecting(bool isSelecting)
@@ -124,26 +118,19 @@ namespace Features.Inventory.UI.Presenters
 
         private void RefreshSelection()
         {
-            Panel.SetSellButtonPrice(_skinSellService.GetSellPrice(_selectedSkinsBuffer.Skins.ToList()));
+            Panel.SetSellButtonPrice(_skinSellService.GetSellPrice(_selectedSkinsBuffer.Skins.ToList()).ToUnits());
             _skinPicker.RefreshStates();
         }
 
-        private void SkinAddHandle(Skin skin)
+        private void InventoryChangeHandle(InventoryChange change)
         {
-            RefreshSkins();
-        }
-
-        private void SkinRemoveHandle(Skin skin)
-        {
-            _selectedSkinsBuffer.RemoveSelected(skin);
-
-            if (_isSelling == true)
+            foreach (var skin in change.Removed)
             {
-                return;
+                _selectedSkinsBuffer.RemoveSelected(skin);
             }
 
             RefreshSkins();
-            Panel.SetSellButtonPrice(_skinSellService.GetSellPrice(_selectedSkinsBuffer.Skins.ToList()));
+            Panel.SetSellButtonPrice(_skinSellService.GetSellPrice(_selectedSkinsBuffer.Skins.ToList()).ToUnits());
         }
 
         private void RefreshSkins()
@@ -151,7 +138,7 @@ namespace Features.Inventory.UI.Presenters
             var skins = _inventoryService.AllSkins.ToList();
 
             _skinPicker.SetSkins(skins);
-            Panel.SetSummary(skins.Count, _skinSellService.GetSellPrice(skins));
+            Panel.SetSummary(skins.Count, _skinSellService.GetSellPrice(skins).ToUnits());
         }
 
         protected override void StopPresentingInternal()
@@ -165,8 +152,7 @@ namespace Features.Inventory.UI.Presenters
             Panel.SelectAllClicked -= SelectAllClickHandle;
             Panel.DeselectAllClicked -= DeselectAllClickHandle;
 
-            _inventoryService.Added -= SkinAddHandle;
-            _inventoryService.Removed -= SkinRemoveHandle;
+            _inventoryService.Changed -= InventoryChangeHandle;
 
             _uiPanelsService.Close<SkinDetailsPopup>();
             _selectedSkinsBuffer.Clear();

@@ -1,16 +1,18 @@
+using Shared.Economy;
+
 namespace Features.Wallet.Services
 {
-    public interface IWallet
+    public interface IWallet<TResource> where TResource : struct, IResource<TResource>
     {
-        public event WalletTransactionAction Changed;
+        public event WalletTransactionAction<TResource> Changed;
         
-        public float Currency { get; }
+        public TResource Current { get; }
 
-        public void Add(float value);
-        public void Spend(float value);
-        public bool TrySpend(float value);
-        public bool IsEnoughForSpend(float value);
+        public void Add(TResource value);
+        public void Spend(TResource value);
+        public bool TrySpend(TResource value);
+        public bool IsEnoughForSpend(TResource value);
     }
 
-    public delegate void WalletTransactionAction(IWallet sender, float delta, float current);
+    public delegate void WalletTransactionAction<TResource>(IWallet<TResource> sender, TResource delta, TResource current) where TResource : struct, IResource<TResource>;
 }

@@ -12,7 +12,7 @@ namespace Features.Saves.Tests.EditMode
 {
     public class SaveServiceTests
     {
-        private const string ValidSave = "{\"Version\":1,\"Wallet\":{\"Balance\":3}}";
+        private const string ValidSave = "{\"Version\":1,\"Wallet\":{\"BalanceCents\":3}}";
 
         private FakeSaveStorage _storage;
         private FakeSaveSection _section;
@@ -42,7 +42,7 @@ namespace Features.Saves.Tests.EditMode
 
             var data = service.Load().GetAwaiter().GetResult();
 
-            Assert.AreEqual(3f, data.Wallet.Balance);
+            Assert.AreEqual(3L, data.Wallet.BalanceCents);
         }
 
         [Test]
@@ -55,7 +55,7 @@ namespace Features.Saves.Tests.EditMode
 
             var data = service.Load().GetAwaiter().GetResult();
 
-            Assert.AreEqual(3f, data.Wallet.Balance);
+            Assert.AreEqual(3L, data.Wallet.BalanceCents);
         }
 
         [Test]
@@ -82,7 +82,7 @@ namespace Features.Saves.Tests.EditMode
 
             var data = service.Load().GetAwaiter().GetResult();
 
-            Assert.AreEqual(3f, data.Wallet.Balance);
+            Assert.AreEqual(3L, data.Wallet.BalanceCents);
         }
 
         [Test]
@@ -100,26 +100,26 @@ namespace Features.Saves.Tests.EditMode
         [Test]
         public void Load_OldVersion_AppliesMigration()
         {
-            var migration = new FakeMigration(0, save => save["Wallet"] = JObject.Parse("{\"Balance\":9}"));
+            var migration = new FakeMigration(0, save => save["Wallet"] = JObject.Parse("{\"BalanceCents\":9}"));
             _storage.Candidates.Add("{\"Version\":0}");
             var service = CreateService(migration);
 
             var data = service.Load().GetAwaiter().GetResult();
 
-            Assert.AreEqual(9f, data.Wallet.Balance);
+            Assert.AreEqual(9L, data.Wallet.BalanceCents);
         }
 
         [Test]
         public void Save_WritesCurrentVersionAndSections()
         {
-            _section.Balance = 4f;
+            _section.BalanceCents = 4L;
             var service = CreateService();
 
             service.Save().GetAwaiter().GetResult();
 
             var saved = JObject.Parse(_storage.SavedJson);
             Assert.AreEqual(SaveFormat.CurrentVersion, saved[SaveFormat.VersionField].Value<int>());
-            Assert.AreEqual(4f, saved["Wallet"]["Balance"].Value<float>());
+            Assert.AreEqual(4L, saved["Wallet"]["BalanceCents"].Value<long>());
         }
 
         [Test]

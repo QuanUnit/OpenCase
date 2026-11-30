@@ -8,8 +8,9 @@ using Features.Skins.Services;
 using Features.Upgrade.Configs;
 using Features.Upgrade.Data;
 using Features.Wallet.Services;
+using Shared.Economy;
 using Shared.Tools.Collections;
-using Shared.Tools.Mathematics;
+using Shared.Tools.Random;
 
 namespace Features.Upgrade.Services
 {
@@ -19,31 +20,24 @@ namespace Features.Upgrade.Services
         private readonly ISkinsDatabaseService _skinsDatabaseService;
         private readonly ISkinFactory _skinFactory;
         private readonly IInventoryService _inventoryService;
-        private readonly IChanceRoller _chanceRoller;
-        private readonly SoftCurrencyWallet _wallet;
+        private readonly IRandomSource _random;
+        private readonly IWallet<Money> _wallet;
 
         public IReadOnlyList<float> Multipliers => _config.Multipliers;
 
-        public UpgradeService(UpgradeConfig config, ISkinsDatabaseService skinsDatabaseService, ISkinFactory skinFactory, IInventoryService inventoryService, IChanceRoller chanceRoller, SoftCurrencyWallet wallet)
+        public UpgradeService(UpgradeConfig config, ISkinsDatabaseService skinsDatabaseService, ISkinFactory skinFactory, IInventoryService inventoryService, IRandomSource random, IWallet<Money> wallet)
         {
             _config = config;
             _skinsDatabaseService = skinsDatabaseService;
             _skinFactory = skinFactory;
             _inventoryService = inventoryService;
-            _chanceRoller = chanceRoller;
+            _random = random;
             _wallet = wallet;
         }
 
-        public float GetSourcesPrice(IReadOnlyList<Skin> sources)
+        public Money GetSourcesPrice(IReadOnlyList<Skin> sources)
         {
-            var price = 0f;
-
-            foreach (var source in sources)
-            {
-                price += source.Price;
-            }
-
-            return price;
+            return MoneyMath.Sum(sources.Select(source => source.Price));
         }
 
         public IReadOnlyList<Skin> CreateTargets(IReadOnlyList<Skin> sources, float multiplier)
@@ -51,13 +45,14 @@ namespace Features.Upgrade.Services
             var targets = new List<Skin>();
             var sourcesPrice = GetSourcesPrice(sources);
 
-            if (sourcesPrice <= 0f)
+            if (sourcesPrice <= default(Money))
             {
                 return targets;
             }
 
             var targetPrice = sourcesPrice * multiplier;
-            var minPrice = Math.Max(targetPrice * (1f - _config.PriceTolerance), sourcesPrice);
+            var lowerPrice = targetPrice * (1f - _config.PriceTolerance);
+            var minPrice = MoneyMath.Max(lowerPrice, sourcesPrice);
             var maxPrice = targetPrice * (1f + _config.PriceTolerance);
 
             var candidates = GetCandidates(minPrice, maxPrice);
@@ -82,30 +77,29 @@ namespace Features.Upgrade.Services
             return targets;
         }
 
-        public float GetChance(IReadOnlyList<Skin> sources, Skin target, float extra)
+        public float GetChance(IReadOnlyList<Skin> sources, Skin target, Money extra)
         {
-            var chance = (GetSourcesPrice(sources) + extra) / target.Price;
+            var chance = (float)MoneyMath.Ratio(GetSourcesPrice(sources) + extra, target.Price);
 
             return Math.Min(chance, _config.MaxChance);
         }
 
-        public float GetMaxExtra(IReadOnlyList<Skin> sources, Skin target)
+        public Money GetMaxExtra(IReadOnlyList<Skin> sources, Skin target)
         {
-            var extraForMaxChance = _config.MaxChance * target.Price - GetSourcesPrice(sources);
-            var balance = Math.Min(MoneyMath.RoundToMoney(_wallet.Currency), _wallet.Currency);
-            var maxExtra = Math.Min(balance, MoneyMath.FloorToMoney(extraForMaxChance));
+            var extraForMaxChance = MoneyMath.MultiplyFloor(target.Price, _config.MaxChance) - GetSourcesPrice(sources);
+            var maxExtra = MoneyMath.Min(extraForMaxChance, _wallet.Current);
 
-            return Math.Max(maxExtra, 0f);
+            return MoneyMath.Max(maxExtra, default(Money));
         }
 
-        public UpgradeOffer CreateOffer(IReadOnlyList<Skin> sources, Skin target, float extra)
+        public UpgradeOffer CreateOffer(IReadOnlyList<Skin> sources, Skin target, Money extra)
         {
             var offerSources = sources.ToList();
             var maxExtra = GetMaxExtra(offerSources, target);
-            var clampedExtra = Math.Clamp(MoneyMath.RoundToMoney(extra), 0f, maxExtra);
+            var clampedExtra = MoneyMath.Clamp(extra, default(Money), maxExtra);
             var chance = GetChance(offerSources, target, clampedExtra);
 
-            return new UpgradeOffer(offerSources, target, clampedExtra, chance);
+            return new UpgradeOffer(offerSources, target, GetSourcesPrice(offerSources), clampedExtra, chance);
         }
 
         public UpgradeResult Upgrade(UpgradeOffer offer)
@@ -123,17 +117,14 @@ namespace Features.Upgrade.Services
                 }
             }
 
-            if (offer.Extra > 0f && _wallet.TrySpend(offer.Extra) == false)
+            if (offer.Extra > default(Money) && _wallet.TrySpend(offer.Extra) == false)
             {
                 return UpgradeResult.Rejected;
             }
 
-            foreach (var source in offer.Sources)
-            {
-                _inventoryService.Remove(source);
-            }
+            _inventoryService.RemoveRange(offer.Sources);
 
-            var isSuccess = _chanceRoller.Roll(offer.Chance);
+            var isSuccess = _random.Roll(offer.Chance);
 
             if (isSuccess == true)
             {
@@ -145,13 +136,11 @@ namespace Features.Upgrade.Services
             return UpgradeResult.Lost;
         }
 
-        private List<SkinConfig> GetCandidates(float minPrice, float maxPrice)
+        private List<SkinConfig> GetCandidates(Money minPrice, Money maxPrice)
         {
-            var candidates = _skinsDatabaseService.AllSkinsConfigs
-                .Where(config => config.Price.MaxPrice >= minPrice && config.Price.MinPrice <= maxPrice)
-                .ToList();
+            var candidates = new List<SkinConfig>(_skinsDatabaseService.GetByPriceOverlap(minPrice, maxPrice));
 
-            candidates.Shuffle();
+            candidates.Shuffle(_random);
 
             if (candidates.Count > _config.MaxCandidates)
             {
@@ -161,30 +150,44 @@ namespace Features.Upgrade.Services
             return candidates;
         }
 
-        private Skin FindClosestTarget(SkinConfig candidate, float sourcePrice, float minPrice, float maxPrice, float targetPrice)
+        private Skin FindClosestTarget(SkinConfig candidate, Money sourcePrice, Money minPrice, Money maxPrice, Money targetPrice)
         {
-            Skin closest = null;
-            var closestDistance = float.MaxValue;
+            var hasClosest = false;
+            var closestFloat = 0f;
+            var closestIsStatTrak = false;
+            var closestIsSouvenir = false;
+            var closestDistance = long.MaxValue;
 
             for (var attempt = 0; attempt < _config.TargetAttempts; attempt++)
             {
-                var skin = _skinFactory.CreateRandom(candidate);
+                var isStatTrak = _skinFactory.RollStatTrak(candidate);
+                var isSouvenir = _skinFactory.RollSouvenir(candidate);
+                var floatValue = _skinFactory.RollFloat();
+                var price = _skinFactory.CalculatePrice(candidate, floatValue, isStatTrak, isSouvenir);
 
-                if (skin.Price <= sourcePrice || skin.Price < minPrice || skin.Price > maxPrice)
+                if (price <= sourcePrice || price < minPrice || price > maxPrice)
                 {
                     continue;
                 }
 
-                var distance = Math.Abs(skin.Price - targetPrice);
+                var distance = Math.Abs((price - targetPrice).Cents);
 
                 if (distance < closestDistance)
                 {
-                    closest = skin;
+                    hasClosest = true;
+                    closestFloat = floatValue;
+                    closestIsStatTrak = isStatTrak;
+                    closestIsSouvenir = isSouvenir;
                     closestDistance = distance;
                 }
             }
 
-            return closest;
+            if (hasClosest == false)
+            {
+                return null;
+            }
+
+            return _skinFactory.Create(candidate, closestFloat, closestIsStatTrak, closestIsSouvenir);
         }
     }
 }

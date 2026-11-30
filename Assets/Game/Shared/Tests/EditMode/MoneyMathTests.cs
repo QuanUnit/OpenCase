@@ -1,52 +1,77 @@
+using System.Collections.Generic;
 using NUnit.Framework;
-using Shared.Tools.Mathematics;
+using Shared.Economy;
 
 namespace Shared.Tests.EditMode
 {
     public class MoneyMathTests
     {
-        [TestCase(0.3899999f, 0.39f)]
-        [TestCase(1.9999985f, 2f)]
-        [TestCase(0.124f, 0.12f)]
-        [TestCase(0.126f, 0.13f)]
-        [TestCase(0f, 0f)]
-        public void RoundToMoney_Value_ReturnsNearestCent(float value, float expected)
+        [TestCase(0.3899999f, 39L)]
+        [TestCase(1.9999985f, 200L)]
+        [TestCase(0.124f, 12L)]
+        [TestCase(0.126f, 13L)]
+        [TestCase(0.004f, 0L)]
+        [TestCase(0f, 0L)]
+        [TestCase(-1.235f, -124L)]
+        public void FromUnits_Value_ReturnsNearestCent(float units, long expected)
         {
-            var result = MoneyMath.RoundToMoney(value);
+            var result = MoneyMath.FromUnits(units);
 
-            Assert.AreEqual(expected, result);
+            Assert.AreEqual(expected, result.Cents);
+        }
+
+        [TestCase(1e20f, long.MaxValue)]
+        [TestCase(1e30f, long.MaxValue)]
+        [TestCase(float.PositiveInfinity, long.MaxValue)]
+        [TestCase(-1e30f, long.MinValue)]
+        [TestCase(float.NegativeInfinity, long.MinValue)]
+        public void FromUnits_HugeValue_Saturates(float units, long expected)
+        {
+            var result = MoneyMath.FromUnits(units);
+
+            Assert.AreEqual(expected, result.Cents);
         }
 
         [Test]
-        public void RoundToMoney_RepeatedCentSteps_StayOnCentGrid()
+        public void FromUnits_NaN_ReturnsZero()
         {
-            var value = 0f;
+            var result = MoneyMath.FromUnits(float.NaN);
 
-            for (var index = 1; index <= 200; index++)
-            {
-                value = MoneyMath.RoundToMoney(value + 0.01f);
-
-                Assert.AreEqual(index / 100f, value);
-            }
+            Assert.AreEqual(default(Money), result);
         }
 
         [Test]
-        public void FloorToMoney_FractionalCents_RoundsDown()
+        public void MultiplyFloor_FractionalCents_RoundsDown()
         {
-            var result = MoneyMath.FloorToMoney(25.555f);
+            var result = MoneyMath.MultiplyFloor(new Money(4001), 0.8f);
 
-            Assert.AreEqual(25.55f, result);
+            Assert.AreEqual(3200L, result.Cents);
         }
 
-        [TestCase(0.01f, 1)]
-        [TestCase(0.0099999f, 1)]
-        [TestCase(0.39f, 39)]
-        [TestCase(0.004f, 0)]
-        public void ToMinorUnits_Value_ReturnsRoundedCents(float value, int expected)
+        [Test]
+        public void Sum_Values_ReturnsTotal()
         {
-            var result = MoneyMath.ToMinorUnits(value);
+            var result = MoneyMath.Sum(new List<Money>() { new Money(1), new Money(250), new Money(1000) });
 
-            Assert.AreEqual(expected, result);
+            Assert.AreEqual(1251L, result.Cents);
+        }
+
+        [Test]
+        public void Sum_Empty_ReturnsZero()
+        {
+            var result = MoneyMath.Sum(new List<Money>());
+
+            Assert.AreEqual(default(Money), result);
+        }
+
+        [TestCase(-5L, 0L)]
+        [TestCase(50L, 50L)]
+        [TestCase(150L, 100L)]
+        public void Clamp_Value_StaysInRange(long cents, long expected)
+        {
+            var result = MoneyMath.Clamp(new Money(cents), default(Money), new Money(100));
+
+            Assert.AreEqual(expected, result.Cents);
         }
     }
 }

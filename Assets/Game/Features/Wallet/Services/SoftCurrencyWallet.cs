@@ -1,7 +1,8 @@
+using Shared.Economy;
+
 namespace Features.Wallet.Services
 {
-    public class SoftCurrencyWallet : Wallet
+    public class SoftCurrencyWallet : Wallet<Money>
     {
-        
     }
 }

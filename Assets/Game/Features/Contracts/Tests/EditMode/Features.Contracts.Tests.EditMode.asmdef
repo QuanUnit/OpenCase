@@ -6,6 +6,7 @@
         "Features.Inventory",
         "Features.Skins",
         "Shared",
+        "Shared.Tests.EditMode",
         "QCore.Tools",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

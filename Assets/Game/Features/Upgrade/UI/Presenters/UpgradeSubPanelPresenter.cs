@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using Features.Inventory.Data;
 using Features.Inventory.Services;
 using Features.Inventory.UI.Panels;
 using Features.Inventory.UI.Presenters;
@@ -13,6 +14,7 @@ using Features.Upgrade.Services;
 using Features.Upgrade.UI.Panels;
 using Features.Wallet.Services;
 using QCore.UISystem.Presenters;
+using Shared.Economy;
 using UnityEngine;
 
 namespace Features.Upgrade.UI.Presenters
@@ -25,7 +27,7 @@ namespace Features.Upgrade.UI.Presenters
         private readonly IInventoryService _inventoryService;
         private readonly ISkinsDatabaseService _skinsDatabaseService;
         private readonly ISkinsUIContextDataService _skinsUIContextDataService;
-        private readonly SoftCurrencyWallet _wallet;
+        private readonly IWallet<Money> _wallet;
         private readonly UpgradeConfig _upgradeConfig;
         private readonly ISkinCardDataFactory _skinCardDataFactory;
         private readonly List<Skin> _sources = new List<Skin>();
@@ -36,12 +38,12 @@ namespace Features.Upgrade.UI.Presenters
         private bool[] _multipliersAvailability;
         private int _multiplierIndex = NoSelection;
         private int _targetIndex = NoSelection;
-        private float _extra;
+        private Money _extra;
         private bool _isRolling;
         private CancellationTokenSource _rollCancellation;
         private SkinPickerController _skinPicker;
 
-        public UpgradeSubPanelPresenter(IUpgradeService upgradeService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ISkinsUIContextDataService skinsUIContextDataService, SoftCurrencyWallet wallet, UpgradeConfig upgradeConfig, ISkinCardDataFactory skinCardDataFactory)
+        public UpgradeSubPanelPresenter(IUpgradeService upgradeService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ISkinsUIContextDataService skinsUIContextDataService, IWallet<Money> wallet, UpgradeConfig upgradeConfig, ISkinCardDataFactory skinCardDataFactory)
         {
             _upgradeService = upgradeService;
             _inventoryService = inventoryService;
@@ -67,8 +69,7 @@ namespace Features.Upgrade.UI.Presenters
             Panel.RefreshTargetsClicked += RefreshTargetsClickHandle;
             Panel.ExtraChanged += ExtraChangeHandle;
 
-            _inventoryService.Added += SkinAddHandle;
-            _inventoryService.Removed += SkinRemoveHandle;
+            _inventoryService.Changed += InventoryChangeHandle;
             _wallet.Changed += WalletChangeHandle;
 
             Panel.SetMultipliers(_upgradeService.Multipliers);
@@ -177,12 +178,13 @@ namespace Features.Upgrade.UI.Presenters
 
         private void ExtraChangeHandle(float value)
         {
-            _extra = value;
+            var maxExtra = _upgradeService.GetMaxExtra(_sources, _targets[_targetIndex]);
+            _extra = MoneyMath.Clamp(MoneyMath.FromUnits(value), default(Money), maxExtra);
 
             RefreshChances();
         }
 
-        private void WalletChangeHandle(IWallet sender, float delta, float current)
+        private void WalletChangeHandle(IWallet<Money> sender, Money delta, Money current)
         {
             if (_isRolling == true || _targetIndex == NoSelection)
             {
@@ -269,12 +271,12 @@ namespace Features.Upgrade.UI.Presenters
             if (_targets.Count == 0)
             {
                 _targetIndex = NoSelection;
-                _extra = 0f;
+                _extra = default(Money);
 
                 Panel.SetTargetsEmpty();
                 Panel.SetTargetEmpty();
                 Panel.SetExtraRange(0f);
-                Panel.SetExtra(_extra);
+                Panel.SetExtra(_extra.ToUnits());
                 Panel.SetUpgradeInteractable(false);
                 return;
             }
@@ -297,10 +299,10 @@ namespace Features.Upgrade.UI.Presenters
         private void RefreshExtraAndChances()
         {
             var maxExtra = _upgradeService.GetMaxExtra(_sources, _targets[_targetIndex]);
-            _extra = Mathf.Clamp(_extra, 0f, maxExtra);
+            _extra = MoneyMath.Clamp(_extra, default(Money), maxExtra);
 
-            Panel.SetExtraRange(maxExtra);
-            Panel.SetExtra(_extra);
+            Panel.SetExtraRange(maxExtra.ToUnits());
+            Panel.SetExtra(_extra.ToUnits());
 
             RefreshChances();
         }
@@ -337,17 +339,7 @@ namespace Features.Upgrade.UI.Presenters
             _skinPicker.SetSkins(_inventoryService.AllSkins);
         }
 
-        private void SkinAddHandle(Skin skin)
-        {
-            if (_isRolling == true)
-            {
-                return;
-            }
-
-            RefreshSkins();
-        }
-
-        private void SkinRemoveHandle(Skin skin)
+        private void InventoryChangeHandle(InventoryChange change)
         {
             if (_isRolling == true)
             {
@@ -356,7 +348,12 @@ namespace Features.Upgrade.UI.Presenters
 
             RefreshSkins();
 
-            var removedCount = _sources.RemoveAll(source => source.Id == skin.Id);
+            var removedCount = 0;
+
+            foreach (var skin in change.Removed)
+            {
+                removedCount += _sources.RemoveAll(source => source.Id == skin.Id);
+            }
 
             if (removedCount > 0)
             {
@@ -372,7 +369,7 @@ namespace Features.Upgrade.UI.Presenters
             {
                 Icon = (Sprite)skinConfig.ContextData.SpriteSource.Asset,
                 Name = skinConfig.Name,
-                Price = skin.Price,
+                Price = skin.Price.ToUnits(),
                 RarityColor = GetRarityColor(skin),
             };
         }
@@ -380,7 +377,7 @@ namespace Features.Upgrade.UI.Presenters
         private UpgradeSkinCard.Data CreateSourceCardData()
         {
             var data = CreateCardData(_sources[0]);
-            data.Price = _upgradeService.GetSourcesPrice(_sources);
+            data.Price = _upgradeService.GetSourcesPrice(_sources).ToUnits();
 
             return data;
         }
@@ -400,7 +397,7 @@ namespace Features.Upgrade.UI.Presenters
             {
                 Icon = (Sprite)skinConfig.ContextData.SpriteSource.Asset,
                 Name = skinConfig.Name,
-                Price = skin.Price,
+                Price = skin.Price.ToUnits(),
                 RarityColor = GetRarityColor(skin),
                 Chance = _upgradeService.GetChance(_sources, skin, _extra),
             };
@@ -421,8 +418,7 @@ namespace Features.Upgrade.UI.Presenters
             Panel.RefreshTargetsClicked -= RefreshTargetsClickHandle;
             Panel.ExtraChanged -= ExtraChangeHandle;
 
-            _inventoryService.Added -= SkinAddHandle;
-            _inventoryService.Removed -= SkinRemoveHandle;
+            _inventoryService.Changed -= InventoryChangeHandle;
             _wallet.Changed -= WalletChangeHandle;
 
             Panel.SetInputBlocked(false);

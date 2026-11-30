@@ -4,8 +4,10 @@ using Features.Inventory.Services;
 using Features.Skins.Configs;
 using Features.Skins.Data;
 using NUnit.Framework;
+using Shared.Economy;
 using UnityEngine;
 using Shared.Identifiers;
+using Shared.Tests.EditMode;
 
 namespace Features.Contracts.Tests.EditMode
 {
@@ -17,7 +19,7 @@ namespace Features.Contracts.Tests.EditMode
 
         private FakeSkinsDatabaseService _skinsDatabase;
         private FakeSkinFactory _skinFactory;
-        private FakeContractRandom _random;
+        private FakeRandomSource _random;
         private InventoryService _inventory;
         private SkinConfig _milSpecA;
         private SkinConfig _milSpecB;
@@ -30,7 +32,7 @@ namespace Features.Contracts.Tests.EditMode
         {
             _skinsDatabase = new FakeSkinsDatabaseService();
             _skinFactory = new FakeSkinFactory();
-            _random = new FakeContractRandom();
+            _random = new FakeRandomSource();
             _inventory = new InventoryService();
 
             _milSpecA = AddConfig(Rarity.MilSpec, CollectionA);
@@ -59,7 +61,7 @@ namespace Features.Contracts.Tests.EditMode
 
         private Skin CreateSkin(SkinConfig config, float floatValue = 0.1f, bool isStatTrak = false, bool isSouvenir = false)
         {
-            return new Skin(config.Id, EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), floatValue, 1f, isStatTrak, isSouvenir);
+            return new Skin(config.Id, EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), floatValue, new Money(100), isStatTrak, isSouvenir);
         }
 
         private List<Skin> CreateInputs(SkinConfig configA, int countA, SkinConfig configB, int countB, float floatA = 0.1f, float floatB = 0.1f, bool isStatTrak = false)
@@ -237,7 +239,13 @@ namespace Features.Contracts.Tests.EditMode
             var service = CreateService();
             var inputs = CreateInputs(_milSpecA, 10, _milSpecB, 0);
 
-            _inventory.Removed += skin => inputs.Remove(skin);
+            _inventory.Changed += change =>
+            {
+                foreach (var skin in change.Removed)
+                {
+                    inputs.Remove(skin);
+                }
+            };
 
             var executed = service.TryExecute(inputs, out _);
 
@@ -273,7 +281,7 @@ namespace Features.Contracts.Tests.EditMode
         {
             var service = CreateService();
             var inputs = CreateInputs(_milSpecA, 5, _milSpecB, 5);
-            _random.Value = 0.3f;
+            _random.DefaultValue = 0.3f;
 
             service.TryExecute(inputs, out _);
 
@@ -285,7 +293,7 @@ namespace Features.Contracts.Tests.EditMode
         {
             var service = CreateService();
             var inputs = CreateInputs(_milSpecA, 5, _milSpecB, 5);
-            _random.Value = 0.6f;
+            _random.DefaultValue = 0.6f;
 
             service.TryExecute(inputs, out _);
 
@@ -337,7 +345,7 @@ namespace Features.Contracts.Tests.EditMode
         {
             var service = CreateService();
             var inputs = CreateInputs(_milSpecA, 5, _milSpecB, 5);
-            _random.Value = 0.99999f;
+            _random.DefaultValue = 0.99999f;
 
             service.TryExecute(inputs, out _);
 

@@ -1,5 +1,6 @@
 using Features.Settings.Services;
 using Kernel.Flow;
+using Shared.Tools.Random;
 using Zenject;
 
 namespace Kernel.Installers
@@ -11,6 +12,7 @@ namespace Kernel.Installers
             Container.Bind<GlobalStateMachineFactory>().AsSingle();
             Container.Bind<GlobalStateMachine>().FromMethod(context => context.Container.Resolve<GlobalStateMachineFactory>().Create()).AsSingle();
             Container.Bind<IProgressResetter>().To<ProgressResetter>().AsSingle();
+            Container.Bind<IRandomSource>().To<UnityRandomSource>().AsSingle();
         }
     }
 }

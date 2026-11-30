@@ -2,6 +2,8 @@ using Features.Skins.Configs;
 using Features.Skins.Data;
 using Features.Skins.Services;
 using NUnit.Framework;
+using Shared.Economy;
+using Shared.Tests.EditMode;
 using UnityEngine;
 
 namespace Features.Skins.Tests.EditMode
@@ -22,15 +24,15 @@ namespace Features.Skins.Tests.EditMode
         public void CreateRandom_NoModifiers_PriceInsideRange()
         {
             var globalConfig = new SkinsGlobalSettingsConfigBuilder().Build();
-            var factory = new SkinFactory(globalConfig);
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
             var config = CreateSkinConfig(true, true);
 
             for (var index = 0; index < 100; index++)
             {
                 var skin = factory.CreateRandom(config);
 
-                Assert.GreaterOrEqual(skin.Price, 10f);
-                Assert.LessOrEqual(skin.Price, 20f);
+                Assert.IsTrue(skin.Price >= new Money(1000));
+                Assert.IsTrue(skin.Price <= new Money(2000));
                 Assert.IsTrue(skin.IsStatTrak == false);
                 Assert.IsTrue(skin.IsSouvenir == false);
             }
@@ -45,13 +47,13 @@ namespace Features.Skins.Tests.EditMode
                 .WithFloatValueCurve(AnimationCurve.Constant(0f, 1f, 0f))
                 .WithPriceByFloatValueCurve(AnimationCurve.Constant(0f, 1f, 0f))
                 .Build();
-            var factory = new SkinFactory(globalConfig);
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
             var config = CreateSkinConfig(true, false);
 
             var skin = factory.CreateRandom(config);
 
             Assert.IsTrue(skin.IsStatTrak == true);
-            Assert.AreEqual(20f, skin.Price, 0.0001f);
+            Assert.AreEqual(new Money(2000), skin.Price);
         }
 
         [Test]
@@ -63,13 +65,13 @@ namespace Features.Skins.Tests.EditMode
                 .WithFloatValueCurve(AnimationCurve.Constant(0f, 1f, 0f))
                 .WithPriceByFloatValueCurve(AnimationCurve.Constant(0f, 1f, 0f))
                 .Build();
-            var factory = new SkinFactory(globalConfig);
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
             var config = CreateSkinConfig(false, false);
 
             var skin = factory.CreateRandom(config);
 
             Assert.IsTrue(skin.IsStatTrak == false);
-            Assert.AreEqual(10f, skin.Price, 0.0001f);
+            Assert.AreEqual(new Money(1000), skin.Price);
         }
 
         [Test]
@@ -81,20 +83,20 @@ namespace Features.Skins.Tests.EditMode
                 .WithFloatValueCurve(AnimationCurve.Constant(0f, 1f, 0f))
                 .WithPriceByFloatValueCurve(AnimationCurve.Constant(0f, 1f, 0f))
                 .Build();
-            var factory = new SkinFactory(globalConfig);
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
             var config = CreateSkinConfig(false, true);
 
             var skin = factory.CreateRandom(config);
 
             Assert.IsTrue(skin.IsSouvenir == true);
-            Assert.AreEqual(30f, skin.Price, 0.0001f);
+            Assert.AreEqual(new Money(3000), skin.Price);
         }
 
         [Test]
         public void CreateRandom_KeepsSourceIdAndCreatesNewId()
         {
             var globalConfig = new SkinsGlobalSettingsConfigBuilder().Build();
-            var factory = new SkinFactory(globalConfig);
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
             var config = CreateSkinConfig(false, false);
 
             var first = factory.CreateRandom(config);
@@ -109,13 +111,13 @@ namespace Features.Skins.Tests.EditMode
         public void Create_GivenFloat_KeepsFloatAndPricesByCurve()
         {
             var globalConfig = new SkinsGlobalSettingsConfigBuilder().Build();
-            var factory = new SkinFactory(globalConfig);
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
             var config = CreateSkinConfig(false, false);
 
-            var skin = factory.Create(config, 0.25f, false);
+            var skin = factory.Create(config, 0.25f, false, false);
 
             Assert.AreEqual(0.25f, skin.FloatValue, 0.0001f);
-            Assert.AreEqual(12.5f, skin.Price, 0.0001f);
+            Assert.AreEqual(new Money(1250), skin.Price);
         }
 
         [Test]
@@ -124,23 +126,23 @@ namespace Features.Skins.Tests.EditMode
             var globalConfig = new SkinsGlobalSettingsConfigBuilder()
                 .WithPriceMultiplierByStatTrak(2f)
                 .Build();
-            var factory = new SkinFactory(globalConfig);
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
             var config = CreateSkinConfig(true, false);
 
-            var skin = factory.Create(config, 0f, true);
+            var skin = factory.Create(config, 0f, true, false);
 
             Assert.IsTrue(skin.IsStatTrak == true);
-            Assert.AreEqual(20f, skin.Price, 0.0001f);
+            Assert.AreEqual(new Money(2000), skin.Price);
         }
 
         [Test]
         public void Create_ReturnsNotSouvenir()
         {
             var globalConfig = new SkinsGlobalSettingsConfigBuilder().Build();
-            var factory = new SkinFactory(globalConfig);
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
             var config = CreateSkinConfig(false, true);
 
-            var skin = factory.Create(config, 0.5f, false);
+            var skin = factory.Create(config, 0.5f, false, false);
 
             Assert.IsTrue(skin.IsSouvenir == false);
         }
@@ -149,7 +151,7 @@ namespace Features.Skins.Tests.EditMode
         public void Restore_KeepsIdFloatAndFlags()
         {
             var globalConfig = new SkinsGlobalSettingsConfigBuilder().Build();
-            var factory = new SkinFactory(globalConfig);
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
             var config = CreateSkinConfig(true, true);
             var id = new SkinInstanceId("SkinInstance_Test");
 
@@ -166,14 +168,60 @@ namespace Features.Skins.Tests.EditMode
         public void Restore_SameInputs_SamePriceAsCreate()
         {
             var globalConfig = new SkinsGlobalSettingsConfigBuilder().Build();
-            var factory = new SkinFactory(globalConfig);
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
             var config = CreateSkinConfig(false, false);
             var id = new SkinInstanceId("SkinInstance_Test");
 
             var restored = factory.Restore(config, id, 0.5f, false, false);
-            var created = factory.Create(config, 0.5f, false);
+            var created = factory.Create(config, 0.5f, false, false);
 
-            Assert.AreEqual(created.Price, restored.Price, 0.0001f);
+            Assert.AreEqual(created.Price, restored.Price);
+        }
+
+        [Test]
+        public void CalculatePrice_StatTrak_AppliesMultiplier()
+        {
+            var globalConfig = new SkinsGlobalSettingsConfigBuilder()
+                .WithPriceMultiplierByStatTrak(2f)
+                .WithPriceByFloatValueCurve(AnimationCurve.Constant(0f, 1f, 0f))
+                .Build();
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
+            var config = CreateSkinConfig(true, false);
+
+            var plain = factory.CalculatePrice(config, 0.5f, false, false);
+            var statTrak = factory.CalculatePrice(config, 0.5f, true, false);
+
+            Assert.AreEqual(new Money(1000), plain);
+            Assert.AreEqual(new Money(2000), statTrak);
+        }
+
+        [Test]
+        public void CalculatePrice_SameInputsAsCreate_MatchesCreatedSkinPrice()
+        {
+            var globalConfig = new SkinsGlobalSettingsConfigBuilder().Build();
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
+            var config = CreateSkinConfig(false, false);
+
+            var price = factory.CalculatePrice(config, 0.7f, false, false);
+            var created = factory.Create(config, 0.7f, false, false);
+
+            Assert.AreEqual(created.Price, price);
+        }
+
+        [Test]
+        public void Create_SouvenirFlag_KeepsFlagAndAppliesMultiplier()
+        {
+            var globalConfig = new SkinsGlobalSettingsConfigBuilder()
+                .WithPriceMultiplierBySouvenir(3f)
+                .WithPriceByFloatValueCurve(AnimationCurve.Constant(0f, 1f, 0f))
+                .Build();
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
+            var config = CreateSkinConfig(false, true);
+
+            var skin = factory.Create(config, 0.5f, false, true);
+
+            Assert.IsTrue(skin.IsSouvenir == true);
+            Assert.AreEqual(new Money(3000), skin.Price);
         }
     }
 }

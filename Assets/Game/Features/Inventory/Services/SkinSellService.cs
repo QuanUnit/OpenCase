@@ -1,36 +1,30 @@
 using System.Collections.Generic;
+using System.Linq;
 using Features.Skins.Data;
 using Features.Wallet.Services;
-using Shared.Tools.Mathematics;
+using Shared.Economy;
 
 namespace Features.Inventory.Services
 {
     public class SkinSellService : ISkinSellService
     {
         private readonly IInventoryService _inventoryService;
-        private readonly SoftCurrencyWallet _softCurrencyWallet;
+        private readonly IWallet<Money> _wallet;
 
-        public SkinSellService(IInventoryService inventoryService, SoftCurrencyWallet softCurrencyWallet)
+        public SkinSellService(IInventoryService inventoryService, IWallet<Money> wallet)
         {
             _inventoryService = inventoryService;
-            _softCurrencyWallet = softCurrencyWallet;
+            _wallet = wallet;
         }
 
-        public float GetSellPrice(Skin skin)
+        public Money GetSellPrice(Skin skin)
         {
-            return MoneyMath.RoundToMoney(skin.Price);
+            return skin.Price;
         }
 
-        public float GetSellPrice(IReadOnlyList<Skin> skins)
+        public Money GetSellPrice(IReadOnlyList<Skin> skins)
         {
-            var total = 0f;
-
-            foreach (var skin in skins)
-            {
-                total += GetSellPrice(skin);
-            }
-
-            return MoneyMath.RoundToMoney(total);
+            return MoneyMath.Sum(skins.Select(GetSellPrice));
         }
 
         public bool CanSell(Skin skin)
@@ -38,11 +32,11 @@ namespace Features.Inventory.Services
             return _inventoryService.TryGet(skin.Id, out _);
         }
 
-        public float Sell(Skin skin)
+        public Money Sell(Skin skin)
         {
             if (_inventoryService.Remove(skin) == false)
             {
-                return 0f;
+                return default(Money);
             }
 
             var amount = GetSellPrice(skin);
@@ -52,17 +46,9 @@ namespace Features.Inventory.Services
             return amount;
         }
 
-        public float SellAll(IReadOnlyList<Skin> skins)
+        public Money SellAll(IReadOnlyList<Skin> skins)
         {
-            var soldSkins = new List<Skin>(skins.Count);
-
-            foreach (var skin in skins)
-            {
-                if (_inventoryService.Remove(skin) == true)
-                {
-                    soldSkins.Add(skin);
-                }
-            }
+            var soldSkins = _inventoryService.RemoveRange(skins);
 
             var amount = GetSellPrice(soldSkins);
 
@@ -71,11 +57,11 @@ namespace Features.Inventory.Services
             return amount;
         }
 
-        private void AddToWallet(float amount)
+        private void AddToWallet(Money amount)
         {
-            if (amount > 0f)
+            if (amount > default(Money))
             {
-                _softCurrencyWallet.Add(amount);
+                _wallet.Add(amount);
             }
         }
     }

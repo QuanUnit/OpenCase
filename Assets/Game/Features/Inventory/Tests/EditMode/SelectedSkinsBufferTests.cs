@@ -2,6 +2,7 @@ using System.Linq;
 using Features.Inventory.Data;
 using Features.Skins.Data;
 using NUnit.Framework;
+using Shared.Economy;
 using Shared.Identifiers;
 
 namespace Features.Inventory.Tests.EditMode
@@ -10,7 +11,7 @@ namespace Features.Inventory.Tests.EditMode
     {
         private Skin CreateSkin(float price)
         {
-            return new Skin(EntityIds.CreateUnique<SkinId>("TestSkin"), EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), 0.1f, price, false, false);
+            return new Skin(EntityIds.CreateUnique<SkinId>("TestSkin"), EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), 0.1f, MoneyMath.FromUnits(price), false, false);
         }
 
         [Test]

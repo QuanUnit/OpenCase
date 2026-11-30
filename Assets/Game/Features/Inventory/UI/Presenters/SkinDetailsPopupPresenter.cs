@@ -45,7 +45,7 @@ namespace Features.Inventory.UI.Presenters
             
             Panel.SetView(new SkinDetailsPopup.Data()
             {
-                Price = _skinSellService.GetSellPrice(_skin),
+                Price = _skinSellService.GetSellPrice(_skin).ToUnits(),
                 RarityColor = rarityVisual.RarityMainColor,
                 SkinIcon = (Sprite)skinConfig.ContextData.SpriteSource.Asset,
                 SkinName = skinConfig.Name,

@@ -1,56 +1,61 @@
 using System;
+using Shared.Economy;
 
 namespace Features.Wallet.Services
 {
-    public abstract class Wallet : IWallet
+    public abstract class Wallet<TResource> : IWallet<TResource> where TResource : struct, IResource<TResource>
     {
-        public event WalletTransactionAction Changed;
+        public event WalletTransactionAction<TResource> Changed;
         
-        public float Currency { get; private set; }
+        public TResource Current { get; private set; }
         
-        public void Add(float value)
+        public void Add(TResource value)
         {
-            ValidateAndThrowIfNegative(value);
+            ValidateAndThrowIfNotPositive(value);
 
-            Currency += value;
-            Changed?.Invoke(this, value, Currency);
+            Current = Current.Add(value);
+            Changed?.Invoke(this, value, Current);
         }
 
-        public void Spend(float value)
+        public void Spend(TResource value)
         {
-            ValidateAndThrowIfNegative(value);
+            ValidateAndThrowIfNotPositive(value);
 
             if (IsEnoughForSpend(value) == false)
             {
-                throw new InvalidOperationException("Not enough money");
+                throw new InvalidOperationException("Not enough resource");
             }
             
-            Currency -= value;
-            Changed?.Invoke(this, -value, Currency);
+            Withdraw(value);
         }
 
-        public bool TrySpend(float value)
+        public bool TrySpend(TResource value)
         {
-            ValidateAndThrowIfNegative(value);
+            ValidateAndThrowIfNotPositive(value);
 
             if (IsEnoughForSpend(value) == false)
             {
                 return false;
             }
             
-            Currency -= value;
-            Changed?.Invoke(this, -value, Currency);
+            Withdraw(value);
             return true;
         }
 
-        public bool IsEnoughForSpend(float value)
+        public bool IsEnoughForSpend(TResource value)
         {
-            return Currency >= value;
+            return Current.CompareTo(value) >= 0;
+        }
+
+        private void Withdraw(TResource value)
+        {
+            Current = Current.Subtract(value);
+            Changed?.Invoke(this, default(TResource).Subtract(value), Current);
         }
         
-        private void ValidateAndThrowIfNegative(float value)
+        private void ValidateAndThrowIfNotPositive(TResource value)
         {
-            if (value <= 0)
+            if (value.IsPositive == false)
             {
                 throw new InvalidOperationException("Value is invalid");
             }

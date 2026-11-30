@@ -1,43 +1,40 @@
 using Features.Clicker.Configs;
 using Features.Wallet.Services;
-using Shared.Tools.Mathematics;
+using Shared.Economy;
 using UnityEngine;
 
 namespace Features.Clicker.Services
 {
     public class ClickerService : IClickerService
     {
-        private readonly SoftCurrencyWallet _softCurrencyWallet;
+        private readonly IWallet<Money> _wallet;
         private readonly ClickerConfig _clickerConfig;
 
         public float HoldInterval => _clickerConfig.HoldInterval;
 
-        public ClickerService(SoftCurrencyWallet softCurrencyWallet, ClickerConfig clickerConfig)
+        public ClickerService(IWallet<Money> wallet, ClickerConfig clickerConfig)
         {
-            _softCurrencyWallet = softCurrencyWallet;
+            _wallet = wallet;
             _clickerConfig = clickerConfig;
         }
 
-        public float Earn()
+        public Money Earn()
         {
-            var balance = _softCurrencyWallet.Currency;
-            var target = MoneyMath.RoundToMoney(balance + _clickerConfig.RewardPerClick);
-            var reward = target - balance;
+            var reward = MoneyMath.FromUnits(_clickerConfig.RewardPerClick);
 
-            if (reward <= 0f)
+            if (reward <= default(Money))
             {
-                return 0f;
+                return default(Money);
             }
 
-            _softCurrencyWallet.Add(reward);
+            _wallet.Add(reward);
 
             return reward;
         }
 
-        public int GetParticlesCount(float amount)
+        public int GetParticlesCount(Money amount)
         {
-            var cents = MoneyMath.ToMinorUnits(amount);
-            var count = Mathf.RoundToInt(cents * _clickerConfig.ParticlesPerCent);
+            var count = Mathf.RoundToInt(amount.Cents * _clickerConfig.ParticlesPerCent);
 
             return Mathf.Clamp(count, _clickerConfig.MinParticles, _clickerConfig.MaxParticles);
         }

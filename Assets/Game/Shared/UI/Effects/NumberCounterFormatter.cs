@@ -1,11 +1,12 @@
 using System;
 using System.Globalization;
+using Shared.Economy;
 
 namespace Shared.UI.Effects
 {
     public static class NumberCounterFormatter
     {
-        public const int MoneyDecimals = 2;
+        public const int MoneyDecimals = MoneyMath.MoneyDecimals;
         public const string MoneyPostfix = " $";
 
         public static string FormatMoney(float value)

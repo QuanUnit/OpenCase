@@ -7,20 +7,21 @@ using QCore.UISystem.Panels;
 using QCore.UISystem.Presenters;
 using QCore.UISystem.Services;
 using Features.Wallet.Services;
+using Shared.Economy;
 
 namespace Features.GameHub.UI.Presenters
 {
     public class GameHubPanelPresenter : PanelPresenter<GameHubPanel>
     {
         private readonly IUIPanelsService _panelsService;
-        private readonly SoftCurrencyWallet _softCurrencyWallet;
+        private readonly IWallet<Money> _wallet;
         
         private Panel _openedChildPanel;
 
-        public GameHubPanelPresenter(IUIPanelsService panelsService, SoftCurrencyWallet softCurrencyWallet)
+        public GameHubPanelPresenter(IUIPanelsService panelsService, IWallet<Money> wallet)
         {
             _panelsService = panelsService;
-            _softCurrencyWallet = softCurrencyWallet;
+            _wallet = wallet;
         }
         
         protected override void StartPresentingInternal()
@@ -32,18 +33,18 @@ namespace Features.GameHub.UI.Presenters
             Panel.ContractsClickHandle += ContractsClickHandle;
             Panel.ProfileClickHandle += ProfileClickHandle;
 
-            _softCurrencyWallet.Changed += SoftCurrencyWalletChangeHandle;
+            _wallet.Changed += WalletChangeHandle;
             
-            Panel.SetSoftCurrency(_softCurrencyWallet.Currency);
+            Panel.SetSoftCurrency(_wallet.Current.ToUnits());
 
             _panelsService.Open(() => Panel.OthersDropBar);
 
             OpenCasesTab();
         }
 
-        private void SoftCurrencyWalletChangeHandle(IWallet sender, float delta, float current)
+        private void WalletChangeHandle(IWallet<Money> sender, Money delta, Money current)
         {
-            Panel.SetSoftCurrency(current);
+            Panel.SetSoftCurrency(current.ToUnits());
         }
 
         private void InventoryClickHandle()
@@ -117,7 +118,7 @@ namespace Features.GameHub.UI.Presenters
             Panel.UpgradeClickHandle -= UpgradeClickHandle;
             Panel.ContractsClickHandle -= ContractsClickHandle;
             Panel.ProfileClickHandle -= ProfileClickHandle;
-            _softCurrencyWallet.Changed -= SoftCurrencyWalletChangeHandle;
+            _wallet.Changed -= WalletChangeHandle;
 
             CloseActiveChildPanel();
             

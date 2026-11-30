@@ -3,6 +3,7 @@ using System.Linq;
 using Features.Inventory.Data;
 using Features.Skins.Data;
 using NUnit.Framework;
+using Shared.Economy;
 using Shared.Identifiers;
 
 namespace Features.Inventory.Tests.EditMode
@@ -11,9 +12,9 @@ namespace Features.Inventory.Tests.EditMode
     {
         private SkinPickerEntry CreateEntry(Rarity rarity, float price, bool isStatTrak = false, bool isSouvenir = false)
         {
-            var skin = new Skin(EntityIds.CreateUnique<SkinId>("TestSkin"), EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), 0.1f, price, isStatTrak, isSouvenir);
+            var skin = new Skin(EntityIds.CreateUnique<SkinId>("TestSkin"), EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), 0.1f, MoneyMath.FromUnits(price), isStatTrak, isSouvenir);
 
-            return new SkinPickerEntry(skin, rarity, price);
+            return new SkinPickerEntry(skin, rarity, skin.Price);
         }
 
         private List<SkinPickerEntry> CreateEntries(int count)

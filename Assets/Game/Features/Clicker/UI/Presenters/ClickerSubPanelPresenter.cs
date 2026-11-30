@@ -4,6 +4,7 @@ using Cysharp.Threading.Tasks;
 using Features.Clicker.Services;
 using Features.Clicker.UI.Panels;
 using QCore.UISystem.Presenters;
+using Shared.Economy;
 using UnityEngine;
 
 namespace Features.Clicker.UI.Presenters
@@ -70,9 +71,9 @@ namespace Features.Clicker.UI.Presenters
         {
             var amount = _clickerService.Earn();
 
-            if (amount > 0f)
+            if (amount > default(Money))
             {
-                Panel.PlayReward(amount, _clickerService.GetParticlesCount(amount));
+                Panel.PlayReward(amount.ToUnits(), _clickerService.GetParticlesCount(amount));
             }
         }
 

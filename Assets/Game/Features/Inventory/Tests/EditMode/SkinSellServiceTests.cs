@@ -1,9 +1,10 @@
 using System.Collections.Generic;
+using Features.Inventory.Data;
 using Features.Inventory.Services;
 using Features.Skins.Data;
 using Features.Wallet.Services;
 using NUnit.Framework;
-using Shared.Tools.Mathematics;
+using Shared.Economy;
 using Shared.UI.Effects;
 using Shared.Identifiers;
 
@@ -11,8 +12,6 @@ namespace Features.Inventory.Tests.EditMode
 {
     public class SkinSellServiceTests
     {
-        private const float Tolerance = 0.0001f;
-
         private InventoryService _inventory;
         private SoftCurrencyWallet _wallet;
         private SkinSellService _service;
@@ -27,7 +26,7 @@ namespace Features.Inventory.Tests.EditMode
 
         private Skin CreateSkin(float price)
         {
-            return new Skin(EntityIds.CreateUnique<SkinId>("TestSkin"), EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), 0.1f, price, false, false);
+            return new Skin(EntityIds.CreateUnique<SkinId>("TestSkin"), EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), 0.1f, MoneyMath.FromUnits(price), false, false);
         }
 
         private int ParseDisplayedCents(string displayed)
@@ -54,8 +53,8 @@ namespace Features.Inventory.Tests.EditMode
 
             var amount = _service.Sell(skin);
 
-            Assert.AreEqual(12.35f, amount, Tolerance);
-            Assert.AreEqual(12.35f, _wallet.Currency, Tolerance);
+            Assert.AreEqual(new Money(1235), amount);
+            Assert.AreEqual(new Money(1235), _wallet.Current);
             Assert.IsTrue(_inventory.TryGet(skin.Id, out _) == false);
         }
 
@@ -66,8 +65,8 @@ namespace Features.Inventory.Tests.EditMode
 
             var amount = _service.Sell(skin);
 
-            Assert.AreEqual(0f, amount, Tolerance);
-            Assert.AreEqual(0f, _wallet.Currency, Tolerance);
+            Assert.AreEqual(default(Money), amount);
+            Assert.AreEqual(default(Money), _wallet.Current);
         }
 
         [Test]
@@ -78,8 +77,8 @@ namespace Features.Inventory.Tests.EditMode
             _service.Sell(skin);
             var secondAmount = _service.Sell(skin);
 
-            Assert.AreEqual(0f, secondAmount, Tolerance);
-            Assert.AreEqual(5f, _wallet.Currency, Tolerance);
+            Assert.AreEqual(default(Money), secondAmount);
+            Assert.AreEqual(new Money(500), _wallet.Current);
         }
 
         [Test]
@@ -91,7 +90,7 @@ namespace Features.Inventory.Tests.EditMode
 
             var amount = _service.Sell(skin);
 
-            Assert.AreEqual(0f, amount, Tolerance);
+            Assert.AreEqual(default(Money), amount);
             Assert.AreEqual(0, changesCount);
             Assert.IsTrue(_inventory.TryGet(skin.Id, out _) == false);
         }
@@ -105,14 +104,14 @@ namespace Features.Inventory.Tests.EditMode
                 AddSkin(2.006f),
                 AddSkin(0.114f),
             };
-            var deltas = new List<float>();
+            var deltas = new List<Money>();
             _wallet.Changed += (sender, delta, current) => deltas.Add(delta);
 
             var amount = _service.SellAll(skins);
 
-            Assert.AreEqual(3.12f, amount, Tolerance);
+            Assert.AreEqual(new Money(312), amount);
             Assert.AreEqual(1, deltas.Count);
-            Assert.AreEqual(3.12f, deltas[0], Tolerance);
+            Assert.AreEqual(new Money(312), deltas[0]);
 
             foreach (var skin in skins)
             {
@@ -130,8 +129,8 @@ namespace Features.Inventory.Tests.EditMode
 
             var amount = _service.SellAll(new List<Skin>() { soldBefore, kept, missing });
 
-            Assert.AreEqual(3f, amount, Tolerance);
-            Assert.AreEqual(7f, _wallet.Currency, Tolerance);
+            Assert.AreEqual(new Money(300), amount);
+            Assert.AreEqual(new Money(700), _wallet.Current);
         }
 
         [Test]
@@ -141,8 +140,8 @@ namespace Features.Inventory.Tests.EditMode
 
             var amount = _service.SellAll(new List<Skin>() { skin, skin });
 
-            Assert.AreEqual(2f, amount, Tolerance);
-            Assert.AreEqual(2f, _wallet.Currency, Tolerance);
+            Assert.AreEqual(new Money(200), amount);
+            Assert.AreEqual(new Money(200), _wallet.Current);
         }
 
         [Test]
@@ -153,7 +152,7 @@ namespace Features.Inventory.Tests.EditMode
 
             var amount = _service.SellAll(new List<Skin>());
 
-            Assert.AreEqual(0f, amount, Tolerance);
+            Assert.AreEqual(default(Money), amount);
             Assert.AreEqual(0, changesCount);
         }
 
@@ -164,12 +163,12 @@ namespace Features.Inventory.Tests.EditMode
         public void GetSellPrice_Midpoint_DisplayedEqualsCredited(float price)
         {
             var skin = AddSkin(price);
-            var displayed = NumberCounterFormatter.FormatMoney(_service.GetSellPrice(skin));
+            var displayed = NumberCounterFormatter.FormatMoney(_service.GetSellPrice(skin).ToUnits());
 
             var amount = _service.Sell(skin);
 
-            Assert.AreEqual(displayed, NumberCounterFormatter.FormatMoney(amount));
-            Assert.AreEqual(displayed, NumberCounterFormatter.FormatMoney(_wallet.Currency));
+            Assert.AreEqual(displayed, NumberCounterFormatter.FormatMoney(amount.ToUnits()));
+            Assert.AreEqual(displayed, NumberCounterFormatter.FormatMoney(_wallet.Current.ToUnits()));
         }
 
         [Test]
@@ -182,16 +181,16 @@ namespace Features.Inventory.Tests.EditMode
             {
                 var skin = AddSkin(0.105f + index * 0.0371f);
                 skins.Add(skin);
-                displayedSumInCents += ParseDisplayedCents(NumberCounterFormatter.FormatMoney(_service.GetSellPrice(skin)));
+                displayedSumInCents += ParseDisplayedCents(NumberCounterFormatter.FormatMoney(_service.GetSellPrice(skin).ToUnits()));
             }
 
             var displayedTotal = _service.GetSellPrice(skins);
 
             var amount = _service.SellAll(skins);
 
-            Assert.AreEqual(NumberCounterFormatter.FormatMoney(displayedTotal), NumberCounterFormatter.FormatMoney(amount));
-            Assert.AreEqual(displayedSumInCents, MoneyMath.ToMinorUnits(amount));
-            Assert.AreEqual(displayedTotal, _wallet.Currency, Tolerance);
+            Assert.AreEqual(NumberCounterFormatter.FormatMoney(displayedTotal.ToUnits()), NumberCounterFormatter.FormatMoney(amount.ToUnits()));
+            Assert.AreEqual(displayedSumInCents, amount.Cents);
+            Assert.AreEqual(displayedTotal, _wallet.Current);
         }
 
         [Test]
@@ -205,6 +204,28 @@ namespace Features.Inventory.Tests.EditMode
 
             Assert.IsTrue(before == true);
             Assert.IsTrue(after == false);
+        }
+
+        [Test]
+        public void SellAll_ThousandSkins_RaisesChangedOnce()
+        {
+            var skins = new List<Skin>();
+
+            for (var index = 0; index < 1000; index++)
+            {
+                skins.Add(CreateSkin(1f));
+            }
+
+            _inventory.AddRange(skins);
+            var changes = new List<InventoryChange>();
+            _inventory.Changed += changes.Add;
+
+            var amount = _service.SellAll(skins);
+
+            Assert.AreEqual(1, changes.Count);
+            Assert.AreEqual(1000, changes[0].Removed.Count);
+            Assert.AreEqual(MoneyMath.FromUnits(1000f), amount);
+            Assert.AreEqual(0, _inventory.Count);
         }
     }
 }

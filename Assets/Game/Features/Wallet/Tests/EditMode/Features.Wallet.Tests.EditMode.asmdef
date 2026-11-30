@@ -3,6 +3,7 @@
     "rootNamespace": "Features.Wallet.Tests.EditMode",
     "references": [
         "Features.Wallet",
+        "Shared",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

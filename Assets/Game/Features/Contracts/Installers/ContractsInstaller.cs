@@ -16,7 +16,6 @@ namespace Features.Contracts.Installers
         {
             Container.BindInstance(_contractConfig).AsSingle();
 
-            Container.Bind<IContractRandom>().To<ContractRandom>().AsSingle();
             Container.Bind<IContractService>().To<ContractService>().AsSingle();
 
             Container.BindPanelPresenter<ContractSubPanel, ContractSubPanelPresenter>();

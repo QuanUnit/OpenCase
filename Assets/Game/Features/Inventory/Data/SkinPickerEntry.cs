@@ -1,4 +1,5 @@
 using Features.Skins.Data;
+using Shared.Economy;
 
 namespace Features.Inventory.Data
 {
@@ -6,9 +7,9 @@ namespace Features.Inventory.Data
     {
         public readonly Skin Skin;
         public readonly Rarity Rarity;
-        public readonly float Price;
+        public readonly Money Price;
 
-        public SkinPickerEntry(Skin skin, Rarity rarity, float price)
+        public SkinPickerEntry(Skin skin, Rarity rarity, Money price)
         {
             Skin = skin;
             Rarity = rarity;

@@ -2,6 +2,7 @@
     "name": "Features.Wallet",
     "rootNamespace": "Features.Wallet",
     "references": [
+        "Shared",
         "Zenject"
     ],
     "includePlatforms": [],
