@@ -154,6 +154,57 @@ namespace Features.Inventory.Tests.EditMode
         }
 
         [Test]
+        public void Replace_RaisesChangedOnce()
+        {
+            var inventory = new InventoryService();
+            var first = CreateSkin();
+            var second = CreateSkin();
+            var missing = CreateSkin();
+            var target = CreateSkin();
+            inventory.AddRange(new[] { first, second });
+            var changes = new List<InventoryChange>();
+            inventory.Changed += changes.Add;
+
+            var removed = inventory.Replace(new[] { first, second, missing }, new[] { target });
+
+            Assert.AreEqual(2, removed.Count);
+            Assert.AreEqual(1, changes.Count);
+            Assert.AreEqual(2, changes[0].Removed.Count);
+            Assert.AreEqual(1, changes[0].Added.Count);
+            Assert.AreSame(target, changes[0].Added[0]);
+            Assert.AreEqual(1, inventory.Count);
+            Assert.IsTrue(inventory.TryGet(target.Id, out _) == true);
+        }
+
+        [Test]
+        public void Replace_NothingRemovedOrAdded_DoesNotRaise()
+        {
+            var inventory = new InventoryService();
+            var raised = false;
+            inventory.Changed += change => raised = true;
+
+            var removed = inventory.Replace(new[] { CreateSkin() }, Array.Empty<Skin>());
+
+            Assert.AreEqual(0, removed.Count);
+            Assert.IsTrue(raised == false);
+        }
+
+        [Test]
+        public void RemoveRange_ReturnedList_IsNotEventPayload()
+        {
+            var inventory = new InventoryService();
+            var skin = CreateSkin();
+            inventory.Add(skin);
+            var changes = new List<InventoryChange>();
+            inventory.Changed += changes.Add;
+
+            var removed = inventory.RemoveRange(new[] { skin });
+
+            Assert.AreNotSame(changes[0].Removed, removed);
+            Assert.IsTrue(removed is IList<Skin> list && list.IsReadOnly == true);
+        }
+
+        [Test]
         public void Clear_WithSkins_RaisesChangedOnceWithAllRemoved()
         {
             var inventory = new InventoryService();

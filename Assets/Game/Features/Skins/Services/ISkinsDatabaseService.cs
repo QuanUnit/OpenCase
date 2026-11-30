@@ -12,7 +12,6 @@ namespace Features.Skins.Services
         public bool TryGetSkinConfig(SkinId id, out SkinConfig config);
         public Wear GetSkinWear(Skin skin);
         public Rarity GetSkinRarity(Skin skin);
-        public SkinConfig GetRandomSkinConfig();
         public IReadOnlyList<SkinConfig> GetByPriceOverlap(Money min, Money max);
         public IReadOnlyList<SkinConfig> GetByCollectionAndRarity(SkinCollectionId collection, Rarity rarity);
     }

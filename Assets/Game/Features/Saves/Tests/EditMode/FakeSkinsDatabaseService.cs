@@ -38,11 +38,6 @@ namespace Features.Saves.Tests.EditMode
             throw new NotSupportedException();
         }
 
-        public SkinConfig GetRandomSkinConfig()
-        {
-            throw new NotSupportedException();
-        }
-
         public IReadOnlyList<SkinConfig> GetByPriceOverlap(Money min, Money max)
         {
             throw new NotSupportedException();

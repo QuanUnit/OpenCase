@@ -15,12 +15,8 @@ namespace Features.GameHub.UI.Panels
 {
     public class GameHubPanel : Panel
     {
-        public event Action CasesClickHandle;
-        public event Action InventoryClickHandle;
-        public event Action EarnClickHandle;
-        public event Action UpgradeClickHandle;
-        public event Action ContractsClickHandle;
-        public event Action ProfileClickHandle;
+        public event Action<GameHubTab> TabClicked;
+        public event Action ProfileClicked;
         
         public CasesSubPanel CasesSubPanel => _casesSubPanel;
         public InventorySubPanel InventorySubPanel => _inventorySubPanel;
@@ -83,34 +79,34 @@ namespace Features.GameHub.UI.Panels
             _tabIndicator.Select(index);
         }
 
-        private void InventoryButtonClickHandle()
-        {
-            InventoryClickHandle?.Invoke();
-        }
-
         private void CasesButtonClickHandle()
         {
-            CasesClickHandle?.Invoke();
+            TabClicked?.Invoke(GameHubTab.Cases);
+        }
+
+        private void InventoryButtonClickHandle()
+        {
+            TabClicked?.Invoke(GameHubTab.Inventory);
         }
 
         private void EarnButtonClickHandle()
         {
-            EarnClickHandle?.Invoke();
+            TabClicked?.Invoke(GameHubTab.Earn);
         }
 
         private void UpgradeButtonClickHandle()
         {
-            UpgradeClickHandle?.Invoke();
+            TabClicked?.Invoke(GameHubTab.Upgrade);
         }
 
         private void ContractsButtonClickHandle()
         {
-            ContractsClickHandle?.Invoke();
+            TabClicked?.Invoke(GameHubTab.Contracts);
         }
 
         private void ProfileButtonClickHandle()
         {
-            ProfileClickHandle?.Invoke();
+            ProfileClicked?.Invoke();
         }
 
         private void OnDisable()

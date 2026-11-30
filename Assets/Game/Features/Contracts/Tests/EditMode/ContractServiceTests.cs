@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Features.Contracts.Services;
+using Features.Inventory.Data;
 using Features.Inventory.Services;
 using Features.Skins.Configs;
 using Features.Skins.Data;
@@ -231,6 +232,22 @@ namespace Features.Contracts.Tests.EditMode
             Assert.AreEqual(1, new List<Skin>(_inventory.AllSkins).Count);
             Assert.IsTrue(_inventory.TryGet(result.Id, out _) == true);
             Assert.IsTrue(_inventory.TryGet(inputs[0].Id, out _) == false);
+        }
+
+        [Test]
+        public void TryExecute_RaisesChangedOnce()
+        {
+            var service = CreateService();
+            var inputs = CreateInputs(_milSpecA, 10, _milSpecB, 0);
+            var changes = new List<InventoryChange>();
+            _inventory.Changed += changes.Add;
+
+            service.TryExecute(inputs, out var result);
+
+            Assert.AreEqual(1, changes.Count);
+            Assert.AreEqual(10, changes[0].Removed.Count);
+            Assert.AreEqual(1, changes[0].Added.Count);
+            Assert.AreSame(result, changes[0].Added[0]);
         }
 
         [Test]

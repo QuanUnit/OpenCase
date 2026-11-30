@@ -36,7 +36,7 @@ namespace Shared.Editor.SpriteAtlases
             return assetReference;
         }
 
-        public static bool TryRelink(AssetReference assetReference, IReadOnlyList<SpriteAtlas> atlases, out AssetReferenceAtlasedSprite relinked)
+        public static bool TryRelink(AssetReference assetReference, IReadOnlyList<SpriteAtlas> atlases, string ownerName, out AssetReferenceAtlasedSprite relinked)
         {
             relinked = null;
 
@@ -49,6 +49,8 @@ namespace Shared.Editor.SpriteAtlases
 
             if (sprite == null)
             {
+                Debug.LogWarning($"Sprite of '{ownerName}' can't be loaded from '{GetSpritePath(assetReference)}', reference is not relinked");
+
                 return false;
             }
 
@@ -63,10 +65,13 @@ namespace Shared.Editor.SpriteAtlases
 
             if (atlasWithSprite == null)
             {
+                Debug.LogWarning($"Sprite '{sprite.name}' of '{ownerName}' is not packed by any atlas, reference is not relinked");
+
                 return false;
             }
 
             relinked = Create(atlasWithSprite, sprite);
+
             return true;
         }
 

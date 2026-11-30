@@ -221,6 +221,28 @@ namespace Features.Saves.Tests.EditMode
         }
 
         [Test]
+        public void Enable_AfterUrgentWhileDisabled_DoesNotSaveImmediately()
+        {
+            _autoSaver.Enable();
+            _section.RaiseChanged();
+            _autoSaver.LateTick();
+            _saveService.CompleteSave();
+
+            var task = _autoSaver.Disable();
+
+            Assert.AreEqual(UniTaskStatus.Succeeded, task.Status);
+
+            _section.RaiseChanged(SaveUrgency.Immediate);
+            _autoSaver.Enable();
+
+            _clock.Now = 0.1f;
+            _section.RaiseChanged();
+            _autoSaver.LateTick();
+
+            Assert.AreEqual(1, _saveService.SaveCount);
+        }
+
+        [Test]
         public void ImmediateChange_WhenDisabled_DoesNotSave()
         {
             _section.RaiseChanged(SaveUrgency.Immediate);

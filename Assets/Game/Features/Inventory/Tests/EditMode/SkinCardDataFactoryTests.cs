@@ -121,11 +121,6 @@ namespace Features.Inventory.Tests.EditMode
                 return _config.Rarity;
             }
 
-            public SkinConfig GetRandomSkinConfig()
-            {
-                return _config;
-            }
-
             public IReadOnlyList<SkinConfig> GetByPriceOverlap(Money min, Money max)
             {
                 return new[] { _config };

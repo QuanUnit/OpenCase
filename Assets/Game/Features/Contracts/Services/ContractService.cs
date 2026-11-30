@@ -161,9 +161,7 @@ namespace Features.Contracts.Services
 
             result = _skinFactory.Create(picked.Config, floatValue, inputs[0].IsStatTrak, false);
 
-            _inventoryService.RemoveRange(inputs.ToList());
-
-            _inventoryService.Add(result);
+            _inventoryService.Replace(inputs.ToList(), new[] { result });
 
             return true;
         }

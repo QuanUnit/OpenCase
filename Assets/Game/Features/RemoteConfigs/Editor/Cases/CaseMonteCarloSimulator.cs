@@ -8,11 +8,13 @@ namespace Features.RemoteConfigs.Editor.Cases
 {
     public class CaseMonteCarloSimulator
     {
+        private readonly IRandomSource _random;
         private readonly SkinFactory _skinFactory;
 
         public CaseMonteCarloSimulator(SkinsGlobalSettingsConfig globalSettingsConfig)
         {
-            _skinFactory = new SkinFactory(globalSettingsConfig, new UnityRandomSource());
+            _random = new UnityRandomSource();
+            _skinFactory = new SkinFactory(globalSettingsConfig, _random);
         }
 
         public CaseSimulationResult Run(CaseConfig caseConfig, int opensCount)
@@ -22,7 +24,7 @@ namespace Features.RemoteConfigs.Editor.Cases
 
             for (var index = 0; index < opensCount; index++)
             {
-                var skinConfig = caseConfig.SkinsMapEntries.GetRandom();
+                var skinConfig = caseConfig.SkinsMapEntries.GetRandom(_random);
                 var skin = _skinFactory.CreateRandom(skinConfig);
 
                 totalValue += skin.Price.ToUnits();

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Features.Inventory.Data;
 using Features.Inventory.Services;
 using Features.Skins.Configs;
 using Features.Skins.Data;
@@ -522,6 +523,44 @@ namespace Features.Upgrade.Tests.EditMode
             Assert.IsTrue(_inventory.TryGet(first.Id, out _) == false);
             Assert.IsTrue(_inventory.TryGet(second.Id, out _) == false);
             Assert.IsTrue(_inventory.TryGet(target.Id, out _) == true);
+        }
+
+        [Test]
+        public void Upgrade_Success_RaisesChangedOnce()
+        {
+            var first = AddSourceSkin(5f);
+            var second = AddSourceSkin(5f);
+            var target = CreateSkin(20f);
+            var service = CreateService();
+            var offer = service.CreateOffer(new[] { first, second }, target, default(Money));
+            var changes = new List<InventoryChange>();
+            _inventory.Changed += changes.Add;
+            _random.DefaultValue = 0f;
+
+            service.Upgrade(offer);
+
+            Assert.AreEqual(1, changes.Count);
+            Assert.AreEqual(2, changes[0].Removed.Count);
+            Assert.AreEqual(1, changes[0].Added.Count);
+            Assert.AreSame(target, changes[0].Added[0]);
+        }
+
+        [Test]
+        public void Upgrade_Lost_RaisesChangedOnce()
+        {
+            var source = AddSourceSkin(5f);
+            var target = CreateSkin(20f);
+            var service = CreateService();
+            var offer = service.CreateOffer(new[] { source }, target, default(Money));
+            var changes = new List<InventoryChange>();
+            _inventory.Changed += changes.Add;
+            _random.DefaultValue = 1f;
+
+            service.Upgrade(offer);
+
+            Assert.AreEqual(1, changes.Count);
+            Assert.AreEqual(1, changes[0].Removed.Count);
+            Assert.AreEqual(0, changes[0].Added.Count);
         }
 
         [Test]

@@ -2,12 +2,12 @@ namespace Shared.Tools.Random
 {
     public interface IRandomSource
     {
-        float Value();
+        public float Value();
 
-        float Range(float min, float max);
+        public float Range(float min, float max);
 
-        int Range(int minInclusive, int maxExclusive);
+        public int Range(int minInclusive, int maxExclusive);
 
-        bool Roll(float chance);
+        public bool Roll(float chance);
     }
 }

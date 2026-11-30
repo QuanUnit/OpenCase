@@ -39,6 +39,7 @@ namespace Features.Wallet.Services
             }
             
             Withdraw(value);
+
             return true;
         }
 

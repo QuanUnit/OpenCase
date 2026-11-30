@@ -2,6 +2,7 @@
     "name": "Features.OthersDrop",
     "rootNamespace": "Features.OthersDrop",
     "references": [
+        "Features.Cases",
         "Features.Inventory",
         "Features.Skins",
         "Shared",

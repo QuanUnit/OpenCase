@@ -1,5 +1,5 @@
-using Features.Cases.UI.Panels;
-using Features.Inventory.UI.Panels;
+using System;
+using System.Collections.Generic;
 using Features.OthersDrop.UI.Panels;
 using Features.GameHub.UI.Panels;
 using Features.Settings.UI.Panels;
@@ -18,6 +18,7 @@ namespace Features.GameHub.UI.Presenters
         private readonly IWallet<Money> _wallet;
         private readonly ISaveCheckpoint _saveCheckpoint;
         
+        private Dictionary<GameHubTab, Func<Panel>> _tabPanelGetters;
         private Panel _openedChildPanel;
 
         public GameHubPanelPresenter(IUIPanelsService panelsService, IWallet<Money> wallet, ISaveCheckpoint saveCheckpoint)
@@ -29,12 +30,17 @@ namespace Features.GameHub.UI.Presenters
         
         protected override void StartPresentingInternal()
         {
-            Panel.CasesClickHandle += CasesClickHandle;
-            Panel.InventoryClickHandle += InventoryClickHandle;
-            Panel.EarnClickHandle += EarnClickHandle;
-            Panel.UpgradeClickHandle += UpgradeClickHandle;
-            Panel.ContractsClickHandle += ContractsClickHandle;
-            Panel.ProfileClickHandle += ProfileClickHandle;
+            _tabPanelGetters = new Dictionary<GameHubTab, Func<Panel>>
+            {
+                { GameHubTab.Cases, () => Panel.CasesSubPanel },
+                { GameHubTab.Inventory, () => Panel.InventorySubPanel },
+                { GameHubTab.Earn, () => Panel.ClickerSubPanel },
+                { GameHubTab.Upgrade, () => Panel.UpgradeSubPanel },
+                { GameHubTab.Contracts, () => Panel.ContractSubPanel },
+            };
+
+            Panel.TabClicked += TabClickHandle;
+            Panel.ProfileClicked += ProfileClickHandle;
 
             _wallet.Changed += WalletChangeHandle;
             
@@ -42,7 +48,7 @@ namespace Features.GameHub.UI.Presenters
 
             _panelsService.Open(() => Panel.OthersDropBar);
 
-            OpenCasesTab();
+            OpenTab(GameHubTab.Cases);
         }
 
         private void WalletChangeHandle(IWallet<Money> sender, Money delta, Money current)
@@ -50,53 +56,22 @@ namespace Features.GameHub.UI.Presenters
             Panel.SetSoftCurrency(current.ToUnits());
         }
 
-        private void InventoryClickHandle()
+        private void TabClickHandle(GameHubTab tab)
         {
-            CloseActiveChildPanel();
-            Panel.SetActiveTab(GameHubTab.Inventory);
-            
-            var data = _panelsService.Open(() => Panel.InventorySubPanel);
-            _openedChildPanel = data.Panel;
+            OpenTab(tab);
         }
 
-        private void CasesClickHandle()
+        private void OpenTab(GameHubTab tab)
         {
-            OpenCasesTab();
-        }
+            if (_openedChildPanel != null)
+            {
+                _saveCheckpoint.Request();
+            }
 
-        private void OpenCasesTab()
-        {
             CloseActiveChildPanel();
-            Panel.SetActiveTab(GameHubTab.Cases);
-            
-            var data = _panelsService.Open(() => Panel.CasesSubPanel);
-            _openedChildPanel = data.Panel;
-        }
+            Panel.SetActiveTab(tab);
 
-        private void EarnClickHandle()
-        {
-            CloseActiveChildPanel();
-            Panel.SetActiveTab(GameHubTab.Earn);
-
-            var data = _panelsService.Open(() => Panel.ClickerSubPanel);
-            _openedChildPanel = data.Panel;
-        }
-
-        private void UpgradeClickHandle()
-        {
-            CloseActiveChildPanel();
-            Panel.SetActiveTab(GameHubTab.Upgrade);
-
-            var data = _panelsService.Open(() => Panel.UpgradeSubPanel);
-            _openedChildPanel = data.Panel;
-        }
-
-        private void ContractsClickHandle()
-        {
-            CloseActiveChildPanel();
-            Panel.SetActiveTab(GameHubTab.Contracts);
-
-            var data = _panelsService.Open(() => Panel.ContractSubPanel);
+            var data = _panelsService.Open(_tabPanelGetters[tab]);
             _openedChildPanel = data.Panel;
         }
 
@@ -107,8 +82,6 @@ namespace Features.GameHub.UI.Presenters
 
         private void CloseActiveChildPanel()
         {
-            _saveCheckpoint.Request();
-
             if (_openedChildPanel != null)
             {
                 _panelsService.Close(_openedChildPanel.GetType());
@@ -117,12 +90,8 @@ namespace Features.GameHub.UI.Presenters
 
         protected override void StopPresentingInternal()
         {
-            Panel.CasesClickHandle -= CasesClickHandle;
-            Panel.InventoryClickHandle -= InventoryClickHandle;
-            Panel.EarnClickHandle -= EarnClickHandle;
-            Panel.UpgradeClickHandle -= UpgradeClickHandle;
-            Panel.ContractsClickHandle -= ContractsClickHandle;
-            Panel.ProfileClickHandle -= ProfileClickHandle;
+            Panel.TabClicked -= TabClickHandle;
+            Panel.ProfileClicked -= ProfileClickHandle;
             _wallet.Changed -= WalletChangeHandle;
 
             CloseActiveChildPanel();

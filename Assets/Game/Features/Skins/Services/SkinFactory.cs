@@ -16,7 +16,7 @@ namespace Features.Skins.Services
             _globalConfig = globalConfig;
             _random = random;
         }
-        
+
         public Skin CreateRandom(SkinConfig config)
         {
             var isStatTrak = RollStatTrak(config);
@@ -47,9 +47,22 @@ namespace Features.Skins.Services
 
         public bool RollStatTrak(SkinConfig config)
         {
-            if (config.AvailableStatTrak == false) return false;
+            if (config.AvailableStatTrak == false)
+            {
+                return false;
+            }
 
             return _random.Roll(_globalConfig.StatTrakChance);
+        }
+
+        public bool RollSouvenir(SkinConfig config)
+        {
+            if (config.AvailableSouvenir == false)
+            {
+                return false;
+            }
+
+            return _random.Roll(_globalConfig.SouvenirChance);
         }
 
         public Money CalculatePrice(SkinConfig config, float floatValue, bool isStatTrak, bool isSouvenir)
@@ -73,16 +86,9 @@ namespace Features.Skins.Services
         private Skin CreateSkin(SkinConfig config, float floatValue, bool isStatTrak, bool isSouvenir)
         {
             var price = CalculatePrice(config, floatValue, isStatTrak, isSouvenir);
-            var id = new SkinInstanceId(SkinInstanceId.EntityName + EntityIds.Separator + EntityIds.CreateUniqueVariant());
+            var id = new SkinInstanceId(EntityIds.CreateUniqueValue(SkinInstanceId.EntityName));
 
             return new Skin(config.Id, id, floatValue, price, isStatTrak, isSouvenir);
-        }
-
-        public bool RollSouvenir(SkinConfig config)
-        {
-            if (config.AvailableSouvenir == false) return false;
-
-            return _random.Roll(_globalConfig.SouvenirChance);
         }
     }
 }

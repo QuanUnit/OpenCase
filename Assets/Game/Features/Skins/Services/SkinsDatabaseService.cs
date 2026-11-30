@@ -6,7 +6,6 @@ using QCore.Tools.Extensions;
 using QCore.Tools.Mathematics;
 using Features.Skins.Configs;
 using Shared.Economy;
-using Shared.Tools.Random;
 using Features.Skins.Data;
 using Shared.Lifecycle;
 
@@ -18,7 +17,6 @@ namespace Features.Skins.Services
         
         private readonly AllSkinsConfig _allSkinsConfig;
         private readonly SkinsGlobalSettingsConfig _skinsGlobalSettingsConfig;
-        private readonly IRandomSource _random;
 
         private static readonly IReadOnlyList<SkinConfig> EmptyConfigs = Array.Empty<SkinConfig>();
 
@@ -27,11 +25,10 @@ namespace Features.Skins.Services
         private PriceEntry[] _priceEntries;
         private Money[] _prefixMaxPrices;
 
-        public SkinsDatabaseService(AllSkinsConfig allSkinsConfig, SkinsGlobalSettingsConfig skinsGlobalSettingsConfig, IRandomSource random)
+        public SkinsDatabaseService(AllSkinsConfig allSkinsConfig, SkinsGlobalSettingsConfig skinsGlobalSettingsConfig)
         {
             _allSkinsConfig = allSkinsConfig;
             _skinsGlobalSettingsConfig = skinsGlobalSettingsConfig;
-            _random = random;
         }
         
         public async UniTask LoadAssets()
@@ -86,11 +83,6 @@ namespace Features.Skins.Services
         {
             var skinConfig = GetSkinConfigById(skin.ConfigId);
             return skinConfig.Rarity;
-        }
-
-        public SkinConfig GetRandomSkinConfig()
-        {
-            return _allSkinsConfig.Skins.GetRandom(_random);
         }
 
         public IReadOnlyList<SkinConfig> GetByPriceOverlap(Money min, Money max)

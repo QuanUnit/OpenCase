@@ -122,16 +122,16 @@ namespace Features.Upgrade.Services
                 return UpgradeResult.Rejected;
             }
 
-            _inventoryService.RemoveRange(offer.Sources);
-
             var isSuccess = _random.Roll(offer.Chance);
 
             if (isSuccess == true)
             {
-                _inventoryService.Add(offer.Target);
+                _inventoryService.Replace(offer.Sources, new[] { offer.Target });
 
                 return UpgradeResult.Success;
             }
+
+            _inventoryService.RemoveRange(offer.Sources);
 
             return UpgradeResult.Lost;
         }

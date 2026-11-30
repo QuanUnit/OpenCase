@@ -1,33 +1,36 @@
 using Features.Inventory.Services;
+using Features.OthersDrop.Configs;
+using Features.OthersDrop.Services;
 using Features.OthersDrop.UI.Panels;
+using Features.Skins.Data;
 using QCore.Tools.Timers;
 using QCore.UISystem.Presenters;
-using Features.Skins.Data;
-using Features.Skins.Services;
-using Features.Skins.Configs;
+using Shared.Tools.Random;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace Features.OthersDrop.UI.Presenters
 {
     public class OthersDropBarPresenter : PanelPresenter<OthersDropBar>
     {
-        private readonly ISkinsDatabaseService _skinsDatabaseService;
+        private readonly IOthersDropGenerator _generator;
         private readonly ISkinCardDataFactory _skinCardDataFactory;
-        private readonly ISkinFactory _skinFactory;
-        
-        private const float MinCooldown = 0.5f;
-        private const float MaxCooldown = 2f;
+        private readonly IRandomSource _random;
+        private readonly OthersDropConfig _config;
 
         private AsyncTimer _asyncTimer;
 
-        public OthersDropBarPresenter(ISkinsDatabaseService skinsDatabaseService, ISkinCardDataFactory skinCardDataFactory, ISkinFactory skinFactory)
+        public OthersDropBarPresenter(
+            IOthersDropGenerator generator,
+            ISkinCardDataFactory skinCardDataFactory,
+            IRandomSource random,
+            OthersDropConfig config)
         {
-            _skinsDatabaseService = skinsDatabaseService;
+            _generator = generator;
             _skinCardDataFactory = skinCardDataFactory;
-            _skinFactory = skinFactory;
+            _random = random;
+            _config = config;
         }
-        
+
         protected override void StartPresentingInternal()
         {
             _asyncTimer = new AsyncTimer(1f, AsyncTimer.TypeTimer.Single);
@@ -46,9 +49,8 @@ namespace Features.OthersDrop.UI.Presenters
 
         private void AddSkinToPanel()
         {
-            var skinConfig = _skinsDatabaseService.GetRandomSkinConfig();
-            var skin = _skinFactory.CreateRandom(skinConfig);
-            
+            var skin = _generator.Next();
+
             Panel.AddSkinView(skin, ConfigureSkinView);
         }
 
@@ -72,7 +74,7 @@ namespace Features.OthersDrop.UI.Presenters
 
         private float GetRandomCooldown()
         {
-            return Random.Range(MinCooldown, MaxCooldown);
+            return _random.Range(_config.MinCooldown, _config.MaxCooldown);
         }
     }
 }

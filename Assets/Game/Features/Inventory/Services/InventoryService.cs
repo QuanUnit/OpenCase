@@ -46,9 +46,10 @@ namespace Features.Inventory.Services
 
         public bool Remove(SkinInstanceId id)
         {
-            if (_skins.Remove(id, out var skin))
+            if (_skins.Remove(id, out var skin) == true)
             {
                 Changed?.Invoke(new InventoryChange(Array.Empty<Skin>(), new[] { skin }));
+
                 return true;
             }
 
@@ -57,22 +58,32 @@ namespace Features.Inventory.Services
 
         public IReadOnlyList<Skin> RemoveRange(IReadOnlyList<Skin> skins)
         {
-            var removed = new List<Skin>(skins.Count);
+            var removed = RemoveExisting(skins);
 
-            foreach (var skin in skins)
-            {
-                if (_skins.Remove(skin.Id, out var existing) == true)
-                {
-                    removed.Add(existing);
-                }
-            }
-
-            if (removed.Count > 0)
+            if (removed.Length > 0)
             {
                 Changed?.Invoke(new InventoryChange(Array.Empty<Skin>(), removed));
             }
 
-            return removed;
+            return Array.AsReadOnly(removed);
+        }
+
+        public IReadOnlyList<Skin> Replace(IReadOnlyList<Skin> removed, IReadOnlyList<Skin> added)
+        {
+            var actuallyRemoved = RemoveExisting(removed);
+            var actuallyAdded = added.ToArray();
+
+            foreach (var skin in actuallyAdded)
+            {
+                _skins.Add(skin.Id, skin);
+            }
+
+            if (actuallyRemoved.Length > 0 || actuallyAdded.Length > 0)
+            {
+                Changed?.Invoke(new InventoryChange(actuallyAdded, actuallyRemoved));
+            }
+
+            return Array.AsReadOnly(actuallyRemoved);
         }
 
         public void Clear()
@@ -104,6 +115,21 @@ namespace Features.Inventory.Services
         public bool TryGet(SkinInstanceId id, out Skin skin)
         {
             return _skins.TryGetValue(id, out skin);
+        }
+
+        private Skin[] RemoveExisting(IReadOnlyList<Skin> skins)
+        {
+            var removed = new List<Skin>(skins.Count);
+
+            foreach (var skin in skins)
+            {
+                if (_skins.Remove(skin.Id, out var existing) == true)
+                {
+                    removed.Add(existing);
+                }
+            }
+
+            return removed.ToArray();
         }
     }
 }

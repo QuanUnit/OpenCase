@@ -20,7 +20,12 @@ namespace Shared.Identifiers
 
         public static TId CreateUnique<TId>(string entityName) where TId : EntityId
         {
-            return Parse<TId>(entityName + Separator + CreateUniqueVariant());
+            return Parse<TId>(CreateUniqueValue(entityName));
+        }
+
+        public static string CreateUniqueValue(string entityName)
+        {
+            return entityName + Separator + CreateUniqueVariant();
         }
 
         public static string CreateUniqueVariant()

@@ -39,11 +39,6 @@ namespace Features.Contracts.Tests.EditMode
             return default;
         }
 
-        public SkinConfig GetRandomSkinConfig()
-        {
-            return _configs[0];
-        }
-
         public IReadOnlyList<SkinConfig> GetByPriceOverlap(Money min, Money max)
         {
             return _configs

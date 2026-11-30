@@ -13,7 +13,7 @@
 | `SkinInstanceId` | `SkinInstance_kF3x9QwZ2EyB7mPq1AaBcD` | генерируется `SkinFactory` при создании скина |
 
 - Для конфигов вариант читаемый и стабильный: id не меняем после того, как он попал в сейвы.
-- Для экземпляров (runtime-сущностей) вариант — 22 url-safe символа (`Guid` в `Base64UrlTools`; старые 32-hex id в сейвах остаются валидными): `EntityIds.CreateUnique<TId>(TId.EntityName)`.
+- Для экземпляров (runtime-сущностей) вариант — 22 url-safe символа (`Guid` в `Base64UrlTools`; старые 32-hex id в сейвах остаются валидными): `EntityIds.CreateUnique<TId>(TId.EntityName)`; на горячем пути без рефлексии строку собирает `EntityIds.CreateUniqueValue(TId.EntityName)`, id создаётся конструктором (`new SkinInstanceId(EntityIds.CreateUniqueValue(SkinInstanceId.EntityName))` в `SkinFactory`). Склеивать `EntityName + Separator + вариант` вручную нельзя.
 - Вариант из произвольного текста: `EntityIds.ToVariant("Dreams & Nightmares")` = `Dreams_And_Nightmares`; `EntityIds.Compose<TId>(entityName, text)` собирает id целиком.
 
 ## 2. Ядро (`Shared.Identifiers`)
@@ -21,7 +21,7 @@
   - `Value`: строка id, никогда не `null`; `IsEmpty`: значение пустое.
   - Равенство по типу и значению (ordinal): `SkinId("x") != CaseId("x")`. Есть `==`/`!=`, `GetHashCode`, поэтому id годится ключом `Dictionary`/`HashSet` и элементом кортежа-ключа.
   - `ToString()` возвращает `Value`.
-- `EntityIds` (статический): `Parse<TId>(string)` (строка обратно в id), `CreateUnique<TId>(entityName)`, `Compose<TId>(entityName, text)`, `ToVariant(text)`, `Separator`.
+- `EntityIds` (статический): `Parse<TId>(string)` (строка обратно в id), `CreateUnique<TId>(entityName)`, `CreateUniqueValue(entityName)` (строка уникального id без рефлексии), `Compose<TId>(entityName, text)`, `ToVariant(text)`, `Separator`.
 
 **Конфликт имён.** В Unity 6.3 есть свой `UnityEngine.EntityId`. В файле, где есть `using UnityEngine;` и нужен наш базовый тип, добавь алиас:
 ```csharp

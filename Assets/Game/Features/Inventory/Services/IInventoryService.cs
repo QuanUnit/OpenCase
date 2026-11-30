@@ -17,6 +17,7 @@ namespace Features.Inventory.Services
         public bool Remove(Skin skin);
         public bool Remove(SkinInstanceId id);
         public IReadOnlyList<Skin> RemoveRange(IReadOnlyList<Skin> skins);
+        public IReadOnlyList<Skin> Replace(IReadOnlyList<Skin> removed, IReadOnlyList<Skin> added);
         public void Clear();
         public Skin Get(SkinInstanceId id);
         public bool TryGet(SkinInstanceId id, out Skin skin);

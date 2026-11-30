@@ -54,7 +54,7 @@ namespace Features.Skins.Tests.EditMode
 
             serializedObject.ApplyModifiedPropertiesWithoutUndo();
 
-            var service = new SkinsDatabaseService(allSkinsConfig, new SkinsGlobalSettingsConfigBuilder().Build(), new FakeRandomSource());
+            var service = new SkinsDatabaseService(allSkinsConfig, new SkinsGlobalSettingsConfigBuilder().Build());
             service.Init();
 
             return service;

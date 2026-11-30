@@ -15,7 +15,7 @@ namespace Features.RemoteConfigs.Editor.Icons
 
             foreach (var config in AssetDatabaseTools.FindAllAssets<SkinConfig>())
             {
-                if (AtlasedSpriteReferences.TryRelink(config.ContextData.SpriteSource, atlases, out var relinked) == false)
+                if (AtlasedSpriteReferences.TryRelink(config.ContextData.SpriteSource, atlases, config.name, out var relinked) == false)
                 {
                     continue;
                 }

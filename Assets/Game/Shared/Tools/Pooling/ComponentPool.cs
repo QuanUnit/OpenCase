@@ -15,7 +15,7 @@ namespace Shared.Tools.Pooling
         {
             _prefab = prefab;
             _inactiveRoot = inactiveRoot;
-            _pool = new ObjectPool<T>(CreateItem, GetItemHandle, ReleaseItemHandle, DestroyItemHandle, false);
+            _pool = new ObjectPool<T>(CreateItem, GetItemHandle, ReleaseItemHandle, DestroyItemHandle, Application.isEditor);
         }
 
         public T Get(Transform parent)
