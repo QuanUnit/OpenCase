@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Blue Blast
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: bbd0c6958d3204240893a785c2009a4a
       m_SubObjectName: Tec-9_Blue_Blast
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: b6003029fad91444ead6bb8f3b9686fd
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 0
   Collection:
     _value: Collection_Ascent

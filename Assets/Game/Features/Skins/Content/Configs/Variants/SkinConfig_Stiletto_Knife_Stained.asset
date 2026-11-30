@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Stained
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 9e038d00d1ef7489bac3e9629aee4dfa
       m_SubObjectName: Stiletto_Knife_Stained
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 8d6e92ad6876f49d799cb794625ecacc
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

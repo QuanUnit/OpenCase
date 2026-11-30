@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Scorched
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: c36f0b198d2f146d89bb599ad60c7686
       m_SubObjectName: Talon_Knife_Scorched
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 1100c8332842d4a3db1870d9138cab38
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

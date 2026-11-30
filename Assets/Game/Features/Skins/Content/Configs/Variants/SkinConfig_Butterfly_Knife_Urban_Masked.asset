@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Urban Masked
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: c062437a58875408a8394aeb5b064645
       m_SubObjectName: Butterfly_Knife_Urban_Masked
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: d6f682038445e4915b209c586bc5d0df
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

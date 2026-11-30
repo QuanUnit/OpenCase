@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Picnic
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: b54f8e6931c4b4450840b665bc445a86
       m_SubObjectName: MP5-SD_Picnic
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: c822d00aab60f43beb2b7b146eba9721
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 1
   Collection:
     _value: Collection_Harlequin

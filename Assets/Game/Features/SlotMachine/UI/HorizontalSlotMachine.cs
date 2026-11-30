@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Random = UnityEngine.Random;
 using Features.SlotMachine.Data;
+using Shared.Tools.Pooling;
 
 namespace Features.SlotMachine.UI
 {
@@ -25,6 +26,7 @@ namespace Features.SlotMachine.UI
         private Vector2 _startViewportAnchoredPosition;
         private List<Slot> _createdSlots = new List<Slot>();
         
+        private ComponentPool<Slot> _slotsPool;
         private Tween _spinTween;
         private CancellationTokenSource _cts;
 
@@ -34,7 +36,7 @@ namespace Features.SlotMachine.UI
         }
 
         public async UniTask Spin(SlotData winSlotData, DefineSecondarySlotAction defineSecondarySlotAction,
-            CreateSlotAction createSlotAction, ExtraData extraData = default)
+            ConfigureSlotAction configureSlotAction, ExtraData extraData = default)
         {
             if (IsSpinning == true)
             {
@@ -50,7 +52,7 @@ namespace Features.SlotMachine.UI
             }
 
             CreateSlots(winSlotData, totalSlotsCount, winSlotPositionIndex, 
-                defineSecondarySlotAction, createSlotAction);
+                defineSecondarySlotAction, configureSlotAction);
 
             var winSlot = _createdSlots[winSlotPositionIndex];
 
@@ -94,9 +96,9 @@ namespace Features.SlotMachine.UI
 
             foreach (var slot in _createdSlots)
             {
-                Destroy(slot.gameObject);
+                _slotsPool.Release(slot);
             }
-            
+
             _createdSlots.Clear();
         }
 
@@ -136,22 +138,23 @@ namespace Features.SlotMachine.UI
         }
 
         private void CreateSlots(SlotData winSlotData, int totalSlotsCount, int winSlotPositionIndex, 
-            DefineSecondarySlotAction defineSecondarySlotAction, CreateSlotAction createSlotAction)
+            DefineSecondarySlotAction defineSecondarySlotAction, ConfigureSlotAction configureSlotAction)
         {
+            _slotsPool ??= new ComponentPool<Slot>(_slotPrefab, _slotsViewport);
+
             for (var i = 0; i < totalSlotsCount; i++)
             {
-                Slot slot = default;
-                
+                var slot = _slotsPool.Get(_slotsViewport);
+
                 if (i == winSlotPositionIndex)
                 {
-                    slot = createSlotAction.Invoke(_slotPrefab, winSlotData, _slotsViewport);
+                    configureSlotAction.Invoke(slot, winSlotData);
                 }
                 else
                 {
-                    var slotData = defineSecondarySlotAction.Invoke();
-                    slot = createSlotAction.Invoke(_slotPrefab, slotData, _slotsViewport);
+                    configureSlotAction.Invoke(slot, defineSecondarySlotAction.Invoke());
                 }
-                
+
                 _createdSlots.Add(slot);
             }
         }
@@ -182,5 +185,5 @@ namespace Features.SlotMachine.UI
 
     public delegate SlotData DefineSecondarySlotAction();
     
-    public delegate Slot CreateSlotAction(Slot prefab, SlotData slotData, Transform viewport);
+    public delegate void ConfigureSlotAction(Slot slot, SlotData slotData);
 }

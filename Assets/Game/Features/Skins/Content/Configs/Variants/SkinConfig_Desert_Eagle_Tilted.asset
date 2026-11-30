@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Tilted
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: b6571f35e4a3a4e8d9d0c34841f13c73
       m_SubObjectName: Desert_Eagle_Tilted
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 9610450248e5f4b2d990afd2dd52244a
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 1
   Collection:
     _value: Collection_Overpass_2024

@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Ifrit Lattice
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 3138934cba7f84cf3a0ef5d6aeac2500
       m_SubObjectName: Glock-18_Ifrit_Lattice
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 3c359e22b23fb4c9ab788d1ce48c6794
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 3
   Collection:
     _value: Collection_Arabesque

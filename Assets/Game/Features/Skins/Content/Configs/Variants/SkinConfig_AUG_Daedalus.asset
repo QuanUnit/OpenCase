@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Daedalus
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 212bd0167d4c94b7b8890d832a1b479e
       m_SubObjectName: AUG_Daedalus
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: e83c36824c62243c8b14a5a660b5e922
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 0
   Collection:
     _value: Collection_Gods_and_Monsters

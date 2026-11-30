@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Slaughter
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 51e35e2c3d2b74c3586d2e2c1c022768
       m_SubObjectName: Hand_Wraps_Slaughter
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: accc2607a38914ba4b53ebd60afadc86
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Blue Steel
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: c36f0b198d2f146d89bb599ad60c7686
       m_SubObjectName: Talon_Knife_Blue_Steel
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 75554e5a52db54bcf8bf263aa956a702
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

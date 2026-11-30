@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Bloodshot
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 9248b3ad6f35440eeabc7032f8de22c1
       m_SubObjectName: SSG_08_Bloodshot
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: cbba391cd1453442f9bdc8b99062d71c
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 4
   Collection:
     _value: Collection_Shattered_Web

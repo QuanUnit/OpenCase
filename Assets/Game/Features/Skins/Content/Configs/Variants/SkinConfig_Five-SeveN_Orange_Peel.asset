@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Orange Peel
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: c8a1c9154e87844818deedd674fccfc5
       m_SubObjectName: Five-SeveN_Orange_Peel
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: e2857bb68d3bf466486660ff23936cde
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 1
   Collection:
     _value: Collection_Dust_2

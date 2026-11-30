@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Hand Sweaters
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 80083436b2f244ffaa765865b85c1051
       m_SubObjectName: Driver_Gloves_Hand_Sweaters
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 0760a618ad99948019c8f10add16fa06
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

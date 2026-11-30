@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Features.Saves.Configs;
+using Shared.Lifecycle;
 using UnityEngine;
 using Zenject;
 
 namespace Features.Saves.Services
 {
-    public class AutoSaver : IAutoSaver, ILateTickable, IDisposable
+    public class AutoSaver : IAutoSaver, ISaveCheckpoint, ILateTickable, IDisposable
     {
         private readonly List<ISaveWriter> _writers;
         private readonly ISaveService _saveService;
@@ -16,6 +17,7 @@ namespace Features.Saves.Services
 
         private bool _isEnabled;
         private bool _isDirty;
+        private bool _isUrgent;
         private bool _isWriting;
         private float _lastSaveStart = float.NegativeInfinity;
         private UniTaskCompletionSource _writeFinished;
@@ -41,6 +43,7 @@ namespace Features.Saves.Services
         {
             _isEnabled = true;
             _isDirty = false;
+            _isUrgent = false;
         }
 
         public async UniTask Disable()
@@ -72,17 +75,26 @@ namespace Features.Saves.Services
 
             var now = _clock.Now;
 
-            if (now - _lastSaveStart < _config.MinInterval)
+            if (_isUrgent == false && now - _lastSaveStart < _config.MinInterval)
             {
                 return;
             }
 
             _isDirty = false;
+            _isUrgent = false;
             _isWriting = true;
             _lastSaveStart = now;
             _writeFinished = new UniTaskCompletionSource();
 
             WriteAsync().Forget();
+        }
+
+        public void Request()
+        {
+            if (_isDirty == true)
+            {
+                _isUrgent = true;
+            }
         }
 
         public void Dispose()
@@ -111,9 +123,14 @@ namespace Features.Saves.Services
             }
         }
 
-        private void ChangedHandle()
+        private void ChangedHandle(SaveUrgency urgency)
         {
             _isDirty = true;
+
+            if (urgency == SaveUrgency.Immediate)
+            {
+                _isUrgent = true;
+            }
         }
     }
 }

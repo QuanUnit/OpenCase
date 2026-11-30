@@ -13,18 +13,16 @@ namespace Features.Inventory.UI.Presenters
     public class SkinDetailsPopupPresenter : PanelPresenter<SkinDetailsPopup>, IPanelPresenterWithPayload<SkinInstanceId>
     {
         private readonly IInventoryService _inventoryService;
-        private readonly ISkinsUIContextDataService _skinsUIContextDataService;
-        private readonly ISkinsDatabaseService _skinsDatabaseService;
+        private readonly ISkinCardDataFactory _skinCardDataFactory;
         private readonly IUIPanelsService _uiPanelsService;
         private readonly ISkinSellService _skinSellService;
         
         private Skin _skin;
 
-        public SkinDetailsPopupPresenter(IInventoryService inventoryService, ISkinsUIContextDataService skinsUIContextDataService, ISkinsDatabaseService skinsDatabaseService, IUIPanelsService uiPanelsService, ISkinSellService skinSellService)
+        public SkinDetailsPopupPresenter(IInventoryService inventoryService, ISkinCardDataFactory skinCardDataFactory, IUIPanelsService uiPanelsService, ISkinSellService skinSellService)
         {
             _inventoryService = inventoryService;
-            _skinsUIContextDataService = skinsUIContextDataService;
-            _skinsDatabaseService = skinsDatabaseService;
+            _skinCardDataFactory = skinCardDataFactory;
             _uiPanelsService = uiPanelsService;
             _skinSellService = skinSellService;
         }
@@ -36,19 +34,17 @@ namespace Features.Inventory.UI.Presenters
         
         protected override void StartPresentingInternal()
         {
-            var rarity = _skinsDatabaseService.GetSkinRarity(_skin);
-            var skinConfig = _skinsDatabaseService.GetSkinConfigById(_skin.ConfigId);
-            var rarityVisual = _skinsUIContextDataService.GetRarityVisual(rarity);
+            var presentation = _skinCardDataFactory.CreatePresentation(_skin);
 
             Panel.CloseClicked += CloseClickHandle;
             Panel.SellClicked += SellClicked;
             
             Panel.SetView(new SkinDetailsPopup.Data()
             {
-                Price = _skinSellService.GetSellPrice(_skin).ToUnits(),
-                RarityColor = rarityVisual.RarityMainColor,
-                SkinIcon = (Sprite)skinConfig.ContextData.SpriteSource.Asset,
-                SkinName = skinConfig.Name,
+                Price = presentation.SellPrice.ToUnits(),
+                RarityColor = presentation.RarityColor,
+                SkinIcon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
+                SkinName = presentation.Name,
                 FloatValue = _skin.FloatValue,
             });
         }

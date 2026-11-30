@@ -25,8 +25,6 @@ namespace Features.Upgrade.UI.Presenters
 
         private readonly IUpgradeService _upgradeService;
         private readonly IInventoryService _inventoryService;
-        private readonly ISkinsDatabaseService _skinsDatabaseService;
-        private readonly ISkinsUIContextDataService _skinsUIContextDataService;
         private readonly IWallet<Money> _wallet;
         private readonly UpgradeConfig _upgradeConfig;
         private readonly ISkinCardDataFactory _skinCardDataFactory;
@@ -43,12 +41,10 @@ namespace Features.Upgrade.UI.Presenters
         private CancellationTokenSource _rollCancellation;
         private SkinPickerController _skinPicker;
 
-        public UpgradeSubPanelPresenter(IUpgradeService upgradeService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ISkinsUIContextDataService skinsUIContextDataService, IWallet<Money> wallet, UpgradeConfig upgradeConfig, ISkinCardDataFactory skinCardDataFactory)
+        public UpgradeSubPanelPresenter(IUpgradeService upgradeService, IInventoryService inventoryService, IWallet<Money> wallet, UpgradeConfig upgradeConfig, ISkinCardDataFactory skinCardDataFactory)
         {
             _upgradeService = upgradeService;
             _inventoryService = inventoryService;
-            _skinsDatabaseService = skinsDatabaseService;
-            _skinsUIContextDataService = skinsUIContextDataService;
             _wallet = wallet;
             _upgradeConfig = upgradeConfig;
             _skinCardDataFactory = skinCardDataFactory;
@@ -230,7 +226,7 @@ namespace Features.Upgrade.UI.Presenters
                 return;
             }
 
-            Panel.PlayResult(isSuccess, GetRarityColor(offer.Target));
+            Panel.PlayResult(isSuccess, _skinCardDataFactory.CreatePresentation(offer.Target).RarityColor);
 
             isCanceled = await UniTask
                 .Delay(TimeSpan.FromSeconds(_upgradeConfig.ResultHoldDuration), DelayType.UnscaledDeltaTime, PlayerLoopTiming.Update, cancellationToken)
@@ -363,14 +359,14 @@ namespace Features.Upgrade.UI.Presenters
 
         private UpgradeSkinCard.Data CreateCardData(Skin skin)
         {
-            var skinConfig = _skinsDatabaseService.GetSkinConfigById(skin.ConfigId);
+            var presentation = _skinCardDataFactory.CreatePresentation(skin);
 
             return new UpgradeSkinCard.Data()
             {
-                Icon = (Sprite)skinConfig.ContextData.SpriteSource.Asset,
-                Name = skinConfig.Name,
-                Price = skin.Price.ToUnits(),
-                RarityColor = GetRarityColor(skin),
+                Icon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
+                Name = presentation.Name,
+                Price = presentation.SellPrice.ToUnits(),
+                RarityColor = presentation.RarityColor,
             };
         }
 
@@ -382,23 +378,16 @@ namespace Features.Upgrade.UI.Presenters
             return data;
         }
 
-        private Color GetRarityColor(Skin skin)
-        {
-            var rarity = _skinsDatabaseService.GetSkinRarity(skin);
-
-            return _skinsUIContextDataService.GetRarityVisual(rarity).RarityMainColor;
-        }
-
         private UpgradeTargetOption.Data CreateTargetData(Skin skin)
         {
-            var skinConfig = _skinsDatabaseService.GetSkinConfigById(skin.ConfigId);
+            var presentation = _skinCardDataFactory.CreatePresentation(skin);
 
             return new UpgradeTargetOption.Data()
             {
-                Icon = (Sprite)skinConfig.ContextData.SpriteSource.Asset,
-                Name = skinConfig.Name,
-                Price = skin.Price.ToUnits(),
-                RarityColor = GetRarityColor(skin),
+                Icon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
+                Name = presentation.Name,
+                Price = presentation.SellPrice.ToUnits(),
+                RarityColor = presentation.RarityColor,
                 Chance = _upgradeService.GetChance(_sources, skin, _extra),
             };
         }

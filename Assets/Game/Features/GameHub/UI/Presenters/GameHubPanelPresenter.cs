@@ -8,6 +8,7 @@ using QCore.UISystem.Presenters;
 using QCore.UISystem.Services;
 using Features.Wallet.Services;
 using Shared.Economy;
+using Shared.Lifecycle;
 
 namespace Features.GameHub.UI.Presenters
 {
@@ -15,13 +16,15 @@ namespace Features.GameHub.UI.Presenters
     {
         private readonly IUIPanelsService _panelsService;
         private readonly IWallet<Money> _wallet;
+        private readonly ISaveCheckpoint _saveCheckpoint;
         
         private Panel _openedChildPanel;
 
-        public GameHubPanelPresenter(IUIPanelsService panelsService, IWallet<Money> wallet)
+        public GameHubPanelPresenter(IUIPanelsService panelsService, IWallet<Money> wallet, ISaveCheckpoint saveCheckpoint)
         {
             _panelsService = panelsService;
             _wallet = wallet;
+            _saveCheckpoint = saveCheckpoint;
         }
         
         protected override void StartPresentingInternal()
@@ -104,6 +107,8 @@ namespace Features.GameHub.UI.Presenters
 
         private void CloseActiveChildPanel()
         {
+            _saveCheckpoint.Request();
+
             if (_openedChildPanel != null)
             {
                 _panelsService.Close(_openedChildPanel.GetType());

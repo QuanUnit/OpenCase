@@ -97,6 +97,18 @@ namespace Shared.Tests.EditMode
             Assert.That(first.Value, Does.StartWith("Entity_"));
         }
 
+        [Test]
+        public void CreateUniqueVariant_Returns22UrlSafeChars()
+        {
+            for (var attempt = 0; attempt < 100; attempt++)
+            {
+                var variant = EntityIds.CreateUniqueVariant();
+
+                Assert.That(variant, Has.Length.EqualTo(22));
+                Assert.That(variant, Does.Match("^[A-Za-z0-9_-]{22}$"));
+            }
+        }
+
         [TestCase("The Vertigo", "The_Vertigo")]
         [TestCase("Dreams & Nightmares", "Dreams_And_Nightmares")]
         [TestCase("St. Marc", "St_Marc")]

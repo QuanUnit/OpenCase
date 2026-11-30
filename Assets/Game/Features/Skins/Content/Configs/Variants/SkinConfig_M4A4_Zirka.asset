@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Zirka
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 8827d542bc0ec42b38113e7561300a5d
       m_SubObjectName: M4A4_Zirka
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: be7f65af3cb264d8e934ae4d37208639
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 3
   Collection:
     _value: Collection_Bravo

@@ -7,7 +7,7 @@ namespace Features.Saves.Services.Sections
 {
     public class WalletSave : ISaveReader, ISaveWriter, IDisposable
     {
-        public event Action Changed;
+        public event Action<SaveUrgency> Changed;
 
         private readonly IWallet<Money> _wallet;
 
@@ -54,7 +54,7 @@ namespace Features.Saves.Services.Sections
 
         private void WalletChangedHandle(IWallet<Money> sender, Money delta, Money current)
         {
-            Changed?.Invoke();
+            Changed?.Invoke(SaveUrgency.Regular);
         }
     }
 }

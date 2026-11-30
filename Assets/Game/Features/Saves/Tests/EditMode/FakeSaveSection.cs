@@ -6,7 +6,7 @@ namespace Features.Saves.Tests.EditMode
 {
     public class FakeSaveSection : ISaveReader, ISaveWriter
     {
-        public event Action Changed;
+        public event Action<SaveUrgency> Changed;
 
         public long BalanceCents { get; set; }
         public int ReadCount { get; private set; }
@@ -25,9 +25,9 @@ namespace Features.Saves.Tests.EditMode
             BalanceCents = data.Wallet.BalanceCents;
         }
 
-        public void RaiseChanged()
+        public void RaiseChanged(SaveUrgency urgency = SaveUrgency.Regular)
         {
-            Changed?.Invoke();
+            Changed?.Invoke(urgency);
         }
     }
 }

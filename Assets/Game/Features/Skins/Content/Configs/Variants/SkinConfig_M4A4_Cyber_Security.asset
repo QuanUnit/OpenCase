@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Cyber Security
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 8827d542bc0ec42b38113e7561300a5d
       m_SubObjectName: M4A4_Cyber_Security
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 2bbe7bac1f59b487e8aab1af48723a41
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 4
   Collection:
     _value: Collection_Operation_Broken_Fang

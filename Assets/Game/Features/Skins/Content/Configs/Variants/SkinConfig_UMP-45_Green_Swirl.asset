@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Green Swirl
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 2473d010bd02e47d8b36dc7d3d5e195d
       m_SubObjectName: UMP-45_Green_Swirl
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: a35fd931a74a340458e4fb1b8f024399
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 0
   Collection:
     _value: Collection_Boreal

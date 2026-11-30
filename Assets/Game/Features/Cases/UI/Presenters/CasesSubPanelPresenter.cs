@@ -24,7 +24,6 @@ namespace Features.Cases.UI.Presenters
         {
             Panel.CaseOpenClicked += CaseOpenClickHandle;
             
-            Panel.ClearCasesViews();
             Panel.CreateCasesViews(_casesDatabaseService.AllCases);
         }
 

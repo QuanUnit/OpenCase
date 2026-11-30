@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using Shared.Tools.Formats;
 
 namespace Shared.Identifiers
 {
@@ -24,7 +25,7 @@ namespace Shared.Identifiers
 
         public static string CreateUniqueVariant()
         {
-            return Guid.NewGuid().ToString("N");
+            return Base64UrlTools.ToBase64Url(Guid.NewGuid().ToByteArray());
         }
 
         public static string ToVariant(string text)

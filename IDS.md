@@ -10,10 +10,10 @@
 | `SkinId` | `AK-47_Redline`, `Desert_Eagle_Blaze` | таблица (страница Skins), оружие + имя скина |
 | `CaseId` | `Case_Inferno` | таблица (страница Cases), `Tools/Case Editor` |
 | `SkinCollectionId` | `Collection_Vertigo`, `Collection_2021_Dust_2` | `Tools/Skin Collections/Fill From CSGO-API` |
-| `SkinInstanceId` | `SkinInstance_6318af7f6cbd45e4aa9f09f084d479d7` | генерируется `SkinFactory` при создании скина |
+| `SkinInstanceId` | `SkinInstance_kF3x9QwZ2EyB7mPq1AaBcD` | генерируется `SkinFactory` при создании скина |
 
 - Для конфигов вариант читаемый и стабильный: id не меняем после того, как он попал в сейвы.
-- Для экземпляров (runtime-сущностей) вариант — `Guid` без дефисов: `EntityIds.CreateUnique<TId>(TId.EntityName)`.
+- Для экземпляров (runtime-сущностей) вариант — 22 url-safe символа (`Guid` в `Base64UrlTools`; старые 32-hex id в сейвах остаются валидными): `EntityIds.CreateUnique<TId>(TId.EntityName)`.
 - Вариант из произвольного текста: `EntityIds.ToVariant("Dreams & Nightmares")` = `Dreams_And_Nightmares`; `EntityIds.Compose<TId>(entityName, text)` собирает id целиком.
 
 ## 2. Ядро (`Shared.Identifiers`)

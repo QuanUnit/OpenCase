@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Cool Mint
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: e47c5631919534f30be3577fe2f99924
       m_SubObjectName: Moto_Gloves_Cool_Mint
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 5440d675f4b7845d5ade87bb924f0c20
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

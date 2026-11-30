@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Smoke Out
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: e47c5631919534f30be3577fe2f99924
       m_SubObjectName: Moto_Gloves_Smoke_Out
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: d2ab6422121034532985774e25bbb48c
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

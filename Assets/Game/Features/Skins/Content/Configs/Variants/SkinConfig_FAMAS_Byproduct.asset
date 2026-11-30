@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Byproduct
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 475a7aa9a220e43e9bce9f2d6ed008eb
       m_SubObjectName: FAMAS_Byproduct
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 823369322f6534cbc843ff12bb6f10d5
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 0
   Collection:
     _value: Collection_Harlequin

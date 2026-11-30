@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Night Camo
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 668bd4630f490497aa498fe567049ef3
       m_SubObjectName: SG_553_Night_Camo
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 9d703acd92276450093ead5e6cf14f1b
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 0
   Collection:
     _value: Collection_Ascent

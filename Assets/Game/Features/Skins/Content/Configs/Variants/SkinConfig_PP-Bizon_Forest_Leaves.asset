@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Forest Leaves
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: ea827fd29715d4961868f9230c2cb88d
       m_SubObjectName: PP-Bizon_Forest_Leaves
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 0d42fdf6009ce477988198ce6d82957b
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 0
   Collection:
     _value: Collection_Militia

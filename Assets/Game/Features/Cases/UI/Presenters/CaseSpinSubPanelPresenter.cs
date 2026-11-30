@@ -17,7 +17,6 @@ using QCore.UISystem.Services;
 using Shared.Economy;
 using Shared.Tools.Random;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace Features.Cases.UI.Presenters
 {
@@ -26,7 +25,7 @@ namespace Features.Cases.UI.Presenters
         private readonly ICasesDatabaseService _casesDatabaseService;
         private readonly IUIPanelsService _panelsService;
         private readonly ISkinsDatabaseService _skinsDatabaseService;
-        private readonly ISkinsUIContextDataService _skinsUIContextDataService;
+        private readonly ISkinCardDataFactory _skinCardDataFactory;
         private readonly ISkinSellService _skinSellService;
         private readonly IWallet<Money> _wallet;
         private readonly ICaseOpeningService _caseOpeningService;
@@ -40,12 +39,12 @@ namespace Features.Cases.UI.Presenters
         private int _spinRunId;
         private int _count;
 
-        public CaseSpinSubPanelPresenter(ICasesDatabaseService casesDatabaseService, IUIPanelsService panelsService, ISkinsDatabaseService skinsDatabaseService, ISkinsUIContextDataService skinsUIContextDataService, ISkinSellService skinSellService, IWallet<Money> wallet, ICaseOpeningService caseOpeningService, IRandomSource random, CaseSpinConfig caseSpinConfig)
+        public CaseSpinSubPanelPresenter(ICasesDatabaseService casesDatabaseService, IUIPanelsService panelsService, ISkinsDatabaseService skinsDatabaseService, ISkinCardDataFactory skinCardDataFactory, ISkinSellService skinSellService, IWallet<Money> wallet, ICaseOpeningService caseOpeningService, IRandomSource random, CaseSpinConfig caseSpinConfig)
         {
             _casesDatabaseService = casesDatabaseService;
             _panelsService = panelsService;
             _skinsDatabaseService = skinsDatabaseService;
-            _skinsUIContextDataService = skinsUIContextDataService;
+            _skinCardDataFactory = skinCardDataFactory;
             _skinSellService = skinSellService;
             _wallet = wallet;
             _caseOpeningService = caseOpeningService;
@@ -91,13 +90,13 @@ namespace Features.Cases.UI.Presenters
 
             foreach (var skinConfig in skinConfigs)
             {
-                var rarityVisual = _skinsUIContextDataService.GetRarityVisual(skinConfig.Rarity);
+                var presentation = _skinCardDataFactory.CreatePresentation(skinConfig);
 
                 items.Add(new CaseContentItemView.Data()
                 {
-                    Name = skinConfig.Name,
-                    Icon = (Sprite)skinConfig.ContextData.SpriteSource.Asset,
-                    RarityColor = rarityVisual.RarityMainColor,
+                    Name = presentation.Name,
+                    Icon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
+                    RarityColor = presentation.RarityColor,
                 });
             }
 
@@ -192,7 +191,7 @@ namespace Features.Cases.UI.Presenters
                 {
                     var extraData = new HorizontalSlotMachine.ExtraData(index * _caseSpinConfig.SpinStagger, isMultiple);
 
-                    spins.Add(slotMachines[index].Spin(winSlots[index], DefineSecondarySlotData, CreateSlot, extraData));
+                    spins.Add(slotMachines[index].Spin(winSlots[index], DefineSecondarySlotData, ConfigureSlot, extraData));
                 }
 
                 await UniTask.WhenAll(spins);
@@ -280,19 +279,17 @@ namespace Features.Cases.UI.Presenters
 
         private DropResultCard.Data CreateRewardData(Skin skin)
         {
-            var skinConfig = _skinsDatabaseService.GetSkinConfigById(skin.ConfigId);
-            var rarityVisual = _skinsUIContextDataService.GetRarityVisual(skinConfig.Rarity);
-            var wear = _skinsDatabaseService.GetSkinWear(skin);
+            var presentation = _skinCardDataFactory.CreatePresentation(skin);
 
             return new DropResultCard.Data()
             {
-                WeaponName = skinConfig.WeaponName,
-                SkinName = skinConfig.Name,
-                WearName = _skinsUIContextDataService.GetWearName(wear),
-                IsStatTrak = skin.IsStatTrak,
-                IsSouvenir = skin.IsSouvenir,
-                SellPrice = _skinSellService.GetSellPrice(skin).ToUnits(),
-                RarityColor = rarityVisual.RarityMainColor,
+                WeaponName = presentation.WeaponName,
+                SkinName = presentation.Name,
+                WearName = presentation.WearName,
+                IsStatTrak = presentation.IsStatTrak,
+                IsSouvenir = presentation.IsSouvenir,
+                SellPrice = presentation.SellPrice.ToUnits(),
+                RarityColor = presentation.RarityColor,
             };
         }
 
@@ -308,19 +305,13 @@ namespace Features.Cases.UI.Presenters
             return new SlotData(skinConfig.Id);
         }
 
-        private Slot CreateSlot(Slot prefab, SlotData slotData, Transform viewport)
+        private void ConfigureSlot(Slot slot, SlotData slotData)
         {
-            var skinId = slotData.ItemId;
-            var skinConfig = _skinsDatabaseService.GetSkinConfigById(skinId);
+            var skinConfig = _skinsDatabaseService.GetSkinConfigById(slotData.ItemId);
+            var presentation = _skinCardDataFactory.CreatePresentation(skinConfig);
+            var skinSprite = (Sprite)presentation.Config.ContextData.SpriteSource.Asset;
 
-            var slot = (SkinSlot)Object.Instantiate(prefab, viewport);
-
-            var skinSprite = (Sprite)skinConfig.ContextData.SpriteSource.Asset;
-            var rarityVisual = _skinsUIContextDataService.GetRarityVisual(skinConfig.Rarity);
-
-            slot.SetData(skinSprite, rarityVisual);
-
-            return slot;
+            ((SkinSlot)slot).SetData(skinSprite, presentation.RarityVisual);
         }
 
         protected override void StopPresentingInternal()

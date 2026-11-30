@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Tiger Tooth
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: f0598056afe6541a88f5a6859436657d
       m_SubObjectName: Huntsman_Knife_Tiger_Tooth
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: d62a53acffca24aa5bbecf8ae1d13f06
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

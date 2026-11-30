@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Slaughter
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: aa662e936697c4c9187964ab01f677e0
       m_SubObjectName: Paracord_Knife_Slaughter
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 171ea2bc7bdcd46cdad272a46c365301
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

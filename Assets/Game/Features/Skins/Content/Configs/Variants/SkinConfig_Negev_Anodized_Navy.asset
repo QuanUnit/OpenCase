@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Anodized Navy
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 28c2b82d77eee415b95398dfea96db07
       m_SubObjectName: Negev_Anodized_Navy
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: ad194d69b95fa4b6893faf8ea9b1b1eb
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 2
   Collection:
     _value: Collection_Assault

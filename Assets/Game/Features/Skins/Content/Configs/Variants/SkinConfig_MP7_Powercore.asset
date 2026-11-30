@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Powercore
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: c22d4d3a263f44c0580782109d6dfdbe
       m_SubObjectName: MP7_Powercore
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 81d5e7e79927842debab64e0d01cbd94
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 3
   Collection:
     _value: Collection_Horizon

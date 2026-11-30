@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Polar Mesh
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: dc67a16e3eb974fa0be9821f255326ef
       m_SubObjectName: Nova_Polar_Mesh
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 994b6de3df00548d8acdf5f083519533
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 0
   Collection:
     _value: Collection_Train

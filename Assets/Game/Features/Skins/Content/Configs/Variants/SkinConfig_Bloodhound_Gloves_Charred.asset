@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Charred
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 678b3ca692e804b4bb4361ad3e753924
       m_SubObjectName: Bloodhound_Gloves_Charred
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 37cafb2bbd12844a989a50039a3c149a
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

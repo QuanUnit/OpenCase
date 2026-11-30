@@ -4,6 +4,7 @@ using Features.Saves.Migrations;
 using Features.Saves.Services;
 using Features.Saves.Services.Sections;
 using Features.Saves.Storage;
+using Shared.Lifecycle;
 using UnityEngine;
 using Zenject;
 
@@ -25,7 +26,7 @@ namespace Features.Saves.Installers
 
             Container.Bind<ISaveService>().To<SaveService>().AsSingle();
             Container.Bind<ISaveClock>().To<RealtimeSaveClock>().AsSingle();
-            Container.Bind(typeof(IAutoSaver), typeof(ILateTickable), typeof(IDisposable)).To<AutoSaver>().AsSingle();
+            Container.Bind(typeof(IAutoSaver), typeof(ISaveCheckpoint), typeof(ILateTickable), typeof(IDisposable)).To<AutoSaver>().AsSingle();
         }
     }
 }

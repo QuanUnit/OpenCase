@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Slaughter
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 5bf47cebe32c74b5f8c16874547161df
       m_SubObjectName: Gut_Knife_Slaughter
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: ba0866a308dde464cb0b3d3fb63cef46
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Urban Masked
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: aadcb7cb1e8de4caea6cc1da8ae2a3de
       m_SubObjectName: Flip_Knife_Urban_Masked
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 9924be67388964771973d20b4feb0b08
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

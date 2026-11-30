@@ -1,3 +1,4 @@
+using Features.Inventory.Services;
 using Features.OthersDrop.UI.Panels;
 using QCore.Tools.Timers;
 using QCore.UISystem.Presenters;
@@ -5,7 +6,6 @@ using Features.Skins.Data;
 using Features.Skins.Services;
 using Features.Skins.Configs;
 using UnityEngine;
-using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
 
 namespace Features.OthersDrop.UI.Presenters
@@ -13,7 +13,7 @@ namespace Features.OthersDrop.UI.Presenters
     public class OthersDropBarPresenter : PanelPresenter<OthersDropBar>
     {
         private readonly ISkinsDatabaseService _skinsDatabaseService;
-        private readonly ISkinsUIContextDataService _skinsUIContextDataService;
+        private readonly ISkinCardDataFactory _skinCardDataFactory;
         private readonly ISkinFactory _skinFactory;
         
         private const float MinCooldown = 0.5f;
@@ -21,10 +21,10 @@ namespace Features.OthersDrop.UI.Presenters
 
         private AsyncTimer _asyncTimer;
 
-        public OthersDropBarPresenter(ISkinsDatabaseService skinsDatabaseService, ISkinsUIContextDataService skinsUIContextDataService, ISkinFactory skinFactory)
+        public OthersDropBarPresenter(ISkinsDatabaseService skinsDatabaseService, ISkinCardDataFactory skinCardDataFactory, ISkinFactory skinFactory)
         {
             _skinsDatabaseService = skinsDatabaseService;
-            _skinsUIContextDataService = skinsUIContextDataService;
+            _skinCardDataFactory = skinCardDataFactory;
             _skinFactory = skinFactory;
         }
         
@@ -49,23 +49,19 @@ namespace Features.OthersDrop.UI.Presenters
             var skinConfig = _skinsDatabaseService.GetRandomSkinConfig();
             var skin = _skinFactory.CreateRandom(skinConfig);
             
-            Panel.AddSkinView(skin, CreateSkinView);
+            Panel.AddSkinView(skin, ConfigureSkinView);
         }
 
-        private SkinView CreateSkinView(Skin skin, SkinView prefab, Transform parent, Transform startPosition)
+        private void ConfigureSkinView(Skin skin, SkinView view)
         {
-            var view = Object.Instantiate(prefab, startPosition.position, startPosition.rotation, parent);
-            var config = _skinsDatabaseService.GetSkinConfigById(skin.ConfigId);
-            var rarityVisual = _skinsUIContextDataService.GetRarityVisual(config.Rarity);
-            
+            var presentation = _skinCardDataFactory.CreatePresentation(skin);
+
             view.SetView(new SkinView.Data()
             {
-                Name = config.Name,
-                RarityBar = rarityVisual.RarityMainColor,
-                SkinIcon = (Sprite)config.ContextData.SpriteSource.Asset,
+                Name = presentation.Name,
+                RarityBar = presentation.RarityColor,
+                SkinIcon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
             });
-
-            return view;
         }
 
         protected override void StopPresentingInternal()

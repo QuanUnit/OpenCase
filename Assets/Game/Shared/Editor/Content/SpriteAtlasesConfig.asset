@@ -15,7 +15,7 @@ MonoBehaviour:
   _rules:
   - _sourceFolder: {fileID: 102900000, guid: 2e3da14a374621b4986714adbdcee823, type: 3}
     _outputFolder: {fileID: 102900000, guid: 859a7a10a77304cc483971e0dc2e4d4b, type: 3}
-    _atlasPerSubfolder: 0
+    _atlasPerSubfolder: 1
     _atlasName: SkinIcons
     _addressablesGroupName: SkinIcons
     _padding: 4

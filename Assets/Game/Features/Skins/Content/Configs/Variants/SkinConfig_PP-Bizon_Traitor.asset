@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Traitor
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: ea827fd29715d4961868f9230c2cb88d
       m_SubObjectName: PP-Bizon_Traitor
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: e8cbbd0a99aa248b99aedb8c098bd784
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 1
   Collection:
     _value: Collection_Arabesque

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DG.Tweening;
+using Shared.Tools.Pooling;
 using TMPro;
 using UnityEngine;
 
@@ -18,7 +19,7 @@ namespace Features.Clicker.UI.Panels
         [SerializeField] private Ease _riseEase = Ease.OutCubic;
         [SerializeField] private Ease _fadeEase = Ease.InQuad;
 
-        private readonly List<TMP_Text> _freeItems = new List<TMP_Text>();
+        private ComponentPool<TMP_Text> _itemsPool;
         private readonly Dictionary<TMP_Text, Tween> _activeItems = new Dictionary<TMP_Text, Tween>();
 
         private void OnDisable()
@@ -26,8 +27,7 @@ namespace Features.Clicker.UI.Panels
             foreach (var pair in _activeItems)
             {
                 pair.Value.Kill();
-                pair.Key.gameObject.SetActive(false);
-                _freeItems.Add(pair.Key);
+                _itemsPool.Release(pair.Key);
             }
 
             _activeItems.Clear();
@@ -44,8 +44,6 @@ namespace Features.Clicker.UI.Panels
             item.SetText(text);
             item.alpha = 1f;
             rect.anchoredPosition = startPosition;
-            rect.SetAsLastSibling();
-            item.gameObject.SetActive(true);
 
             var tween = DOTween.Sequence()
                 .Append(DOVirtual.Float(0f, _riseDistance, _duration, offset => rect.anchoredPosition = startPosition + new Vector2(0f, offset)).SetEase(_riseEase))
@@ -59,23 +57,15 @@ namespace Features.Clicker.UI.Panels
 
         private TMP_Text TakeItem()
         {
-            if (_freeItems.Count == 0)
-            {
-                return Instantiate(_template, _container);
-            }
+            _itemsPool ??= new ComponentPool<TMP_Text>(_template, _container);
 
-            var lastIndex = _freeItems.Count - 1;
-            var item = _freeItems[lastIndex];
-            _freeItems.RemoveAt(lastIndex);
-
-            return item;
+            return _itemsPool.Get(_container);
         }
 
         private void ReturnItem(TMP_Text item)
         {
             _activeItems.Remove(item);
-            item.gameObject.SetActive(false);
-            _freeItems.Add(item);
+            _itemsPool.Release(item);
         }
     }
 }

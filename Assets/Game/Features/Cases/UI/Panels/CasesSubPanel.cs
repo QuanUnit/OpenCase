@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using QCore.Tools.Collections;
 using Features.Cases.Data;
 using QCore.UISystem.Panels;
@@ -21,14 +22,20 @@ namespace Features.Cases.UI.Panels
         [SerializeField] private Transform _viewport;
 
         private readonly Dictionary<CaseId, CaseView> _createdCasesMap = new Dictionary<CaseId, CaseView>();
-        
+        private readonly List<CaseId> _builtCaseIds = new List<CaseId>();
+
         public void CreateCasesViews(IEnumerable<KeyValue<CasesCategory, List<CaseConfig>>> casesData)
         {
-            if (_createdCasesMap.Count != 0)
+            var caseIds = casesData.SelectMany(pair => pair.Value).Select(caseConfig => caseConfig.Id).ToList();
+
+            if (_createdCasesMap.Count != 0 && caseIds.SequenceEqual(_builtCaseIds) == true)
             {
-                throw new InvalidOperationException("Cannot to create view because it's not cleared");
+                return;
             }
-            
+
+            ClearCasesViews();
+            _builtCaseIds.AddRange(caseIds);
+
             foreach (var pair in casesData)
             {
                 var category = pair.Key;
@@ -82,11 +89,15 @@ namespace Features.Cases.UI.Panels
             }
             
             _createdCasesMap.Clear();
+            _builtCaseIds.Clear();
         }
 
-        private void OnDisable()
+        private void OnDestroy()
         {
-            ClearCasesViews();
+            foreach (var caseView in _createdCasesMap.Values)
+            {
+                caseView.OpenClicked -= CaseOpenClickHandle;
+            }
         }
     }
 }

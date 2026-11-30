@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Sand Dune
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 88aad3db6699c41de8c161d866b6be0d
       m_SubObjectName: MAG-7_Sand_Dune
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 313b0952f695f4d01b3ca7c94ef60ebc
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 0
   Collection:
     _value: Collection_Inferno

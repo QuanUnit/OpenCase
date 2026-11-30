@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Case Hardened
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: e61038c1cd40641edb283dd891899ee6
       m_SubObjectName: Kukri_Knife_Case_Hardened
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: be91939fc797c43828f6d27f00fbbfe7
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

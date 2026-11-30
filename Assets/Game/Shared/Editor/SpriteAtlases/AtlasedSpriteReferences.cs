@@ -36,6 +36,40 @@ namespace Shared.Editor.SpriteAtlases
             return assetReference;
         }
 
+        public static bool TryRelink(AssetReference assetReference, IReadOnlyList<SpriteAtlas> atlases, out AssetReferenceAtlasedSprite relinked)
+        {
+            relinked = null;
+
+            if (string.IsNullOrEmpty(assetReference.AssetGUID) == true)
+            {
+                return false;
+            }
+
+            var sprite = LoadSprite(assetReference);
+
+            if (sprite == null)
+            {
+                return false;
+            }
+
+            var currentAtlas = atlases.FirstOrDefault(atlas => AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(atlas)) == assetReference.AssetGUID);
+
+            if (currentAtlas != null && currentAtlas.CanBindTo(sprite) == true)
+            {
+                return false;
+            }
+
+            var atlasWithSprite = FindAtlas(sprite, atlases);
+
+            if (atlasWithSprite == null)
+            {
+                return false;
+            }
+
+            relinked = Create(atlasWithSprite, sprite);
+            return true;
+        }
+
         public static string GetSpriteGuid(AssetReference assetReference)
         {
             if (string.IsNullOrEmpty(assetReference.SubObjectGUID) == false)

@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Rust Coat
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: e73674564d0c84bdb8bcca5447da6b6f
       m_SubObjectName: Navaja_Knife_Rust_Coat
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 224df53847cb74226898b35dc5a93950
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

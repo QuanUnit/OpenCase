@@ -5,7 +5,7 @@ namespace Features.Saves.Services
 {
     public interface ISaveWriter
     {
-        public event Action Changed;
+        public event Action<SaveUrgency> Changed;
 
         public void Write(GameSaveData data);
     }

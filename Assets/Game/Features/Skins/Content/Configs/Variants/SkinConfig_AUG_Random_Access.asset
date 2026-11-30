@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Random Access
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 212bd0167d4c94b7b8890d832a1b479e
       m_SubObjectName: AUG_Random_Access
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: c3ab1a3dee5f64f78a50179d8142f2bd
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 3
   Collection:
     _value: Collection_2018_Nuke

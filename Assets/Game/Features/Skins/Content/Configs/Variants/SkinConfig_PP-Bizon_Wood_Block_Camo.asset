@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Wood Block Camo
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: ea827fd29715d4961868f9230c2cb88d
       m_SubObjectName: PP-Bizon_Wood_Block_Camo
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 8f558088965d249e197e7aa7ed23c469
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 0
   Collection:
     _value: Collection_Radiant

@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Earth Mandala
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: dd2f5dc022170460c8d2874fd8f4e3ee
       m_SubObjectName: Zeus_x27_Earth_Mandala
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: d311b3d7fc631494f9b5dcc9d663e453
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 2
   Collection:
     _value: Collection_Harlequin

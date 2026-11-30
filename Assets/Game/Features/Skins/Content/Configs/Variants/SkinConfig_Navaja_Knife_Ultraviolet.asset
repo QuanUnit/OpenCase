@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Ultraviolet
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: e73674564d0c84bdb8bcca5447da6b6f
       m_SubObjectName: Navaja_Knife_Ultraviolet
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 05a5db459df9549039fc487bf8bf1273
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

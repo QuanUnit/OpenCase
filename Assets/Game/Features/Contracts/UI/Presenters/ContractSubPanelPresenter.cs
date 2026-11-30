@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Features.Contracts.Configs;
+using Features.Contracts.Data;
 using Features.Contracts.Services;
 using Features.Contracts.UI.Panels;
 using Features.Inventory.Data;
@@ -24,7 +25,6 @@ namespace Features.Contracts.UI.Presenters
         private readonly IContractService _contractService;
         private readonly IInventoryService _inventoryService;
         private readonly ISkinsDatabaseService _skinsDatabaseService;
-        private readonly ISkinsUIContextDataService _skinsUIContextDataService;
         private readonly ContractConfig _contractConfig;
         private readonly ISkinCardDataFactory _skinCardDataFactory;
 
@@ -33,12 +33,11 @@ namespace Features.Contracts.UI.Presenters
         private CancellationTokenSource _executeCancellation;
         private SkinPickerController _skinPicker;
 
-        public ContractSubPanelPresenter(IContractService contractService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ISkinsUIContextDataService skinsUIContextDataService, ContractConfig contractConfig, ISkinCardDataFactory skinCardDataFactory)
+        public ContractSubPanelPresenter(IContractService contractService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ContractConfig contractConfig, ISkinCardDataFactory skinCardDataFactory)
         {
             _contractService = contractService;
             _inventoryService = inventoryService;
             _skinsDatabaseService = skinsDatabaseService;
-            _skinsUIContextDataService = skinsUIContextDataService;
             _contractConfig = contractConfig;
             _skinCardDataFactory = skinCardDataFactory;
         }
@@ -171,15 +170,16 @@ namespace Features.Contracts.UI.Presenters
             }
 
             var config = _skinsDatabaseService.GetSkinConfigById(result.ConfigId);
+            var presentation = _skinCardDataFactory.CreatePresentation(config);
 
             Panel.HideSignature();
             Panel.SetInputBlocked(true);
             Panel.ShowResult(new ContractResultView.Data()
             {
-                Icon = (Sprite)config.ContextData.SpriteSource.Asset,
-                Name = config.Name,
+                Icon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
+                Name = presentation.Name,
                 Price = result.Price.ToUnits(),
-                RarityColor = GetRarityColor(config.Rarity),
+                RarityColor = presentation.RarityColor,
             });
 
             Refresh();
@@ -206,8 +206,8 @@ namespace Features.Contracts.UI.Presenters
             {
                 if (index < _inputs.Count)
                 {
-                    var config = _skinsDatabaseService.GetSkinConfigById(_inputs[index].ConfigId);
-                    Panel.SetSlot(index, (Sprite)config.ContextData.SpriteSource.Asset, GetRarityColor(config.Rarity));
+                    var presentation = _skinCardDataFactory.CreatePresentation(_inputs[index]);
+                    Panel.SetSlot(index, (Sprite)presentation.Config.ContextData.SpriteSource.Asset, presentation.RarityColor);
                     continue;
                 }
 
@@ -216,13 +216,7 @@ namespace Features.Contracts.UI.Presenters
 
             var outcomes = _contractService
                 .GetOutcomes(_inputs)
-                .Select(outcome => new ContractOutcomeView.Data()
-                {
-                    Icon = (Sprite)outcome.Config.ContextData.SpriteSource.Asset,
-                    Name = outcome.Config.Name,
-                    Chance = outcome.Chance,
-                    RarityColor = GetRarityColor(outcome.Config.Rarity),
-                })
+                .Select(outcome => CreateOutcomeData(outcome))
                 .ToList();
 
             Panel.SetOutcomes(outcomes);
@@ -258,9 +252,17 @@ namespace Features.Contracts.UI.Presenters
             Refresh();
         }
 
-        private Color GetRarityColor(Rarity rarity)
+        private ContractOutcomeView.Data CreateOutcomeData(ContractOutcome outcome)
         {
-            return _skinsUIContextDataService.GetRarityVisual(rarity).RarityMainColor;
+            var presentation = _skinCardDataFactory.CreatePresentation(outcome.Config);
+
+            return new ContractOutcomeView.Data()
+            {
+                Icon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
+                Name = presentation.Name,
+                Chance = outcome.Chance,
+                RarityColor = presentation.RarityColor,
+            };
         }
 
         protected override void StopPresentingInternal()

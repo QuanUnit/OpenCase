@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Blue Steel
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 50a26ba6a93fd4496a7e66492fc4ed4d
       m_SubObjectName: Shadow_Daggers_Blue_Steel
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 39c4aefda0ce541229d705ebdf1d0b78
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

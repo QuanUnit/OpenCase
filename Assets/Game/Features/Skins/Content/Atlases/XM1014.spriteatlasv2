@@ -11,6 +11,6 @@ SpriteAtlasAsset:
   m_MasterAtlas: {fileID: 0}
   m_ImporterData:
     packables:
-    - {fileID: 102900000, guid: 2e3da14a374621b4986714adbdcee823, type: 3}
+    - {fileID: 102900000, guid: fcb7535eba4b0af49bbf68ded56f68c8, type: 3}
   m_IsVariant: 0
   m_ScriptablePacker: {fileID: 0}

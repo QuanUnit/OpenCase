@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Stained
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 9c2391d8e89894426a8b3f4705f55763
       m_SubObjectName: Dual_Berettas_Stained
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: b1d389b04e18648278dfb827669e076e
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 1
   Collection:
     _value: Collection_Italy

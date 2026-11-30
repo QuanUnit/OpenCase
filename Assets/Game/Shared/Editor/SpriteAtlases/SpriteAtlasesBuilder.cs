@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -33,8 +34,27 @@ namespace Shared.Editor.SpriteAtlases
 
             AssetDatabase.SaveAssets();
             SpriteAtlasUtility.PackAtlases(atlases.ToArray(), EditorUserBuildSettings.activeBuildTarget);
+            RelinkReferences(atlases);
 
             return atlases;
+        }
+
+        private static void RelinkReferences(List<SpriteAtlas> atlases)
+        {
+            foreach (var relinkerType in TypeCache.GetTypesDerivedFrom<ISpriteReferencesRelinker>())
+            {
+                if (relinkerType.IsAbstract == true)
+                {
+                    continue;
+                }
+
+                var relinker = (ISpriteReferencesRelinker)Activator.CreateInstance(relinkerType);
+                var relinkedCount = relinker.Relink(atlases);
+
+                Debug.Log($"Sprite atlases: {relinkerType.Name} relinked {relinkedCount} references");
+            }
+
+            AssetDatabase.SaveAssets();
         }
 
         private static IEnumerable<string> GetSourceFolders(SpriteAtlasRule rule)
@@ -98,7 +118,7 @@ namespace Shared.Editor.SpriteAtlases
             var atlasPath = $"{rule.OutputFolderPath}/{GetAtlasName(rule, sourceFolder)}{AtlasExtension}";
 
             var atlasAsset = new SpriteAtlasAsset();
-            atlasAsset.Add(new[] { AssetDatabase.LoadAssetAtPath<Object>(sourceFolder) });
+            atlasAsset.Add(new[] { AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(sourceFolder) });
             SpriteAtlasAsset.Save(atlasAsset, atlasPath);
             AssetDatabase.ImportAsset(atlasPath);
 

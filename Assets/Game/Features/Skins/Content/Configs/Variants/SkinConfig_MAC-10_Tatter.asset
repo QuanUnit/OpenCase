@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Tatter
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 6aeacd1befa2b4f2db852cb782ef6197
       m_SubObjectName: MAC-10_Tatter
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 5c60f0c8ced95434a927a105e9e9c26b
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 3
   Collection:
     _value: Collection_Huntsman

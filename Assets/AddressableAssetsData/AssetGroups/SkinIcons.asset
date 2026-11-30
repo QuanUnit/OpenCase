@@ -15,8 +15,318 @@ MonoBehaviour:
   m_GroupName: SkinIcons
   m_GUID: 670ca1787e26d498e90035177e2629c4
   m_SerializeEntries:
-  - m_GUID: 0f5e03b72f21f44f281687f288bdedd9
-    m_Address: Assets/Game/Features/Skins/Content/Atlases/SkinIcons.spriteatlasv2
+  - m_GUID: 0157d8045cbf242c28cfce0bb0252a87
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/HydraGloves.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 039d8c3002e0141d2a1470a505dd95e5
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/M4A1-S.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0f290e99963f04e02a8f8b097bfe80a3
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/FalchionKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 13182808c19c5485fae74725dacf3c88
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/Sawed-Off.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 138b510647bb1497d96f221ea7ed8d34
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/AWP.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 17f92efd00ce845a1abf75bf68dce597
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/ClassicKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1de272565db54487aac6eba2d407c8c6
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/G3SG1.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 212bd0167d4c94b7b8890d832a1b479e
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/AUG.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 22d288cd7f3244a2d9cdfe0aa05c43da
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/USP.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2473d010bd02e47d8b36dc7d3d5e195d
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/UMP-45.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 28c2b82d77eee415b95398dfea96db07
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/Negev.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 30f392bc5b60f4f7fa7a8959b6b1c3f9
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/GalilAR.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3138934cba7f84cf3a0ef5d6aeac2500
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/Glock18.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 31fec59de095f4249a1c95e26d9d1370
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/MP9.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 42d1285450b89449180860eb44c2d4ec
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/Revolver.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 475a7aa9a220e43e9bce9f2d6ed008eb
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/Famas.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4e19a4a2a4109461b8b1ee0357439466
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/P2000.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 50a26ba6a93fd4496a7e66492fc4ed4d
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/ShadowDaggers.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 51e35e2c3d2b74c3586d2e2c1c022768
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/HandWraps.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 51e7dc82ec9e740209dd01f2310f1964
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/AK47.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 589247b2312774d3ea256f525f71fe52
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/SkeletonKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5b077860ca74b4019a3936f74b181f61
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/Karambit.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5bf47cebe32c74b5f8c16874547161df
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/GutKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5f1e10f63f26a499c84599255ea17f06
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/XM1014.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 668bd4630f490497aa498fe567049ef3
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/SG553.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 678b3ca692e804b4bb4361ad3e753924
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/BloodhoundGloves.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6aeacd1befa2b4f2db852cb782ef6197
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/MAC-10.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 80083436b2f244ffaa765865b85c1051
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/DriverGloves.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 82d99b9429b09483282ae36d08fb8d22
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/CZ75-Auto.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8827d542bc0ec42b38113e7561300a5d
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/M4A4.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 88aad3db6699c41de8c161d866b6be0d
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/MAG-7.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9248b3ad6f35440eeabc7032f8de22c1
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/SSG-08.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c2391d8e89894426a8b3f4705f55763
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/DualBerettas.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9e038d00d1ef7489bac3e9629aee4dfa
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/StilettoKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: aa662e936697c4c9187964ab01f677e0
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/ParacordKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: aadcb7cb1e8de4caea6cc1da8ae2a3de
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/FlipKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ac77a60312e5c4e59b577c009e9cd598
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/SCAR-20.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ae760a7c26ad2433284fc0300f57f9ae
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/SpecialistGloves.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b54f8e6931c4b4450840b665bc445a86
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/MP5-SD.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b6571f35e4a3a4e8d9d0c34841f13c73
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/DesertEagle.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b8248792f9f8746f09f2abcb411e4573
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/P250.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bbd0c6958d3204240893a785c2009a4a
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/Tec9.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bede4b9b517c946cda7cbecfd623cfd0
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/M249.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c062437a58875408a8394aeb5b064645
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/ButterflyKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c22d4d3a263f44c0580782109d6dfdbe
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/MP7.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c36f0b198d2f146d89bb599ad60c7686
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/TalonKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c6f4f9dbb66ba44acb4371d66907446d
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/BowieKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c7be954ea41384648b910cea3463854b
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/P90.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c8a1c9154e87844818deedd674fccfc5
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/FiveSeven.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cd9a06b9891ed46218ed5d23836c954f
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/NomadKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ce5119a415b4346dbb01b060cc070ecd
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/SportGloves.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d64a832a008254ebe8a49439290b21c4
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/Bayonet.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: da7c7089ccd4849fbb498ac136629ed8
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/UrsusKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dc67a16e3eb974fa0be9821f255326ef
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/Nova.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dd2f5dc022170460c8d2874fd8f4e3ee
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/Zeusx27.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dfc2aa0a3266d49e88bea8e90f54dbd0
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/SurvivalKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e1e2bf5f15c164989986242aeabdca70
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/BrokenFangGloves.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e47c5631919534f30be3577fe2f99924
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/MotoGloves.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e61038c1cd40641edb283dd891899ee6
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/KukriKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e73674564d0c84bdb8bcca5447da6b6f
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/NavajaKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ea827fd29715d4961868f9230c2cb88d
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/PP-Bizon.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f0598056afe6541a88f5a6859436657d
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/HuntsmanKnife.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f4623fc5875184ac886b1423fc975983
+    m_Address: Assets/Game/Features/Skins/Content/Atlases/M9Bayonet.spriteatlasv2
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

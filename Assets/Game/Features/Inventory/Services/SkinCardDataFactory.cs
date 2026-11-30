@@ -1,5 +1,6 @@
 using Features.Inventory.Data;
 using Features.Inventory.UI.Panels;
+using Features.Skins.Configs;
 using Features.Skins.Data;
 using Features.Skins.Services;
 using UnityEngine;
@@ -19,28 +20,50 @@ namespace Features.Inventory.Services
             _skinSellService = skinSellService;
         }
 
+        public SkinPresentation CreatePresentation(Skin skin)
+        {
+            var config = _skinsDatabaseService.GetSkinConfigById(skin.ConfigId);
+            var wear = _skinsDatabaseService.GetSkinWear(skin);
+            var rarityVisual = _skinsUIContextDataService.GetRarityVisual(config.Rarity);
+
+            return new SkinPresentation(
+                config,
+                config.Name,
+                config.WeaponName,
+                _skinsUIContextDataService.GetWearName(wear),
+                rarityVisual,
+                _skinSellService.GetSellPrice(skin),
+                skin.IsStatTrak,
+                skin.IsSouvenir);
+        }
+
+        public SkinPresentation CreatePresentation(SkinConfig config)
+        {
+            var rarityVisual = _skinsUIContextDataService.GetRarityVisual(config.Rarity);
+
+            return new SkinPresentation(config, config.Name, config.WeaponName, string.Empty, rarityVisual, default, false, false);
+        }
+
         public SkinView.Data CreateCardData(Skin skin)
         {
-            var skinConfig = _skinsDatabaseService.GetSkinConfigById(skin.ConfigId);
-            var rarityVisual = _skinsUIContextDataService.GetRarityVisual(skinConfig.Rarity);
+            var presentation = CreatePresentation(skin);
 
             return new SkinView.Data()
             {
-                Icon = (Sprite)skinConfig.ContextData.SpriteSource.Asset,
-                Name = skinConfig.Name,
-                Price = _skinSellService.GetSellPrice(skin).ToUnits(),
-                RarityColor = rarityVisual.RarityMainColor,
-                IsStatTrak = skin.IsStatTrak,
-                IsSouvenir = skin.IsSouvenir,
+                Icon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
+                Name = presentation.Name,
+                Price = presentation.SellPrice.ToUnits(),
+                RarityColor = presentation.RarityColor,
+                IsStatTrak = presentation.IsStatTrak,
+                IsSouvenir = presentation.IsSouvenir,
             };
         }
 
         public SkinPickerEntry CreateEntry(Skin skin)
         {
-            var rarity = _skinsDatabaseService.GetSkinRarity(skin);
-            var price = _skinSellService.GetSellPrice(skin);
+            var presentation = CreatePresentation(skin);
 
-            return new SkinPickerEntry(skin, rarity, price);
+            return new SkinPickerEntry(skin, presentation.Config.Rarity, presentation.SellPrice);
         }
     }
 }

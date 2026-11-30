@@ -97,7 +97,7 @@ namespace Features.Saves.Tests.EditMode
         public void WalletChange_RaisesChanged()
         {
             var count = 0;
-            _save.Changed += () => count++;
+            _save.Changed += urgency => count++;
 
             _wallet.Add(new Money(100));
 

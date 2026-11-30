@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Features.Inventory.Services;
 using Features.Saves.Data;
+using Features.Saves.Services;
 using Features.Saves.Services.Sections;
 using Features.Skins.Configs;
 using Features.Skins.Data;
@@ -185,10 +186,46 @@ namespace Features.Saves.Tests.EditMode
         }
 
         [Test]
+        public void Read_LegacyAndShortInstanceIds_BothRestoredAndWritten()
+        {
+            var legacyId = "6318af7f6cbd45e4aa9f09f084d479d7";
+            var shortId = "kF3x9QwZ2EyB7mPq1AaBcD";
+            var data = new GameSaveData
+            {
+                Inventory = new InventorySaveData
+                {
+                    Skins = new List<SkinSaveData>
+                    {
+                        CreateRecord("AK47_Redline", legacyId),
+                        CreateRecord("AWP_Asiimov", shortId)
+                    }
+                }
+            };
+
+            _save.Read(data);
+            var written = new GameSaveData();
+            _save.Write(written);
+
+            var ids = written.Inventory.Skins.Select(record => record.InstanceId).OrderBy(value => value).ToList();
+            CollectionAssert.AreEquivalent(new[] { legacyId, shortId }, ids);
+        }
+
+        [Test]
+        public void InventoryAdd_RaisesImmediateChange()
+        {
+            var urgencies = new List<SaveUrgency>();
+            _save.Changed += urgency => urgencies.Add(urgency);
+
+            _inventory.Add(new Skin(new SkinId("AK47_Redline"), new SkinInstanceId("a"), 0.1f, new Money(100), false, false));
+
+            CollectionAssert.AreEqual(new[] { SaveUrgency.Immediate }, urgencies);
+        }
+
+        [Test]
         public void InventoryAdd_RaisesChanged()
         {
             var count = 0;
-            _save.Changed += () => count++;
+            _save.Changed += urgency => count++;
 
             _inventory.Add(new Skin(new SkinId("AK47_Redline"), new SkinInstanceId("a"), 0.1f, new Money(100), false, false));
 

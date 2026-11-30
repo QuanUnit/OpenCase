@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Forest DDPAT
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 17f92efd00ce845a1abf75bf68dce597
       m_SubObjectName: Classic_Knife_Forest_DDPAT
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 729b47814dacb4528a4fe4815997718d
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

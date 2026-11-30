@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87497c0a2de374067abea41206596bbf, type: 3}
   m_Name: SaveConfig
   m_EditorClassIdentifier: Features.Saves::Features.Saves.Configs.SaveConfig
-  _minInterval: 1
+  _minInterval: 5
   _mainFileName: save.json
   _backupFileName: save.bak
   _temporaryFileName: save.tmp

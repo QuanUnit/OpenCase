@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Urban Masked
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: e61038c1cd40641edb283dd891899ee6
       m_SubObjectName: Kukri_Knife_Urban_Masked
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 62b7eaf4c2f484f7f9141c7d97368fb1
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

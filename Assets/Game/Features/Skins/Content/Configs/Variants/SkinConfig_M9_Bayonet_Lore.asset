@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Lore
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: f4623fc5875184ac886b1423fc975983
       m_SubObjectName: M9_Bayonet_Lore
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 9f2488a798a6d496b928578b4aff5544
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

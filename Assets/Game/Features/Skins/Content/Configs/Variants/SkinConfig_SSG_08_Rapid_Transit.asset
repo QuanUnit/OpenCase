@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Rapid Transit
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 9248b3ad6f35440eeabc7032f8de22c1
       m_SubObjectName: SSG_08_Rapid_Transit
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 042815016dc4944e6a58633b7252f810
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 3
   Collection:
     _value: Collection_Gallery

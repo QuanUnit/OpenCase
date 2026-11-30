@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Midnight Paintover
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: c8a1c9154e87844818deedd674fccfc5
       m_SubObjectName: Five-SeveN_Midnight_Paintover
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 3c679d293d8864f79b3822ee01865e96
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 1
   Collection:
     _value: Collection_Overpass_2024

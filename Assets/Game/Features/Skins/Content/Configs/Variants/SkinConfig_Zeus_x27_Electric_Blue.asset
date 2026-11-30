@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Electric Blue
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: dd2f5dc022170460c8d2874fd8f4e3ee
       m_SubObjectName: Zeus_x27_Electric_Blue
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 0677373c9806e48f4839c99a10e10243
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 1
   Collection:
     _value: Collection_Ascent

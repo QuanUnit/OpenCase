@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Momentum
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 212bd0167d4c94b7b8890d832a1b479e
       m_SubObjectName: AUG_Momentum
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 36273b3f4b5a44bbea4cda79d0b6a768
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 4
   Collection:
     _value: Collection_Prisma

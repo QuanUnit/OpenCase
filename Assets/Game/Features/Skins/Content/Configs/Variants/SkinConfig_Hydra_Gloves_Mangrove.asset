@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Mangrove
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 0157d8045cbf242c28cfce0bb0252a87
       m_SubObjectName: Hydra_Gloves_Mangrove
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 8acc439b200f44fad83c8bc26253dcf6
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 

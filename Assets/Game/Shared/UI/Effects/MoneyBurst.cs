@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
+using Shared.Tools.Pooling;
 using UnityEngine;
 using UnityEngine.UI;
 using Random = UnityEngine.Random;
@@ -29,7 +30,7 @@ namespace Shared.UI.Effects
         [SerializeField] private float _endScale = 0.6f;
         [SerializeField, Range(0f, 1f)] private float _fadeStartShare = 0.55f;
 
-        private readonly List<Image> _freeItems = new List<Image>();
+        private ComponentPool<Image> _itemsPool;
         private readonly Dictionary<Image, Tween> _activeItems = new Dictionary<Image, Tween>();
 
         private void OnDisable()
@@ -37,8 +38,7 @@ namespace Shared.UI.Effects
             foreach (var pair in _activeItems)
             {
                 pair.Value.Kill();
-                pair.Key.gameObject.SetActive(false);
-                _freeItems.Add(pair.Key);
+                _itemsPool.Release(pair.Key);
             }
 
             _activeItems.Clear();
@@ -87,7 +87,6 @@ namespace Shared.UI.Effects
             rect.SetAsLastSibling();
 
             ApplyState(particle, 0f);
-            particle.Item.gameObject.SetActive(true);
 
             var tween = DOVirtual
                 .Float(0f, particle.Lifetime, particle.Lifetime, time => ApplyState(particle, time))
@@ -118,23 +117,15 @@ namespace Shared.UI.Effects
 
         private Image TakeItem()
         {
-            if (_freeItems.Count == 0)
-            {
-                return Instantiate(_template, _container);
-            }
+            _itemsPool ??= new ComponentPool<Image>(_template, _container);
 
-            var lastIndex = _freeItems.Count - 1;
-            var item = _freeItems[lastIndex];
-            _freeItems.RemoveAt(lastIndex);
-
-            return item;
+            return _itemsPool.Get(_container);
         }
 
         private void ReturnItem(Image item)
         {
             _activeItems.Remove(item);
-            item.gameObject.SetActive(false);
-            _freeItems.Add(item);
+            _itemsPool.Release(item);
         }
 
         private struct Particle

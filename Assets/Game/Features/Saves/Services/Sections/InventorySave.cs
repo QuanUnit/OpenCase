@@ -12,7 +12,7 @@ namespace Features.Saves.Services.Sections
 {
     public class InventorySave : ISaveReader, ISaveWriter, IDisposable
     {
-        public event Action Changed;
+        public event Action<SaveUrgency> Changed;
 
         private readonly IInventoryService _inventory;
         private readonly ISkinsDatabaseService _skinsDatabase;
@@ -115,7 +115,7 @@ namespace Features.Saves.Services.Sections
 
         private void InventoryChangeHandle(InventoryChange change)
         {
-            Changed?.Invoke();
+            Changed?.Invoke(SaveUrgency.Immediate);
         }
     }
 }

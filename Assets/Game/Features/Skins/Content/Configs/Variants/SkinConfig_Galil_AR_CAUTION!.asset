@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: CAUTION!
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: 30f392bc5b60f4f7fa7a8959b6b1c3f9
       m_SubObjectName: Galil_AR_CAUTION!
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 9f9cd0bfa66de4220bfe711cfdcf97ae
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 3
   Collection:
     _value: Collection_2021_Vertigo

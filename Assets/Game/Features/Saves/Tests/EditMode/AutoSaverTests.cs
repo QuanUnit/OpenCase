@@ -141,6 +141,97 @@ namespace Features.Saves.Tests.EditMode
         }
 
         [Test]
+        public void ImmediateChange_BeforeInterval_SavesOnNextTick()
+        {
+            _autoSaver.Enable();
+            _section.RaiseChanged();
+            _autoSaver.LateTick();
+            _saveService.CompleteSave();
+
+            _clock.Now = 0.1f;
+            _section.RaiseChanged(SaveUrgency.Immediate);
+            _autoSaver.LateTick();
+
+            Assert.AreEqual(2, _saveService.SaveCount);
+        }
+
+        [Test]
+        public void RegularChange_BeforeInterval_DoesNotSave()
+        {
+            _autoSaver.Enable();
+            _section.RaiseChanged();
+            _autoSaver.LateTick();
+            _saveService.CompleteSave();
+
+            _clock.Now = 0.1f;
+            _section.RaiseChanged(SaveUrgency.Regular);
+            _autoSaver.LateTick();
+
+            Assert.AreEqual(1, _saveService.SaveCount);
+        }
+
+        [Test]
+        public void Checkpoint_WhenDirty_SavesOnNextTick()
+        {
+            _autoSaver.Enable();
+            _section.RaiseChanged();
+            _autoSaver.LateTick();
+            _saveService.CompleteSave();
+
+            _clock.Now = 0.1f;
+            _section.RaiseChanged();
+            _autoSaver.Request();
+            _autoSaver.LateTick();
+
+            Assert.AreEqual(2, _saveService.SaveCount);
+        }
+
+        [Test]
+        public void Checkpoint_WhenClean_DoesNotSave()
+        {
+            _autoSaver.Enable();
+            _section.RaiseChanged();
+            _autoSaver.LateTick();
+            _saveService.CompleteSave();
+
+            _clock.Now = 5f;
+            _autoSaver.Request();
+            _autoSaver.LateTick();
+
+            Assert.AreEqual(1, _saveService.SaveCount);
+        }
+
+        [Test]
+        public void ImmediateChange_WhileWriting_SavesAfterWriteFinishes()
+        {
+            _autoSaver.Enable();
+            _section.RaiseChanged();
+            _autoSaver.LateTick();
+
+            _clock.Now = 0.1f;
+            _section.RaiseChanged(SaveUrgency.Immediate);
+            _autoSaver.LateTick();
+
+            Assert.AreEqual(1, _saveService.SaveCount);
+
+            _saveService.CompleteSave();
+            _autoSaver.LateTick();
+
+            Assert.AreEqual(2, _saveService.SaveCount);
+        }
+
+        [Test]
+        public void ImmediateChange_WhenDisabled_DoesNotSave()
+        {
+            _section.RaiseChanged(SaveUrgency.Immediate);
+            _autoSaver.Request();
+
+            _autoSaver.LateTick();
+
+            Assert.AreEqual(0, _saveService.SaveCount);
+        }
+
+        [Test]
         public void Save_Throws_RaisesDirtyAgain()
         {
             _saveService.ShouldThrow = true;

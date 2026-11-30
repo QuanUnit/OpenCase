@@ -17,12 +17,12 @@ MonoBehaviour:
   Name: Blue Steel
   ContextData:
     SpriteSource:
-      m_AssetGUID: 0f5e03b72f21f44f281687f288bdedd9
+      m_AssetGUID: cd9a06b9891ed46218ed5d23836c954f
       m_SubObjectName: Nomad_Knife_Blue_Steel
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 7c2ba80a0d1d24003b727b0c78cdb53a
-      m_EditorAssetChanged: 0
+      m_EditorAssetChanged: 1
   Rarity: 6
   Collection:
     _value: 
