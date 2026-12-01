@@ -204,12 +204,28 @@ namespace Shared.Editor.SpriteAtlases
         {
             var group = settings.FindGroup(groupName);
 
-            if (group != null)
+            if (group == null)
             {
-                return group;
+                group = settings.CreateGroup(groupName, false, false, true, null, typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
             }
 
-            return settings.CreateGroup(groupName, false, false, true, null, typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
+            PackEachAtlasSeparately(group);
+
+            return group;
+        }
+
+        private static void PackEachAtlasSeparately(AddressableAssetGroup group)
+        {
+            var schema = group.GetSchema<BundledAssetGroupSchema>();
+
+            if (schema.BundleMode == BundledAssetGroupSchema.BundlePackingMode.PackSeparately)
+            {
+                return;
+            }
+
+            schema.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackSeparately;
+            EditorUtility.SetDirty(schema);
+            AssetDatabase.SaveAssetIfDirty(schema);
         }
     }
 }

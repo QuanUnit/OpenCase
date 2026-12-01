@@ -1,4 +1,5 @@
 using System;
+using Shared.ContentLoading;
 using Shared.UI;
 using TMPro;
 using UnityEngine;
@@ -14,7 +15,7 @@ namespace Features.Inventory.UI.Panels
         
         [SerializeField] private TMP_Text _name;
         [SerializeField] private TextedCurrencyView _price;
-        [SerializeField] private Image _icon;
+        [SerializeField] private AsyncImage _icon;
         [SerializeField] private Image _rarity;
         [SerializeField] private Button _button;
         [SerializeField] private Image _rarityGlow;
@@ -29,8 +30,7 @@ namespace Features.Inventory.UI.Panels
         {
             _name.text = data.Name;
             _price.SetView(data.Price);
-            _icon.sprite = data.Icon;
-            _icon.enabled = data.Icon != null;
+            _icon.Bind(data.Icon);
             _rarity.color = data.RarityColor;
             _rarityGlow.color = new Color(data.RarityColor.r, data.RarityColor.g, data.RarityColor.b, _rarityGlowAlpha);
             _statTrakBadge.SetActive(data.IsStatTrak);
@@ -73,7 +73,7 @@ namespace Features.Inventory.UI.Panels
         public struct Data
         {
             public string Name;
-            public Sprite Icon;
+            public ContentImageSource Icon;
             public Color RarityColor;
             public float Price;
             public bool IsStatTrak;

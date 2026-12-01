@@ -15,7 +15,6 @@ using Features.Upgrade.UI.Panels;
 using Features.Wallet.Services;
 using QCore.UISystem.Presenters;
 using Shared.Economy;
-using UnityEngine;
 
 namespace Features.Upgrade.UI.Presenters
 {
@@ -363,7 +362,7 @@ namespace Features.Upgrade.UI.Presenters
 
             return new UpgradeSkinCard.Data()
             {
-                Icon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
+                Icon = _skinCardDataFactory.CreateIconSource(presentation.Config),
                 Name = presentation.Name,
                 Price = presentation.SellPrice.ToUnits(),
                 RarityColor = presentation.RarityColor,
@@ -384,7 +383,7 @@ namespace Features.Upgrade.UI.Presenters
 
             return new UpgradeTargetOption.Data()
             {
-                Icon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
+                Icon = _skinCardDataFactory.CreateIconSource(presentation.Config),
                 Name = presentation.Name,
                 Price = presentation.SellPrice.ToUnits(),
                 RarityColor = presentation.RarityColor,

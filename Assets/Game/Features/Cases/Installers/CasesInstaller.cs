@@ -19,7 +19,7 @@ namespace Features.Cases.Installers
             Container.BindInstance(_allCasesConfig).AsSingle();
             Container.BindInstance(_caseSpinConfig).AsSingle();
 
-            Container.Bind(typeof(ICasesDatabaseService), typeof(IInitializableService), typeof(IAssetsLoader)).To<CasesDatabaseService>().AsSingle();
+            Container.Bind(typeof(ICasesDatabaseService), typeof(IInitializableService)).To<CasesDatabaseService>().AsSingle();
 
             Container.Bind<ICaseOpeningService>().To<CaseOpeningService>().AsSingle();
 

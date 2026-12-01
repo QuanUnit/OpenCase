@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Shared.ContentLoading;
 using Shared.UI;
 using Shared.UI.Effects;
 using TMPro;
@@ -11,7 +12,7 @@ namespace Features.Upgrade.UI.Panels
     {
         [SerializeField] private GameObject _filled;
         [SerializeField] private GameObject _placeholder;
-        [SerializeField] private Image _icon;
+        [SerializeField] private AsyncImage _icon;
         [SerializeField] private TMP_Text _name;
         [SerializeField] private TextedCurrencyView _price;
         [SerializeField] private Image _rarityStrip;
@@ -29,15 +30,14 @@ namespace Features.Upgrade.UI.Panels
             _fadeTween?.Kill();
             _canvasGroup.alpha = 1f;
 
-            _icon.sprite = data.Icon;
-            _icon.enabled = data.Icon != null;
+            _filled.SetActive(true);
+            _placeholder.SetActive(false);
+
+            _icon.Bind(data.Icon);
             _name.text = data.Name;
             _price.SetView(data.Price);
             _rarityStrip.color = data.RarityColor;
             _rarityGlow.color = new Color(data.RarityColor.r, data.RarityColor.g, data.RarityColor.b, _rarityGlowAlpha);
-
-            _filled.SetActive(true);
-            _placeholder.SetActive(false);
         }
 
         public void SetEmpty()
@@ -76,7 +76,7 @@ namespace Features.Upgrade.UI.Panels
 
         public struct Data
         {
-            public Sprite Icon;
+            public ContentImageSource Icon;
             public string Name;
             public float Price;
             public Color RarityColor;

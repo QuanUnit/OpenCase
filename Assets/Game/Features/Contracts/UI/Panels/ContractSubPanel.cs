@@ -4,6 +4,7 @@ using System.Linq;
 using Features.Inventory.UI.Panels;
 using Features.Skins.Data;
 using QCore.UISystem.Panels;
+using Shared.ContentLoading;
 using Shared.UI;
 using Shared.UI.Effects;
 using TMPro;
@@ -69,7 +70,7 @@ namespace Features.Contracts.UI.Panels
             _signaturePad.CoverageChanged += SignatureCoverageChangeHandle;
         }
 
-        public void SetSlot(int index, Sprite icon, Color rarityColor)
+        public void SetSlot(int index, ContentImageSource icon, Color rarityColor)
         {
             _slots[index].SetView(icon, rarityColor);
         }

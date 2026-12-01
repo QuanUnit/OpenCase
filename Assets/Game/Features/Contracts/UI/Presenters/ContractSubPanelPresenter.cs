@@ -16,7 +16,6 @@ using Features.Skins.Data;
 using Features.Skins.Services;
 using QCore.UISystem.Presenters;
 using Shared.Economy;
-using UnityEngine;
 
 namespace Features.Contracts.UI.Presenters
 {
@@ -176,7 +175,7 @@ namespace Features.Contracts.UI.Presenters
             Panel.SetInputBlocked(true);
             Panel.ShowResult(new ContractResultView.Data()
             {
-                Icon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
+                Icon = _skinCardDataFactory.CreateIconSource(presentation.Config),
                 Name = presentation.Name,
                 Price = result.Price.ToUnits(),
                 RarityColor = presentation.RarityColor,
@@ -200,19 +199,19 @@ namespace Features.Contracts.UI.Presenters
                 _skinPicker.Model.ReleaseAutoRarity();
             }
 
-            RefreshSkins();
-
             for (var index = 0; index < Panel.SlotsCount; index++)
             {
                 if (index < _inputs.Count)
                 {
                     var presentation = _skinCardDataFactory.CreatePresentation(_inputs[index]);
-                    Panel.SetSlot(index, (Sprite)presentation.Config.ContextData.SpriteSource.Asset, presentation.RarityColor);
+                    Panel.SetSlot(index, _skinCardDataFactory.CreateIconSource(presentation.Config), presentation.RarityColor);
                     continue;
                 }
 
                 Panel.SetSlotEmpty(index);
             }
+
+            RefreshSkins();
 
             var outcomes = _contractService
                 .GetOutcomes(_inputs)
@@ -258,7 +257,7 @@ namespace Features.Contracts.UI.Presenters
 
             return new ContractOutcomeView.Data()
             {
-                Icon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
+                Icon = _skinCardDataFactory.CreateIconSource(presentation.Config),
                 Name = presentation.Name,
                 Chance = outcome.Chance,
                 RarityColor = presentation.RarityColor,

@@ -95,7 +95,7 @@ namespace Features.Cases.UI.Presenters
                 items.Add(new CaseContentItemView.Data()
                 {
                     Name = presentation.Name,
-                    Icon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
+                    Icon = _skinCardDataFactory.CreateIconSource(presentation.Config),
                     RarityColor = presentation.RarityColor,
                 });
             }
@@ -309,9 +309,9 @@ namespace Features.Cases.UI.Presenters
         {
             var skinConfig = _skinsDatabaseService.GetSkinConfigById(slotData.ItemId);
             var presentation = _skinCardDataFactory.CreatePresentation(skinConfig);
-            var skinSprite = (Sprite)presentation.Config.ContextData.SpriteSource.Asset;
+            var iconSource = _skinCardDataFactory.CreateIconSource(presentation.Config);
 
-            ((SkinSlot)slot).SetData(skinSprite, presentation.RarityVisual);
+            ((SkinSlot)slot).SetData(iconSource, presentation.RarityVisual);
         }
 
         protected override void StopPresentingInternal()

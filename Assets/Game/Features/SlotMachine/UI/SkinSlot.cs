@@ -1,4 +1,5 @@
 using Features.Skins.Configs;
+using Shared.ContentLoading;
 using Shared.UI.Effects;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,7 +8,7 @@ namespace Features.SlotMachine.UI
 {
     public class SkinSlot : Slot
     {
-        [SerializeField] private Image _skinIcon;
+        [SerializeField] private AsyncImage _skinIcon;
         [SerializeField] private Image _rarityImage;
         [SerializeField] private Image _rarityGlow;
         [SerializeField, Range(0f, 1f)] private float _rarityGlowAlpha = 0.3f;
@@ -15,12 +16,11 @@ namespace Features.SlotMachine.UI
         [SerializeField] private PulseGlow _winGlow;
         [SerializeField] private ScalePunch _winPunch;
 
-        public void SetData(Sprite skinIcon, RarityVisual rarityVisual)
+        public void SetData(ContentImageSource skinIcon, RarityVisual rarityVisual)
         {
             var rarityColor = rarityVisual.RarityMainColor;
 
-            _skinIcon.sprite = skinIcon;
-            _skinIcon.enabled = skinIcon != null;
+            _skinIcon.Bind(skinIcon);
             _rarityImage.color = rarityColor;
             _rarityGlow.color = new Color(rarityColor.r, rarityColor.g, rarityColor.b, _rarityGlowAlpha);
             _winOutline.color = new Color(rarityColor.r, rarityColor.g, rarityColor.b, _winOutline.color.a);

@@ -18,7 +18,7 @@ namespace Features.Skins.Installers
             Container.BindInstance(_skinsGlobalSettingsConfig).AsSingle();
             Container.BindInstance(_skinsUIContextDataConfig).AsSingle();
             
-            Container.Bind(typeof(ISkinsDatabaseService), typeof(IInitializableService), typeof(IAssetsLoader)).To<SkinsDatabaseService>().AsSingle();
+            Container.Bind(typeof(ISkinsDatabaseService), typeof(IInitializableService)).To<SkinsDatabaseService>().AsSingle();
             Container.Bind(typeof(ISkinsUIContextDataService), typeof(IInitializableService)).To<SkinsUIContextDataService>().AsSingle();
             Container.Bind<ISkinFactory>().To<SkinFactory>().AsSingle();
         }

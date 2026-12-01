@@ -1,10 +1,10 @@
 using System;
+using Shared.ContentLoading;
 using Shared.UI;
 using Features.Cases.Data;
 using Features.Cases.Configs;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Features.Cases.UI.Panels
@@ -16,17 +16,15 @@ namespace Features.Cases.UI.Panels
         public CaseId CaseId { get; private set; }
         
         [SerializeField] private Button _openButton;
-        [SerializeField] private Image _mainIcon;
+        [SerializeField] private AsyncImage _mainIcon;
         [SerializeField] private TMP_Text _name;
         [SerializeField] private TextedCurrencyView _price;
         
-        public void SetData(CaseConfig caseConfig)
+        public void SetData(CaseConfig caseConfig, ContentImageSource iconSource)
         {
-            var uiContext = caseConfig.ContextData;
-
             CaseId = caseConfig.Id;
             
-            _mainIcon.sprite = (Sprite)uiContext.SpriteSource.Asset;
+            _mainIcon.Bind(iconSource);
             _name.text = caseConfig.Name;
             _price.SetView(caseConfig.Price);
         }

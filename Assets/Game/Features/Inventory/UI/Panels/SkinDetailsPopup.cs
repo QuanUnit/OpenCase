@@ -1,4 +1,5 @@
 using System;
+using Shared.ContentLoading;
 using Shared.UI;
 using QCore.UISystem.Panels;
 using TMPro;
@@ -14,7 +15,7 @@ namespace Features.Inventory.UI.Panels
         
         [SerializeField] private Button _closeButton;
         [SerializeField] private Button _sellButton;
-        [SerializeField] private Image _skinIcon;
+        [SerializeField] private AsyncImage _skinIcon;
         [SerializeField] private Image _rarityBar;
         [SerializeField] private TMP_Text _skinName;
         [SerializeField] private TMP_Text _floatValue;
@@ -24,8 +25,7 @@ namespace Features.Inventory.UI.Panels
 
         public void SetView(Data data)
         {
-            _skinIcon.sprite = data.SkinIcon;
-            _skinIcon.enabled = data.SkinIcon != null;
+            _skinIcon.Bind(data.SkinIcon);
             _rarityBar.color = data.RarityColor;
             _rarityGlow.color = new Color(data.RarityColor.r, data.RarityColor.g, data.RarityColor.b, _rarityGlowAlpha);
             _skinName.text = data.SkinName;
@@ -57,7 +57,7 @@ namespace Features.Inventory.UI.Panels
 
         public struct Data
         {
-            public Sprite SkinIcon;
+            public ContentImageSource SkinIcon;
             public Color RarityColor;
             public string SkinName;
             public float Price;

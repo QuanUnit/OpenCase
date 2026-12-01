@@ -5,6 +5,9 @@
         "Shared",
         "QCore.Tools",
         "Unity.TextMeshPro",
+        "UniTask",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

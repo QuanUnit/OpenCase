@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using Shared.ContentLoading;
 using Shared.UI;
 using TMPro;
 using UnityEngine;
@@ -14,7 +15,7 @@ namespace Features.Upgrade.UI.Panels
         [SerializeField] private Button _button;
         [SerializeField] private Image _background;
         [SerializeField] private Image _outline;
-        [SerializeField] private Image _icon;
+        [SerializeField] private AsyncImage _icon;
         [SerializeField] private TMP_Text _name;
         [SerializeField] private TextedCurrencyView _price;
         [SerializeField] private TMP_Text _chanceText;
@@ -36,8 +37,7 @@ namespace Features.Upgrade.UI.Panels
 
         public void SetView(Data data)
         {
-            _icon.sprite = data.Icon;
-            _icon.enabled = data.Icon != null;
+            _icon.Bind(data.Icon);
             _name.text = data.Name;
             _price.SetView(data.Price);
             _rarityStrip.color = data.RarityColor;
@@ -69,7 +69,7 @@ namespace Features.Upgrade.UI.Panels
 
         public struct Data
         {
-            public Sprite Icon;
+            public ContentImageSource Icon;
             public string Name;
             public float Price;
             public Color RarityColor;

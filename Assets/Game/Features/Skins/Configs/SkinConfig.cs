@@ -1,6 +1,4 @@
 using System;
-using System.Threading;
-using Cysharp.Threading.Tasks;
 using Shared.Identifiers;
 using UnityEngine.AddressableAssets;
 using UnityEngine;
@@ -36,16 +34,6 @@ namespace Features.Skins.Configs
 
                 return _weaponName;
             }
-        }
-
-        public async UniTask LoadAssets(CancellationToken cancellationToken = default)
-        {
-            await ContextData.SpriteSource.LoadAssetAsync<Sprite>().WithCancellation(cancellationToken);
-        }
-
-        public void ReleaseAssets()
-        {
-            ContextData.SpriteSource.ReleaseAsset();
         }
 
         private string GetWeaponName()

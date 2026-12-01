@@ -1,3 +1,4 @@
+using Shared.ContentLoading;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -10,15 +11,14 @@ namespace Features.OthersDrop.UI.Panels
         [FormerlySerializedAs("_rarityBackground")]
         [SerializeField] private Image _rarityGlow;
         [SerializeField] private Image _rarityBar;
-        [SerializeField] private Image _skinIcon;
+        [SerializeField] private AsyncImage _skinIcon;
         [SerializeField] private TMP_Text _name;
         [SerializeField, Range(0f, 1f)] private float _rarityGlowAlpha = 0.3f;
 
         public void SetView(Data data)
         {
             _name.text = data.Name;
-            _skinIcon.sprite = data.SkinIcon;
-            _skinIcon.enabled = data.SkinIcon != null;
+            _skinIcon.Bind(data.SkinIcon);
             _rarityBar.color = data.RarityBar;
 
             var glowColor = data.RarityBar;
@@ -30,7 +30,7 @@ namespace Features.OthersDrop.UI.Panels
         {
             public string Name;
             public Color RarityBar;
-            public Sprite SkinIcon;
+            public ContentImageSource SkinIcon;
         }
     }
 }

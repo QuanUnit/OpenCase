@@ -6,7 +6,6 @@ using Features.Skins.Data;
 using QCore.Tools.Timers;
 using QCore.UISystem.Presenters;
 using Shared.Tools.Random;
-using UnityEngine;
 
 namespace Features.OthersDrop.UI.Presenters
 {
@@ -62,7 +61,7 @@ namespace Features.OthersDrop.UI.Presenters
             {
                 Name = presentation.Name,
                 RarityBar = presentation.RarityColor,
-                SkinIcon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
+                SkinIcon = _skinCardDataFactory.CreateIconSource(presentation.Config),
             });
         }
 

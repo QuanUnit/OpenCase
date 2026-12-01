@@ -7,7 +7,9 @@
         "UniTask",
         "QCore.UI",
         "QCore.Tools",
-        "Zenject"
+        "Zenject",
+        "Unity.Addressables",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

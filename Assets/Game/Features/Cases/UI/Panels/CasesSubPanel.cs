@@ -5,6 +5,7 @@ using QCore.Tools.Collections;
 using Features.Cases.Data;
 using QCore.UISystem.Panels;
 using Features.Cases.Configs;
+using Shared.ContentLoading;
 using UnityEngine;
 
 namespace Features.Cases.UI.Panels
@@ -24,7 +25,7 @@ namespace Features.Cases.UI.Panels
         private readonly Dictionary<CaseId, CaseView> _createdCasesMap = new Dictionary<CaseId, CaseView>();
         private readonly List<CaseId> _builtCaseIds = new List<CaseId>();
 
-        public void CreateCasesViews(IEnumerable<KeyValue<CasesCategory, List<CaseConfig>>> casesData)
+        public void CreateCasesViews(IEnumerable<KeyValue<CasesCategory, List<CaseConfig>>> casesData, Func<CaseConfig, ContentImageSource> iconSourceFactory)
         {
             var caseIds = casesData.SelectMany(pair => pair.Value).Select(caseConfig => caseConfig.Id).ToList();
 
@@ -45,7 +46,7 @@ namespace Features.Cases.UI.Panels
                 
                 foreach (var caseConfig in pair.Value)
                 {
-                    var caseView = CreateCaseView(caseConfig, casesGrid.transform);
+                    var caseView = CreateCaseView(caseConfig, iconSourceFactory(caseConfig), casesGrid.transform);
 
                     caseView.OpenClicked += CaseOpenClickHandle;
                     _createdCasesMap.Add(caseConfig.Id, caseView);
@@ -58,10 +59,10 @@ namespace Features.Cases.UI.Panels
             CaseOpenClicked?.Invoke(sender.CaseId);
         }
 
-        private CaseView CreateCaseView(CaseConfig caseConfig, Transform parent)
+        private CaseView CreateCaseView(CaseConfig caseConfig, ContentImageSource iconSource, Transform parent)
         {
             var result = Instantiate(_caseViewPrefab, parent);
-            result.SetData(caseConfig);
+            result.SetData(caseConfig, iconSource);
 
             return result;
         }

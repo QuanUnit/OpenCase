@@ -1,4 +1,5 @@
 using System.Globalization;
+using Shared.ContentLoading;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,7 +8,7 @@ namespace Features.Contracts.UI.Panels
 {
     public class ContractOutcomeView : MonoBehaviour
     {
-        [SerializeField] private Image _icon;
+        [SerializeField] private AsyncImage _icon;
         [SerializeField] private TMP_Text _name;
         [SerializeField] private TMP_Text _chance;
         [SerializeField] private Image _rarityStrip;
@@ -15,8 +16,7 @@ namespace Features.Contracts.UI.Panels
 
         public void SetView(Data data)
         {
-            _icon.sprite = data.Icon;
-            _icon.enabled = data.Icon != null;
+            _icon.Bind(data.Icon);
             _name.text = data.Name;
             _chance.text = string.Format(CultureInfo.InvariantCulture, _chanceFormat, data.Chance * 100f);
             _rarityStrip.color = data.RarityColor;
@@ -24,7 +24,7 @@ namespace Features.Contracts.UI.Panels
 
         public struct Data
         {
-            public Sprite Icon;
+            public ContentImageSource Icon;
             public string Name;
             public float Chance;
             public Color RarityColor;

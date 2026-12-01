@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Cysharp.Threading.Tasks;
 using QCore.Tools.Extensions;
 using QCore.Tools.Mathematics;
 using Features.Skins.Configs;
@@ -11,7 +10,7 @@ using Shared.Lifecycle;
 
 namespace Features.Skins.Services
 {
-    public class SkinsDatabaseService : ISkinsDatabaseService, IInitializableService, IAssetsLoader
+    public class SkinsDatabaseService : ISkinsDatabaseService, IInitializableService
     {
         public IEnumerable<SkinConfig> AllSkinsConfigs => _skinsMap.Values;
         
@@ -31,19 +30,6 @@ namespace Features.Skins.Services
             _skinsGlobalSettingsConfig = skinsGlobalSettingsConfig;
         }
         
-        public async UniTask LoadAssets()
-        {
-            var tasks = new List<UniTask>(_allSkinsConfig.Skins.Count);
-
-            foreach (var skin in _allSkinsConfig.Skins)
-            {
-                var task = skin.LoadAssets();
-                tasks.Add(task);
-            }
-
-            await UniTask.WhenAll(tasks);
-        }
-
         public void Init()
         {
             _skinsMap = _allSkinsConfig.Skins.ToDictionary(a => a.Id, b => b);
@@ -112,14 +98,6 @@ namespace Features.Skins.Services
             }
 
             return EmptyConfigs;
-        }
-
-        public void ReleaseAssets()
-        {
-            foreach (var skin in _allSkinsConfig.Skins)
-            {
-                skin.ReleaseAssets();
-            }
         }
 
         private void BuildCollectionIndex()

@@ -1,6 +1,4 @@
 using System;
-using System.Threading;
-using Cysharp.Threading.Tasks;
 using QCore.Tools.Collections;
 using Features.Cases.Data;
 using Features.Skins.Configs;
@@ -18,16 +16,6 @@ namespace Features.Cases.Configs
         public float Price;
         public WeightedMap<SkinConfig> SkinsMapEntries;
         public UIContextData ContextData;
-        
-        public async UniTask LoadAssets(CancellationToken cancellationToken = default)
-        {
-            await ContextData.SpriteSource.LoadAssetAsync<Sprite>().WithCancellation(cancellationToken);
-        }
-
-        public void ReleaseAssets()
-        {
-            ContextData.SpriteSource.ReleaseAsset();
-        }
         
         [Serializable]
         public struct UIContextData

@@ -5,8 +5,6 @@ using QCore.UISystem.Presenters;
 using QCore.UISystem.Services;
 using Features.Inventory.Services;
 using Features.Skins.Services;
-using Features.Skins.Configs;
-using UnityEngine;
 
 namespace Features.Inventory.UI.Presenters
 {
@@ -43,7 +41,7 @@ namespace Features.Inventory.UI.Presenters
             {
                 Price = presentation.SellPrice.ToUnits(),
                 RarityColor = presentation.RarityColor,
-                SkinIcon = (Sprite)presentation.Config.ContextData.SpriteSource.Asset,
+                SkinIcon = _skinCardDataFactory.CreateIconSource(presentation.Config),
                 SkinName = presentation.Name,
                 FloatValue = _skin.FloatValue,
             });

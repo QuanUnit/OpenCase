@@ -1,23 +1,31 @@
+using System;
 using System.Collections.Generic;
 using Features.Inventory.Services;
 using Features.Skins.Configs;
 using Features.Skins.Data;
 using Features.Skins.Services;
 using NUnit.Framework;
+using Shared.ContentLoading;
 using Shared.Economy;
 using Shared.Identifiers;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
+using Object = UnityEngine.Object;
 
 namespace Features.Inventory.Tests.EditMode
 {
     public class SkinCardDataFactoryTests
     {
+        private const string AtlasGuid = "0123456789abcdef0123456789abcdef";
+        private const string SpriteName = "Redline";
+
         private static readonly Color MilSpecColor = new Color(0.1f, 0.2f, 0.9f, 1f);
 
         private SkinConfig _config;
         private FakeSkinsDatabaseService _database;
         private FakeSkinsUIContextDataService _uiContext;
         private FakeSkinSellService _sellService;
+        private FakeContentLoader _contentLoader;
         private SkinCardDataFactory _factory;
 
         [SetUp]
@@ -27,11 +35,13 @@ namespace Features.Inventory.Tests.EditMode
             _config.Id = EntityIds.CreateUnique<SkinId>("TestSkin");
             _config.Name = "Redline";
             _config.Rarity = Rarity.MilSpec;
+            _config.ContextData.SpriteSource = new AssetReferenceAtlasedSprite(AtlasGuid) { SubObjectName = SpriteName };
 
             _database = new FakeSkinsDatabaseService(_config, Wear.FieldTested);
             _uiContext = new FakeSkinsUIContextDataService(MilSpecColor);
             _sellService = new FakeSkinSellService(new Money(1234));
-            _factory = new SkinCardDataFactory(_database, _uiContext, _sellService);
+            _contentLoader = new FakeContentLoader();
+            _factory = new SkinCardDataFactory(_database, _uiContext, _sellService, _contentLoader);
         }
 
         [TearDown]
@@ -72,6 +82,30 @@ namespace Features.Inventory.Tests.EditMode
             Assert.AreEqual(default(Money), presentation.SellPrice);
             Assert.IsFalse(presentation.IsStatTrak);
             Assert.IsFalse(presentation.IsSouvenir);
+        }
+
+        [Test]
+        public void CreateIconSource_Config_UsesConfigSpriteSourceAndLoader()
+        {
+            var source = _factory.CreateIconSource(_config);
+
+            Assert.AreSame(_contentLoader, source.Loader);
+            Assert.AreSame(_config.ContextData.SpriteSource, source.Reference);
+            Assert.IsFalse(source.IsEmpty);
+        }
+
+        [Test]
+        public void CreateCardData_Skin_UsesIconSourceOfConfig()
+        {
+            var skin = CreateSkin(false, true);
+
+            var data = _factory.CreateCardData(skin);
+
+            Assert.AreSame(_contentLoader, data.Icon.Loader);
+            Assert.AreSame(_config.ContextData.SpriteSource, data.Icon.Reference);
+            Assert.AreEqual("Redline", data.Name);
+            Assert.AreEqual(new Money(1234).ToUnits(), data.Price);
+            Assert.IsTrue(data.IsSouvenir);
         }
 
         [Test]
@@ -149,6 +183,16 @@ namespace Features.Inventory.Tests.EditMode
             public string GetWearName(Wear wear)
             {
                 return wear.ToString();
+            }
+        }
+
+        private class FakeContentLoader : IContentLoader
+        {
+            public int TrackedKeysCount => 0;
+
+            public ContentHandle<T> Acquire<T>(AssetReference reference) where T : Object
+            {
+                throw new NotSupportedException();
             }
         }
 

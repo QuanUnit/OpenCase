@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using Cysharp.Threading.Tasks;
 using QCore.Tools.Collections;
 using Features.Cases.Configs;
 using Features.Cases.Data;
@@ -8,7 +7,7 @@ using Shared.Lifecycle;
 
 namespace Features.Cases.Services
 {
-    public class CasesDatabaseService : ICasesDatabaseService, IInitializableService, IAssetsLoader
+    public class CasesDatabaseService : ICasesDatabaseService, IInitializableService
     {
         private readonly AllCasesConfig _allCasesConfig;
 
@@ -31,35 +30,9 @@ namespace Features.Cases.Services
                 .ToList();
         }
         
-        public async UniTask LoadAssets()
-        {
-            var tasks = new List<UniTask>();
-
-            foreach (var pair in _allCasesConfig.CategoriesMap)
-            {
-                foreach (var caseConfig in pair.Value)
-                {
-                    tasks.Add(caseConfig.LoadAssets());
-                }
-            }
-
-            await UniTask.WhenAll(tasks);
-        }
-
         public CaseConfig GetCaseById(CaseId id)
         {
             return _allCasesMap[id];
-        }
-
-        public void ReleaseAssets()
-        {
-            foreach (var pair in _allCasesConfig.CategoriesMap)
-            {
-                foreach (var caseConfig in pair.Value)
-                {
-                    caseConfig.ReleaseAssets();
-                }
-            }
         }
     }
 }
