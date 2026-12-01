@@ -1,0 +1,23 @@
+{
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
+  },
+  "permissions": {
+    "deny": [
+      "Read(./Library/**)",
+      "Read(./Temp/**)",
+      "Read(./Logs/**)",
+      "Read(./obj/**)",
+      "Read(./Builds/**)",
+      "Read(./UserSettings/**)",
+      "Read(./**/*.png)",
+      "Read(./**/*.psd)",
+      "Read(./**/*.fbx)",
+      "Read(./**/*.wav)",
+      "Read(./**/*.mp3)",
+      "Read(./**/*.ogg)",
+      "Read(./**/*.dll)",
+      "Read(./**/*.spriteatlasv2)"
+    ]
+  }
+}
