@@ -18,7 +18,7 @@ namespace Features.Inventory.UI.Presenters
         private readonly Dictionary<SkinInstanceId, SkinPickerEntry> _entriesCache = new Dictionary<SkinInstanceId, SkinPickerEntry>();
         private readonly List<SkinPickerEntry> _entries = new List<SkinPickerEntry>();
         private readonly List<SkinInstanceId> _pageIds = new List<SkinInstanceId>();
-        private readonly List<SkinView.Data> _pageData = new List<SkinView.Data>();
+        private readonly List<SkinCardData> _pageData = new List<SkinCardData>();
         private readonly List<SkinCardState> _pageStates = new List<SkinCardState>();
 
         private Func<Skin, SkinCardState> _stateGetter;
@@ -76,6 +76,11 @@ namespace Features.Inventory.UI.Presenters
             Render();
         }
 
+        public void CloseDropdowns()
+        {
+            _view.CloseDropdowns();
+        }
+
         public void Stop()
         {
             _view.SkinClicked -= SkinClickHandle;
@@ -106,7 +111,7 @@ namespace Features.Inventory.UI.Presenters
             foreach (var entry in Model.CurrentPage)
             {
                 _pageIds.Add(entry.Skin.Id);
-                _pageData.Add(_cardDataFactory.CreateCardData(entry.Skin));
+                _pageData.Add(_cardDataFactory.Create(entry.Skin));
                 _pageStates.Add(_stateGetter.Invoke(entry.Skin));
             }
 

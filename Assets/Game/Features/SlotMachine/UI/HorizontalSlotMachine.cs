@@ -81,6 +81,14 @@ namespace Features.SlotMachine.UI
             SpinCompleted?.Invoke(this, winSlot);
         }
         
+        public void Prewarm()
+        {
+            var fillCount = _slotMachineConfig.WinSlotPositionIndex.Max + 1 + GetSlotsCountToFillViewportHalf();
+            var count = Mathf.Max(_slotMachineConfig.TotalSlotsCount.Max, fillCount);
+
+            EnsurePool().Prewarm(count);
+        }
+
         public void StopSpin()
         {
             _spinTween?.Kill();
@@ -140,11 +148,11 @@ namespace Features.SlotMachine.UI
         private void CreateSlots(SlotData winSlotData, int totalSlotsCount, int winSlotPositionIndex, 
             DefineSecondarySlotAction defineSecondarySlotAction, ConfigureSlotAction configureSlotAction)
         {
-            _slotsPool ??= new ComponentPool<Slot>(_slotPrefab, _slotsViewport);
+            var pool = EnsurePool();
 
             for (var i = 0; i < totalSlotsCount; i++)
             {
-                var slot = _slotsPool.Get(_slotsViewport);
+                var slot = pool.Get(_slotsViewport);
 
                 if (i == winSlotPositionIndex)
                 {
@@ -157,6 +165,13 @@ namespace Features.SlotMachine.UI
 
                 _createdSlots.Add(slot);
             }
+        }
+
+        private ComponentPool<Slot> EnsurePool()
+        {
+            _slotsPool ??= new ComponentPool<Slot>(_slotPrefab, _slotsViewport);
+
+            return _slotsPool;
         }
 
         private void OnDisable()

@@ -1,10 +1,9 @@
 using System;
 using System.Globalization;
-using Shared.ContentLoading;
-using Shared.UI;
+using Features.Skins.Data;
+using Features.Skins.UI.Cards;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Features.Upgrade.UI.Panels
 {
@@ -12,36 +11,18 @@ namespace Features.Upgrade.UI.Panels
     {
         public event Action<UpgradeTargetOption> Clicked;
 
-        [SerializeField] private Button _button;
-        [SerializeField] private Image _background;
-        [SerializeField] private Image _outline;
-        [SerializeField] private AsyncImage _icon;
-        [SerializeField] private TMP_Text _name;
-        [SerializeField] private TextedCurrencyView _price;
+        [SerializeField] private SkinCard _card;
         [SerializeField] private TMP_Text _chanceText;
         [SerializeField] private string _chanceFormat = "{0:0.0}%";
-        [SerializeField] private Image _rarityStrip;
-        [SerializeField] private Image _rarityGlow;
-        [SerializeField, Range(0f, 1f)] private float _rarityGlowAlpha = 0.3f;
-
-        [Header("Colors")]
-        [SerializeField] private Color _normalColor;
-        [SerializeField] private Color _selectedColor;
-        [SerializeField] private Color _normalOutlineColor;
-        [SerializeField] private Color _selectedOutlineColor;
 
         private void OnEnable()
         {
-            _button.onClick.AddListener(ClickHandle);
+            _card.Clicked += CardClickHandle;
         }
 
         public void SetView(Data data)
         {
-            _icon.Bind(data.Icon);
-            _name.text = data.Name;
-            _price.SetView(data.Price);
-            _rarityStrip.color = data.RarityColor;
-            _rarityGlow.color = new Color(data.RarityColor.r, data.RarityColor.g, data.RarityColor.b, _rarityGlowAlpha);
+            _card.SetData(data.Card);
 
             SetChance(data.Chance);
         }
@@ -53,26 +34,22 @@ namespace Features.Upgrade.UI.Panels
 
         public void SetSelected(bool isSelected)
         {
-            _background.color = isSelected == true ? _selectedColor : _normalColor;
-            _outline.color = isSelected == true ? _selectedOutlineColor : _normalOutlineColor;
+            _card.SetSelected(isSelected);
         }
 
-        private void ClickHandle()
+        private void CardClickHandle(SkinCard sender)
         {
             Clicked?.Invoke(this);
         }
 
         private void OnDisable()
         {
-            _button.onClick.RemoveListener(ClickHandle);
+            _card.Clicked -= CardClickHandle;
         }
 
         public struct Data
         {
-            public ContentImageSource Icon;
-            public string Name;
-            public float Price;
-            public Color RarityColor;
+            public SkinCardData Card;
             public float Chance;
         }
     }

@@ -1,17 +1,18 @@
 using Features.Inventory.Data;
-using Features.Inventory.UI.Panels;
 using Features.Skins.Configs;
 using Features.Skins.Data;
 using Shared.ContentLoading;
+using Shared.Economy;
 
 namespace Features.Inventory.Services
 {
     public interface ISkinCardDataFactory
     {
-        public SkinPresentation CreatePresentation(Skin skin);
-        public SkinPresentation CreatePresentation(SkinConfig config);
         public ContentImageSource CreateIconSource(SkinConfig config);
-        public SkinView.Data CreateCardData(Skin skin);
         public SkinPickerEntry CreateEntry(Skin skin);
+        public SkinCardData Create(Skin skin);
+        public SkinCardData Create(SkinConfig config);
+        public SkinCardData Create(SkinConfig config, Money price);
+        public SkinCardData Create(Skin skin, Money price);
     }
 }

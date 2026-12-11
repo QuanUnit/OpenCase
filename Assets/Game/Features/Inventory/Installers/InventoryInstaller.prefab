@@ -44,3 +44,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6627464cc3941d3a30691798b6fb4fc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _skinRevealConfig: {fileID: 11400000, guid: 8326c9ff12e5d41cb845bf8d9224037c, type: 2}

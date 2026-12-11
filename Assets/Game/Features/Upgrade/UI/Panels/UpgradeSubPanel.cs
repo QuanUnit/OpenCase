@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using DG.Tweening;
 using Features.Inventory.UI.Panels;
 using Features.Skins.Data;
 using QCore.UISystem.Panels;
@@ -48,11 +49,12 @@ namespace Features.Upgrade.UI.Panels
 
         [Header("Result")]
         [SerializeField] private TMP_Text _resultText;
-        [SerializeField] private string _successText = "UPGRADED";
         [SerializeField] private string _failText = "LOST";
-        [SerializeField] private Color _successColor;
         [SerializeField] private Color _failColor;
+        [SerializeField, Range(0f, 0.3f)] private float _lostFlashAlpha = 0.12f;
         [SerializeField] private ScreenFlash _screenFlash;
+
+        private Sequence _lostFadeSequence;
 
         private readonly List<UpgradeMultiplierOption> _multiplierOptions = new List<UpgradeMultiplierOption>();
         private readonly List<UpgradeTargetOption> _targetOptions = new List<UpgradeTargetOption>();
@@ -102,7 +104,7 @@ namespace Features.Upgrade.UI.Panels
             }
 
             _targetsEmptyState.SetActive(_targetOptions.Count == 0);
-            _targetsScroll.verticalNormalizedPosition = 1f;
+            _targetsScroll.horizontalNormalizedPosition = 0f;
         }
 
         public void SetTargetsEmpty()
@@ -143,9 +145,9 @@ namespace Features.Upgrade.UI.Panels
             _extraInput.SetValue(value);
         }
 
-        public void SetSource(UpgradeSkinCard.Data data, int count)
+        public void SetSource(SkinCardData data, int count)
         {
-            _sourceCard.SetView(data);
+            _sourceCard.SetData(data);
             _sourceStack.SetCount(count);
         }
 
@@ -155,9 +157,9 @@ namespace Features.Upgrade.UI.Panels
             _sourceStack.SetCount(0);
         }
 
-        public void SetTarget(UpgradeSkinCard.Data data, float chance)
+        public void SetTarget(SkinCardData data, float chance)
         {
-            _targetCard.SetView(data);
+            _targetCard.SetData(data);
             _chanceDial.SetChance(chance);
         }
 
@@ -176,11 +178,25 @@ namespace Features.Upgrade.UI.Panels
         {
             _inputGroup.interactable = isBlocked == false;
             _inputGroup.blocksRaycasts = isBlocked == false;
+
+            if (isBlocked == true)
+            {
+                SkinPicker.CloseDropdowns();
+            }
         }
 
         public void ResetResult()
         {
+            _lostFadeSequence?.Kill();
+            _lostFadeSequence = null;
+
+            _sourceCard.ResetState();
+            _targetCard.ResetState();
+            SetResultAlpha(1f);
+            _screenFlash.Stop();
             _resultText.gameObject.SetActive(false);
+            _chanceDial.SetChanceTextVisible(true);
+            _chanceDial.SetResultMode(false);
             _chanceDial.ResetPointer();
         }
 
@@ -191,24 +207,49 @@ namespace Features.Upgrade.UI.Panels
             return _chanceDial.PlayRoll(chance, isSuccess, turns, duration, cancellationToken);
         }
 
-        public void PlayResult(bool isSuccess, Color rarityColor)
+        public void PlayResult(bool isSuccess, SkinCardData target)
         {
-            _resultText.gameObject.SetActive(true);
-
             if (isSuccess == true)
             {
-                _resultText.text = _successText;
-                _resultText.color = _successColor;
                 _targetCard.PlayWin();
-                _screenFlash.Play(rarityColor);
+                _screenFlash.Play(target.RarityVisual.RarityMainColor);
                 return;
             }
 
+            _chanceDial.SetChanceTextVisible(false);
+            _chanceDial.SetResultMode(true);
+            _resultText.gameObject.SetActive(true);
             _resultText.text = _failText;
             _resultText.color = _failColor;
             _sourceCard.PlayLost();
-            _targetCard.PlayLost();
-            _screenFlash.Play(_failColor);
+            _targetCard.PlayDimmed();
+            _screenFlash.Play(_failColor, _lostFlashAlpha);
+        }
+
+        public async UniTask PlayLostFadeOut(float duration, CancellationToken cancellationToken)
+        {
+            _lostFadeSequence?.Kill();
+
+            _lostFadeSequence = DOTween.Sequence()
+                .Append(DOTween.To(GetResultAlpha, SetResultAlpha, 0f, duration))
+                .Join(_sourceCard.CreateFadeOut(duration))
+                .Join(_targetCard.CreateFadeOut(duration))
+                .SetUpdate(true)
+                .SetLink(gameObject);
+
+            await _lostFadeSequence.ToUniTask(TweenCancelBehaviour.KillAndCancelAwait, cancellationToken);
+        }
+
+        private float GetResultAlpha()
+        {
+            return _resultText.color.a;
+        }
+
+        private void SetResultAlpha(float alpha)
+        {
+            var color = _resultText.color;
+            color.a = alpha;
+            _resultText.color = color;
         }
 
         private void RemoveMultiplierOptions()

@@ -28,6 +28,21 @@ namespace Shared.Tools.Pooling
             return item;
         }
 
+        public void Prewarm(int count)
+        {
+            var items = new List<T>(count);
+
+            for (var index = 0; index < count - _pool.CountInactive; index++)
+            {
+                items.Add(CreateItem());
+            }
+
+            foreach (var item in items)
+            {
+                _pool.Release(item);
+            }
+        }
+
         public void Release(T item)
         {
             _pool.Release(item);

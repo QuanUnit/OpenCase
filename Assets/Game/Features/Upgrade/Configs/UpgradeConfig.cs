@@ -15,6 +15,8 @@ namespace Features.Upgrade.Configs
         public float RollDuration => _rollDuration;
         public int RollTurns => _rollTurns;
         public float ResultHoldDuration => _resultHoldDuration;
+        public float WinHoldDuration => _winHoldDuration;
+        public float LostFadeDuration => _lostFadeDuration;
 
         [SerializeField] private List<float> _multipliers = new List<float>() { 1.5f, 2f, 3f, 5f, 10f };
         [SerializeField, Range(0f, 0.5f)] private float _priceTolerance = 0.1f;
@@ -27,5 +29,7 @@ namespace Features.Upgrade.Configs
         [SerializeField, Min(0.1f)] private float _rollDuration = 3f;
         [SerializeField, Min(1)] private int _rollTurns = 4;
         [SerializeField, Min(0f)] private float _resultHoldDuration = 1.5f;
+        [SerializeField, Min(0f)] private float _winHoldDuration = 0.9f;
+        [SerializeField, Min(0f)] private float _lostFadeDuration = 0.35f;
     }
 }

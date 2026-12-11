@@ -92,8 +92,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 16
-  m_fontSizeBase: 16
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -177,7 +177,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 56, y: 40}
+  m_SizeDelta: {x: 96, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3938518858314713747
 CanvasRenderer:
@@ -274,10 +274,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
-  m_MinWidth: 56
-  m_MinHeight: 40
-  m_PreferredWidth: 56
-  m_PreferredHeight: 40
+  m_MinWidth: 96
+  m_MinHeight: 64
+  m_PreferredWidth: 96
+  m_PreferredHeight: 64
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -304,6 +304,8 @@ MonoBehaviour:
   _colorTarget: {fileID: 2613644505822420385}
   _normalColor: {r: 0.08235294, g: 0.09411765, b: 0.12941177, a: 1}
   _hoverColor: {r: 0.11372549, g: 0.12941177, b: 0.17254902, a: 1}
+  _disabledGroup: {fileID: 5721110789366399762}
+  _disabledAlpha: 0.4
 --- !u!114 &3694767720374252804
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -320,10 +322,7 @@ MonoBehaviour:
   _visual: {fileID: 2613644505822420385}
   _text: {fileID: 6731643919949126869}
   _textFormat: x{0}
-  _normalFillColor: {r: 0.11372549, g: 0.12941177, b: 0.17254902, a: 1}
-  _normalTextColor: {r: 0.5411765, g: 0.5764706, b: 0.6509804, a: 1}
-  _selectedFillColor: {r: 1, g: 0.5411765, b: 0.12156863, a: 1}
-  _selectedTextColor: {r: 0.043137256, g: 0.050980393, b: 0.07058824, a: 1}
+  _theme: {fileID: 11400000, guid: 5645b7167b7a34f90a339d1adc64799e, type: 2}
 --- !u!1 &3194936026492315249
 GameObject:
   m_ObjectHideFlags: 0
@@ -335,6 +334,7 @@ GameObject:
   - component: {fileID: 8896810062781779810}
   - component: {fileID: 8934851318262745423}
   - component: {fileID: 2613644505822420385}
+  - component: {fileID: 5721110789366399762}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -400,3 +400,15 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!225 &5721110789366399762
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3194936026492315249}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0

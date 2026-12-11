@@ -56,35 +56,6 @@ namespace Features.Inventory.Tests.EditMode
         }
 
         [Test]
-        public void CreatePresentation_Skin_UsesSellPriceFromSellService()
-        {
-            var skin = CreateSkin(true, false);
-
-            var presentation = _factory.CreatePresentation(skin);
-
-            Assert.AreEqual(new Money(1234), presentation.SellPrice);
-            Assert.AreEqual("Redline", presentation.Name);
-            Assert.AreEqual("FieldTested", presentation.WearName);
-            Assert.AreEqual(MilSpecColor, presentation.RarityColor);
-            Assert.IsTrue(presentation.IsStatTrak);
-            Assert.IsFalse(presentation.IsSouvenir);
-            Assert.AreSame(_config, presentation.Config);
-        }
-
-        [Test]
-        public void CreatePresentation_Config_UsesRarityVisual()
-        {
-            var presentation = _factory.CreatePresentation(_config);
-
-            Assert.AreEqual(MilSpecColor, presentation.RarityColor);
-            Assert.AreEqual(MilSpecColor, presentation.RarityVisual.RarityMainColor);
-            Assert.AreEqual(string.Empty, presentation.WearName);
-            Assert.AreEqual(default(Money), presentation.SellPrice);
-            Assert.IsFalse(presentation.IsStatTrak);
-            Assert.IsFalse(presentation.IsSouvenir);
-        }
-
-        [Test]
         public void CreateIconSource_Config_UsesConfigSpriteSourceAndLoader()
         {
             var source = _factory.CreateIconSource(_config);
@@ -92,20 +63,6 @@ namespace Features.Inventory.Tests.EditMode
             Assert.AreSame(_contentLoader, source.Loader);
             Assert.AreSame(_config.ContextData.SpriteSource, source.Reference);
             Assert.IsFalse(source.IsEmpty);
-        }
-
-        [Test]
-        public void CreateCardData_Skin_UsesIconSourceOfConfig()
-        {
-            var skin = CreateSkin(false, true);
-
-            var data = _factory.CreateCardData(skin);
-
-            Assert.AreSame(_contentLoader, data.Icon.Loader);
-            Assert.AreSame(_config.ContextData.SpriteSource, data.Icon.Reference);
-            Assert.AreEqual("Redline", data.Name);
-            Assert.AreEqual(new Money(1234).ToUnits(), data.Price);
-            Assert.IsTrue(data.IsSouvenir);
         }
 
         [Test]
@@ -120,14 +77,89 @@ namespace Features.Inventory.Tests.EditMode
             Assert.AreSame(skin, entry.Skin);
         }
 
+        [Test]
+        public void Create_Skin_FillsWearShortNameAndFloat()
+        {
+            _database.SetWear(Wear.FactoryNew);
+            var skin = new Skin(_config.Id, EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), 0.03f, new Money(9999), false, false);
+
+            var data = _factory.Create(skin);
+
+            Assert.AreEqual("FN", data.WearShortName);
+            Assert.AreEqual("FactoryNew", data.WearName);
+            Assert.IsTrue(data.HasFloat);
+            Assert.AreEqual(0.03f, data.FloatValue);
+        }
+
+        [Test]
+        public void Create_Skin_UsesSellPriceFromSellService()
+        {
+            var data = _factory.Create(CreateSkin(false, false));
+
+            Assert.IsTrue(data.HasPrice);
+            Assert.AreEqual(new Money(1234), data.Price);
+        }
+
+        [Test]
+        public void Create_Skin_CopiesStatTrakAndSouvenir()
+        {
+            var statTrak = _factory.Create(CreateSkin(true, false));
+            var souvenir = _factory.Create(CreateSkin(false, true));
+
+            Assert.IsTrue(statTrak.IsStatTrak);
+            Assert.AreEqual(SkinFinish.StatTrak, statTrak.Finish);
+            Assert.IsTrue(souvenir.IsSouvenir);
+            Assert.AreEqual(SkinFinish.Souvenir, souvenir.Finish);
+        }
+
+        [Test]
+        public void Create_Skin_LoudnessFromRarity()
+        {
+            _config.Rarity = Rarity.Covert;
+            Assert.AreEqual(SkinCardLoudness.Loud, _factory.Create(CreateSkin(false, false)).Loudness);
+
+            _config.Rarity = Rarity.MilSpec;
+            Assert.AreEqual(SkinCardLoudness.Quiet, _factory.Create(CreateSkin(false, false)).Loudness);
+
+            _config.Rarity = Rarity.Classified;
+            Assert.AreEqual(SkinCardLoudness.Medium, _factory.Create(CreateSkin(false, false)).Loudness);
+        }
+
+        [Test]
+        public void Create_Config_HasNoPriceNoFloatNoFinish()
+        {
+            var data = _factory.Create(_config);
+
+            Assert.IsFalse(data.HasPrice);
+            Assert.IsFalse(data.HasFloat);
+            Assert.AreEqual(string.Empty, data.WearShortName);
+            Assert.AreEqual(SkinFinish.None, data.Finish);
+            Assert.AreSame(_config, data.Config);
+        }
+
+        [Test]
+        public void Create_ConfigWithPrice_HasPrice()
+        {
+            var data = _factory.Create(_config, new Money(555));
+
+            Assert.IsTrue(data.HasPrice);
+            Assert.AreEqual(new Money(555), data.Price);
+            Assert.IsFalse(data.HasFloat);
+        }
+
         private class FakeSkinsDatabaseService : ISkinsDatabaseService
         {
             private readonly SkinConfig _config;
-            private readonly Wear _wear;
+            private Wear _wear;
 
             public FakeSkinsDatabaseService(SkinConfig config, Wear wear)
             {
                 _config = config;
+                _wear = wear;
+            }
+
+            public void SetWear(Wear wear)
+            {
                 _wear = wear;
             }
 
@@ -184,6 +216,29 @@ namespace Features.Inventory.Tests.EditMode
             {
                 return wear.ToString();
             }
+
+            public string GetWearShortName(Wear wear)
+            {
+                return wear == Wear.FactoryNew ? "FN" : "FT";
+            }
+
+            public SkinCardLoudness GetLoudness(Rarity rarity)
+            {
+                switch (rarity)
+                {
+                    case Rarity.Covert:
+                        return SkinCardLoudness.Loud;
+                    case Rarity.Classified:
+                        return SkinCardLoudness.Medium;
+                    default:
+                        return SkinCardLoudness.Quiet;
+                }
+            }
+
+            public string GetRarityTitle(Rarity rarity)
+            {
+                return rarity.ToString();
+            }
         }
 
         private class FakeContentLoader : IContentLoader
@@ -229,6 +284,20 @@ namespace Features.Inventory.Tests.EditMode
             {
                 return _price;
             }
+        }
+
+        [Test]
+        public void Create_SkinWithPrice_KeepsInstanceFlagsAndUsesGivenPrice()
+        {
+            var skin = CreateSkin(true, true);
+
+            var data = _factory.Create(skin, new Money(777));
+
+            Assert.AreEqual(new Money(777), data.Price);
+            Assert.IsTrue(data.HasPrice);
+            Assert.IsTrue(data.IsStatTrak);
+            Assert.IsTrue(data.IsSouvenir);
+            Assert.AreEqual("FT", data.WearShortName);
         }
     }
 }

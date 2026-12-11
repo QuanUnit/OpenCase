@@ -24,7 +24,10 @@
 |---|---|
 | Выбор скинов из инвентаря | `SkinPicker` + `SkinPickerController` |
 | Цена продажи, продажа | `ISkinSellService` (`GetSellPrice`, `Sell`, `SellAll`) |
-| Данные для отображения скина (иконка, цвет редкости, имя, износ, цена) | `ISkinCardDataFactory` (расширяй его, не собирай в презентере) |
+| Показ скина | `SkinCard` (варианты Medium/Large/Small/Slot) + `SkinCardData` из `ISkinCardDataFactory` (расширяй фабрику, не собирай данные в презентере; своих вью скина не заводи) |
+| Результат выдачи скинов (кейс, апгрейд, контракт) | `SkinReveal`: `OpenWithPayload<SkinRevealPanel, SkinRevealRequest>`, повтор через `SkinRevealRepeat` |
+| Недоступная кнопка | общий disabled-вид `ButtonFeedback` (`_disabledGroup` на Visual), без своих спрайтов и цветов |
+| Повторяющиеся объекты UI | `ComponentPool<T>` + `Prewarm(count)` до первого показа |
 | Поиск и выборки по базе скинов и кейсов (по id, редкости, коллекции, цене) | индексы в `ISkinsDatabaseService` / `ICasesDatabaseService` |
 | Создание скина и расчёт его цены | `ISkinFactory` |
 | Изменение инвентаря (добавить, убрать, обменять входы на результат одним событием) | `IInventoryService` (`AddRange`, `RemoveRange`, `Replace`) |

@@ -32,19 +32,10 @@ namespace Features.Inventory.UI.Presenters
         
         protected override void StartPresentingInternal()
         {
-            var presentation = _skinCardDataFactory.CreatePresentation(_skin);
-
             Panel.CloseClicked += CloseClickHandle;
             Panel.SellClicked += SellClicked;
-            
-            Panel.SetView(new SkinDetailsPopup.Data()
-            {
-                Price = presentation.SellPrice.ToUnits(),
-                RarityColor = presentation.RarityColor,
-                SkinIcon = _skinCardDataFactory.CreateIconSource(presentation.Config),
-                SkinName = presentation.Name,
-                FloatValue = _skin.FloatValue,
-            });
+
+            Panel.SetView(_skinCardDataFactory.Create(_skin));
         }
 
         private void CloseClickHandle()

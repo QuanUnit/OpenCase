@@ -1,5 +1,7 @@
 using Features.Settings.Services;
 using Kernel.Flow;
+using Kernel.Services;
+using Shared.Lifecycle;
 using Shared.ContentLoading;
 using Shared.Tools.Random;
 using Zenject;
@@ -16,6 +18,7 @@ namespace Kernel.Installers
             Container.Bind<IRandomSource>().To<UnityRandomSource>().AsSingle();
             Container.Bind<IContentAssetSource>().To<AddressablesContentAssetSource>().AsSingle();
             Container.Bind<IContentLoader>().To<ContentLoader>().AsSingle();
+            Container.Bind<IInitializableService>().To<DOTweenCapacityInitializer>().AsSingle();
         }
     }
 }

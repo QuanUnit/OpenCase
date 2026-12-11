@@ -1,9 +1,9 @@
 using Features.Inventory.Data;
-using Features.Inventory.UI.Panels;
 using Features.Skins.Configs;
 using Features.Skins.Data;
 using Features.Skins.Services;
 using Shared.ContentLoading;
+using Shared.Economy;
 
 namespace Features.Inventory.Services
 {
@@ -22,55 +22,89 @@ namespace Features.Inventory.Services
             _contentLoader = contentLoader;
         }
 
-        public SkinPresentation CreatePresentation(Skin skin)
-        {
-            var config = _skinsDatabaseService.GetSkinConfigById(skin.ConfigId);
-            var wear = _skinsDatabaseService.GetSkinWear(skin);
-            var rarityVisual = _skinsUIContextDataService.GetRarityVisual(config.Rarity);
-
-            return new SkinPresentation(
-                config,
-                config.Name,
-                config.WeaponName,
-                _skinsUIContextDataService.GetWearName(wear),
-                rarityVisual,
-                _skinSellService.GetSellPrice(skin),
-                skin.IsStatTrak,
-                skin.IsSouvenir);
-        }
-
-        public SkinPresentation CreatePresentation(SkinConfig config)
-        {
-            var rarityVisual = _skinsUIContextDataService.GetRarityVisual(config.Rarity);
-
-            return new SkinPresentation(config, config.Name, config.WeaponName, string.Empty, rarityVisual, default, false, false);
-        }
-
         public ContentImageSource CreateIconSource(SkinConfig config)
         {
             return new ContentImageSource(_contentLoader, config.ContextData.SpriteSource);
         }
 
-        public SkinView.Data CreateCardData(Skin skin)
-        {
-            var presentation = CreatePresentation(skin);
-
-            return new SkinView.Data()
-            {
-                Icon = CreateIconSource(presentation.Config),
-                Name = presentation.Name,
-                Price = presentation.SellPrice.ToUnits(),
-                RarityColor = presentation.RarityColor,
-                IsStatTrak = presentation.IsStatTrak,
-                IsSouvenir = presentation.IsSouvenir,
-            };
-        }
-
         public SkinPickerEntry CreateEntry(Skin skin)
         {
-            var presentation = CreatePresentation(skin);
+            var config = _skinsDatabaseService.GetSkinConfigById(skin.ConfigId);
 
-            return new SkinPickerEntry(skin, presentation.Config.Rarity, presentation.SellPrice);
+            return new SkinPickerEntry(skin, config.Rarity, _skinSellService.GetSellPrice(skin));
+        }
+
+        public SkinCardData Create(Skin skin)
+        {
+            var config = _skinsDatabaseService.GetSkinConfigById(skin.ConfigId);
+            var wear = _skinsDatabaseService.GetSkinWear(skin);
+
+            return new SkinCardData(
+                config,
+                CreateIconSource(config),
+                config.WeaponName,
+                config.Name,
+                _skinsUIContextDataService.GetWearShortName(wear),
+                _skinsUIContextDataService.GetWearName(wear),
+                true,
+                skin.FloatValue,
+                config.Rarity,
+                _skinsUIContextDataService.GetRarityVisual(config.Rarity),
+                _skinsUIContextDataService.GetLoudness(config.Rarity),
+                true,
+                _skinSellService.GetSellPrice(skin),
+                skin.IsStatTrak,
+                skin.IsSouvenir);
+        }
+
+        public SkinCardData Create(SkinConfig config)
+        {
+            return new SkinCardData(
+                config,
+                CreateIconSource(config),
+                config.WeaponName,
+                config.Name,
+                string.Empty,
+                string.Empty,
+                false,
+                0f,
+                config.Rarity,
+                _skinsUIContextDataService.GetRarityVisual(config.Rarity),
+                _skinsUIContextDataService.GetLoudness(config.Rarity),
+                false,
+                default,
+                false,
+                false);
+        }
+
+        public SkinCardData Create(SkinConfig config, Money price)
+        {
+            return WithPrice(Create(config), price);
+        }
+
+        public SkinCardData Create(Skin skin, Money price)
+        {
+            return WithPrice(Create(skin), price);
+        }
+
+        private SkinCardData WithPrice(SkinCardData data, Money price)
+        {
+            return new SkinCardData(
+                data.Config,
+                data.Icon,
+                data.WeaponName,
+                data.Name,
+                data.WearShortName,
+                data.WearName,
+                data.HasFloat,
+                data.FloatValue,
+                data.Rarity,
+                data.RarityVisual,
+                data.Loudness,
+                true,
+                price,
+                data.IsStatTrak,
+                data.IsSouvenir);
         }
     }
 }

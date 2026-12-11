@@ -21,22 +21,28 @@ namespace Features.Skins.Configs
         public bool AvailableStatTrak;
         public bool AvailableSouvenir;
 
-        private string _weaponName;
+        [NonSerialized] private string _weaponName;
 
-        public string WeaponName
-        {
-            get
-            {
-                if (_weaponName == null)
-                {
-                    _weaponName = GetWeaponName();
-                }
-
-                return _weaponName;
-            }
-        }
+        public string WeaponName => GetWeaponName();
 
         private string GetWeaponName()
+        {
+            if (string.IsNullOrEmpty(_weaponName) == false)
+            {
+                return _weaponName;
+            }
+
+            var weaponName = ComputeWeaponName();
+
+            if (string.IsNullOrEmpty(weaponName) == false)
+            {
+                _weaponName = weaponName;
+            }
+
+            return weaponName;
+        }
+
+        private string ComputeWeaponName()
         {
             var id = Id.Value;
             var nameSuffix = IdSeparator + Name.Replace(NameSeparator, IdSeparator);

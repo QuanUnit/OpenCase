@@ -1,13 +1,25 @@
 # UI_DESIGN: правила дизайна OpenCase
 
-Тёмный минималистичный UI, один тёплый акцент. Эталон токенов: `Assets/Game/Shared/Content/Configs/UiTheme.asset` (класс `Shared.UI.Theme.UiTheme`). Цвета, шрифты, спрайты, иконки и тайминги берём из него, в префабах не придумываем свои. Экран 1920x1080 (CanvasScaler ScaleWithScreenSize, match 0.5).
+Стиль «Holo Frame»: тёмная «витрина», один тёплый акцент, свет как главный инструмент. Эталон токенов: `Assets/Game/Shared/Content/Configs/UiTheme.asset` (класс `Shared.UI.Theme.UiTheme`). Цвета, шрифты, спрайты, размеры и тайминги берём из него, в префабах не придумываем свои. Холст 1920x1080 (CanvasScaler ScaleWithScreenSize, match 0.5).
+
+## 0. Характер и громкость
+Навигация (хаб, табы, фильтры, списки) спокойная и тёмная, света почти нет. Вещи и геймплей (карточки, ленты, выигрыш) светятся, и сила света растёт с ценностью. Один язык везде: вещь = рамка цвета редкости, действие = акцентная (оранжевая) кнопка.
+
+Громкость выводится из `Rarity` в одном месте: `SkinCardLoudness` в `SkinCardData.Loudness`, таблица `_rarityLoudness` в `SkinsUIContextDataConfig.asset` (пороги в конфиге, не в коде).
+| Уровень | Редкости | Карточка в сетке | Выигрыш (`SkinReveal`) |
+|---|---|---|---|
+| Quiet | Consumer, Industrial, Mil-Spec | рамка + пол, статично | переворот, рамка, пол |
+| Medium | Restricted, Classified | рамка + пол, пол дышит (`PulseGlow`) | + столб света, пунш |
+| Loud | Covert, RareSpecial | то же | + вращающиеся лучи, ударная волна, монеты, вспышка экрана |
+Отделка StatTrak/Souvenir работает независимо от уровня.
 
 ## 1. Токены
+Значения из `UiTheme.asset`.
 | Токен | Hex | Применение |
 |---|---|---|
 | Background | #0B0D12 | фон экрана |
 | Surface | #151821 | карточки, панели, верхняя панель |
-| SurfaceRaised | #1D212C | hover, пилюли, вложенные блоки |
+| SurfaceRaised | #1D212C | hover, пилюли, чипы износа, вложенные блоки |
 | Stroke | #2A2F3D | обводки 1-2px, разделители |
 | TextPrimary | #F2F4F8 | основной текст |
 | TextMuted | #8A93A6 | вторичный текст, неактивные табы |
@@ -16,75 +28,146 @@
 | Success | #3DDC84 | продажа, рост |
 | Danger | #FF4D5E | падение, ошибки |
 | Overlay | #000000 @ 0.85 | подложка попапа (тюнено под linear) |
+| StatTrak | #CF6A32 | чип «ST™», перелив «Сканер» |
+| Souvenir | #FFD700 | чип SOUVENIR, перелив «Искры» |
 
-Цвета редкости живут в `SkinsUIContextDataConfig` (геймплейные данные). В UI их используем только как: нижняя 4px полоса (слева для drop-плитки), мягкое свечение за иконкой, обводка победного слота. Текст цветом редкости не красим.
+Размеры и тайминги в том же ассете: `_spacingSmall/Medium/Large` 16/24/32, `_buttonHeight` 72, `_buttonSecondaryHeight` 64, `_chipHeight` 28, `_minTouchSize` 64, `_rarityStripThickness` 4, `_fastDuration` 0.12, `_baseDuration` 0.25, `_counterDuration` 0.4, `_winPunchScale` 1.12, `_winPunchDuration` 0.35, `_screenFlashAlpha` 0.025, `_screenFlashDuration` 0.4.
 
-Проект в Linear color space: бледные альфы выглядят в 2-3 раза сильнее, чем в sRGB. Слабые значения подбирай на глаз по скриншоту. Подобранные значения: подсветка победы/экрана `ScreenFlash._peakAlpha` 0.025; backdrop попапа 0.85 (чёрный в linear выглядит светлее); свечение редкости 0.3 (drop-плитка 0.2); свечение иконки кейса Accent 0.03; пульс CTA 0.08-0.2; свечение маркера 0.22; пульс победного слота 0.35-0.75. Чёрный/белый с альфой тоже "плывёт": проверяй глазами.
+Цвета редкости живут в `SkinsUIContextDataConfig` (`RarityVisual`). Цвет редкости разрешён: рамка карточки, внутренний свет, пол, столб/лучи ревила, заголовок ревила («COVERT DROP»). Обычный текст цветом редкости не красим.
 
-## 2. Типографика
-Шрифт Rubik (SIL OFL 1.1, latin + cyrillic): `Shared/Content/Fonts/Rubik/` (TTF, `OFL.txt`, `SOURCE.md`, TMP dynamic `RubikMedium SDF` / `RubikBold SDF`). Старые DIN и LiberationSans в UI не использовать.
-| Роль | Шрифт | Размер | Прочее |
+Проект в Linear color space: бледные альфы выглядят в 2-3 раза сильнее, чем в sRGB. Слабые значения подбирай на глаз по скриншоту. Подобранные значения: `ScreenFlash._peakAlpha` 0.025; backdrop попапа 0.85; внутренний свет карточки `SkinCard._innerLightAlpha` 0.18, пол `_floorAlpha` 0.6; лучи ревила `SkinRevealConfig._raysAlpha` 0.07, столб `_beamAlpha` 0.55; пульс CTA 0.08-0.2. Чёрный/белый с альфой тоже «плывёт»: проверяй глазами.
+
+## 2. Типографика и касания
+Шрифт Rubik (SIL OFL 1.1, latin + cyrillic): `Shared/Content/Fonts/Rubik/` (TTF, `OFL.txt`, `SOURCE.md`, TMP dynamic `RubikMedium SDF` / `RubikBold SDF`). Старые DIN и LiberationSans не использовать. Глиф ★ в Rubik отсутствует (не ставь его в тексты).
+| Роль | Шрифт | Размер (`UiTheme`) | Прочее |
 |---|---|---|---|
-| H1 | Bold | 44 | UPPERCASE, spacing 2 |
-| H2 | Bold | 30 | UPPERCASE |
-| Body | Medium | 22 | |
-| Caption | Medium | 16 | подписи, UPPERCASE с spacing 2 для лейблов |
-| Number / цена | Bold | 24 | Accent |
+| H1 | Bold | 48 (`_heading1Size`) | UPPERCASE, spacing 2 |
+| H2 | Bold | 34 (`_heading2Size`) | UPPERCASE |
+| Body | Medium | 26 (`_bodySize`) | |
+| Caption / лейбл | Medium | 20 (`_captionSize`) | UPPERCASE, spacing 2 |
+| Number / цена | Bold | 28 (`_numberSize`), на карточке Small 24 | Accent |
+| Имя / цена ревила | Bold | 40 / 44 (`_revealNameSize`, `_revealPriceSize`) | |
+
+**Минимум текста на экране 20, без исключений.** Для масштабированных карточек считается эффективный размер: `fontSize × scale ≥ 20` (ревил при N = 5 ставит карточкам масштаб `SkinRevealConfig._cardScalesByCount`, поэтому тексты ревила имеют свои размеры, а не берутся из Medium/Small). `fontSizeMin` ниже 20 при выключенном autosize ничего не делает, но и не оставляй его: проверяй sweep'ом префабов. Автосайз цены только в диапазоне 20..токен, цена не должна обрезаться (многоточие).
+
+Касания: кнопки основная 72, вторичная 64, минимальная зона 64x64 (корень кнопки может быть больше визуала). Чипы (износ, ST, SOUVENIR): высота 28, текст 20 Bold; ST: фон `StatTrak`, текст белый, «ST™»; Souvenir: фон `Souvenir`, текст тёмный, «SOUVENIR»; износ: SurfaceRaised, сокращение FN/MW/FT/WW/BS (`_wearShortNames` в `SkinsUIContextDataConfig`).
 
 ## 3. Формы и спрайты
-`Shared/Content/Textures/UI/Generated/` (белые, красятся через `Image.color`, Sliced): RoundedRect12 (кнопки, плитки), RoundedRect16 (карточки), RoundedRect24 (попапы), Pill (полностью скруглённый; для высоты >64 уменьши `pixelsPerUnitMultiplier`), RoundedOutline16 (2px обводка), SoftGlow (радиальный), VerticalGradient (белый сверху, прозрачный снизу), Circle.
-Сетка 8px, отступы 16/24/32. Теней нет, кроме SoftGlow. Карточка: Surface + Outline Stroke, при hover обводка до Accent 60%.
+`Shared/Content/Textures/UI/Generated/` создаёт `Tools/UI/Generate Sprites` (`Shared.Editor.UI.UiSpriteGenerator`, детерминированный, лицензия проекта; белые, красятся через `Image.color`):
+- Sliced: RoundedRect12 (кнопки, чипы, плитки), RoundedRect16 (карточки), RoundedRect24 (попапы), Pill (полностью скруглённый), RoundedOutline16 (2px обводка), CardFrame16 (рамка карточки с диагональным градиентом яркости; `CardFrameSheen16` блик рамки).
+- Свет и эффекты: CardInnerLight (верхний свет), Floor (пол под предметом), LightBeam (столб), Rays (лучи), Shockwave (кольцо), Ring, Scanlines (Tiled) и ScanBar (развёртка ST), Sparkle (искра Souvenir), DashedOutline16 (Tiled, пунктир пустого слота), VerticalGradient, Circle, SoftGlow.
+- `SoftGlow` не используем как пятно за иконкой (выглядит дёшево): свет строится из CardInnerLight + Floor + CardFrame16. SoftGlow остался только у маркера ленты и live-точки.
+- Все спрайты FullRect (не Tight): иначе 9-slice в атласе ломается. Растянутый `Simple` спрайт, у которого содержимое касается края, должен быть не уже 64-128px (иначе в атласе билинейка цепляет прозрачный padding); так `VerticalGradient` 128x128.
+
+Сетка 8px, отступы 16/24/32. Теней нет. Радиусы: кнопки/чипы 12, карточки 16, попапы 24. Хаб: у верхней панели над кромкой Stroke лёгкий акцентный градиент `AccentEdge` (VerticalGradient, Accent alpha 0.05).
+
+### 3.1. 9-slice без искажений
+Правило: для Sliced-спрайта с бордером `b` и множителем `m` (`Image.pixelsPerUnitMultiplier`) минимальная сторона Image >= `2b / m`; иначе углы сплющиваются. Исправление: поднять `m` (для Pill высотой h: `m = 64 / h`; считает `Shared.Tools.UI.SlicedSpriteMath.GetMinimumMultiplier`, `RoundUpMultiplier`), либо взять спрайт с меньшим бордером.
+- Тонкие полосы (<=8px: акцентные полосы, скроллбар, индикатор таба, игла, указатель ленты): либо Pill с поднятым множителем через `SlicedSpriteMath`, либо `UI/Template/Square`/`Circle` (оставлены как fallback, в атлас не входят).
+- Проверка: меню `Tools/UI/Validate Sliced Images` (`SlicedImagesValidator`: раскладывает каждый префаб из `Assets/Game` в preview-сцене на холсте 1920x1080, считает размер Image) и тест `Shared.Editor.Tests.EditMode.SlicedImagesTests` (`AllUiPrefabs_HaveNoDistortedSlicedImages`, падает при нарушении). Тест обязан быть зелёным.
+- Известные пределы валидатора: Image нулевого размера на момент замера (stretch-якоря без размера родителя) и размер, который задаётся только в рантайме (бегунок скроллбара, заливка слайдера), пропускаются, чтобы не давать ложных срабатываний; размеры замерены на превью 1920x1080. Такие Image проверяй скриншотом.
+
+### 3.2. Атласы UI
+UI-спрайты пакует `Tools/Sprite Atlases/Rebuild` (правила в `Shared/Editor/Content/SpriteAtlasesConfig.asset`): `UI_Shared` (`Shared/Content/Textures/UI`, кроме папок `Design` и `Template`; `Shared/Content/Atlases/UI_Shared.spriteatlasv2`) и `UI_Clicker` (`Features/Clicker/Content/Atlases`). Режим «Include in Build», не Addressables (`_registerInAddressables` = 0): UI-спрайты ссылаются только из Resources/`ProjectContext`, и в Addressables текстура атласа попала бы в билд дважды. Правило: атлас, спрайты которого ссылаются из Resources или сцен Build Settings, не регистрируется в Addressables. Атлас DXT5 без crunch (на градиентах crunch даёт полосы), Tight Packing и Rotation выключены. Исходники UI-спрайтов `_uncompressedSprites`, чтобы не жать дважды. Новый UI-спрайт в существующей папке попадает в атлас сам; после правок запусти Rebuild.
 
 ## 4. Иконки и лицензии
-`Shared/Content/Textures/UI/Icons/`: `icon_coin`, `icon_box`, `icon_grid`, `icon_close`, `icon_check`, `icon_tap` (128px, белые на прозрачном, генерируются процедурно, лицензия проекта), `icon_case` (старый ассет). Реестр: `Icons/LICENSES.md`. Сторонние ассеты только с лицензией OFL / CC0 / MIT / ISC / Apache-2.0: файл лицензии рядом, источник записать в `LICENSES.md`/`SOURCE.md`.
+`Shared/Content/Textures/UI/Icons/`: `icon_coin`, `icon_box`, `icon_grid`, `icon_close`, `icon_check`, `icon_tap`, `icon_upgrade`, `icon_contract`, `icon_refresh` (128px, белые на прозрачном, генерируются процедурно, лицензия проекта), `icon_case` (старый ассет). Реестр: `Icons/LICENSES.md`. Сторонние ассеты только с лицензией OFL / CC0 / MIT / ISC / Apache-2.0: файл лицензии рядом, источник записать в `LICENSES.md`/`SOURCE.md`. Своих шейдеров нет: всё спрайтами, `Image.color`, масками и DOTween.
 
 ## 5. Компоненты и шаблоны
 `Shared/Content/Prefabs/Templates/`:
-- `Button`: основная, 240x56, Accent -> AccentLight при hover, иконка и подпись цвета Background.
-- `ButtonGhost`: вторичная, RoundedOutline16 Stroke -> Accent 60%, текст TextPrimary.
-- `Currency`: цена, Rubik Bold 24 Accent (`TextedCurrencyView`, форматирует `NumberCounterFormatter.FormatMoney`: "1234.50 $", InvariantCulture).
+- `Button`: основная, 240x72, фон Accent + дочерний `Gradient` (VerticalGradient, AccentLight) под `Mask` на Visual, текст 26, иконка и подпись цвета Background.
+- `ButtonGhost`: вторичная, 240x64, текст 26, RoundedOutline16 Stroke -> Accent 60%, текст TextPrimary.
+- `Currency`: цена, Rubik Bold 28 Accent, высота 36 (`TextedCurrencyView`, форматирует `NumberCounterFormatter.FormatMoney`: "1234.50 $", InvariantCulture).
 
 - `LoadingIndicator` (`Shared.UI`): единственный индикатор загрузки в проекте, своих спиннеров в фичах не заводим. Кольцо `Ring` (Accent из `UiTheme`) вращается DOTween и появляется через `ContentLoadingConfig.ShowDelay` (0.1 с), быстрые загрузки не мигают. Задержка, скорость вращения и размер кольца относительно картинки лежат только в `Shared/Content/Configs/ContentLoadingConfig.asset`; сам компонент показывает `AsyncImage`, напрямую его не вызываем.
 - Любой спрайт контента из Addressables (иконки скинов и кейсов) показывается через `AsyncImage` (`Shared.ContentLoading`). Добавить в префаб вью: на объект с `Image` повесить `AsyncImage`, в `_image` указать этот `Image`; внутрь положить дочерний префаб `Templates/LoadingIndicator` (растянут на весь родитель, в корне `Image` вью, чтобы кольцо было по центру картинки) и указать его в `_indicator`. Презентер вызывает `asyncImage.Bind(new ContentImageSource(loader, reference))` и `Clear()`; `Image` без спрайта выключен до загрузки. Повторное включение (возврат из пула) грузит прежнюю привязку только в `LateUpdate` того же кадра, поэтому `Bind`/`Clear`, вызванные сразу после `SetActive(true)`, прежний контент не загружают.
 
+
 Единый паттерн кнопки, карточки и таба: на корне лежат `Button` (transition None), прозрачный raycast `Image` (alpha 0, raycastTarget включён) и `ButtonFeedback`. Вся графика в дочернем `Visual`; он же `Button.targetGraphic` (его `Image` с raycastTarget выключен) и `ButtonFeedback._target` (`_colorTarget` = Visual или вложенный Outline). Масштаб при hover/press меняет только `Visual`, а зона клика (корень) не сжимается, поэтому нет дребезга на краю. Корень остаётся для layout, `SetActive` и `StaggeredAppear`. Ссылки презентеров (`GameHubPanel._casesButton`, `CaseView._openButton` и т.п.) указывают на `Button` корня.
+
+**Один вид выключенной CTA.** Недоступная кнопка (OPEN AGAIN без денег, UPGRADE без выбора, SIGN и т.п.) выглядит одинаково: `ButtonFeedback` опрашивает `Selectable.interactable` и ставит `CanvasGroup` (`_disabledGroup`, на `Visual`) в `_disabledAlpha` 0.4. Transition у `Button` остаётся None, ColorTint на кнопках не используем (градиент-ребёнок `Button`-шаблона им не затемняется). Своих «серых» спрайтов и цветов для disabled не заводим (счётчик x1–x5 и множитель апгрейда, OPEN кейса без денег или во время спина, MAX и обновление целей: `_disabledGroup` на их `Visual`).
+
+**Цвет кнопки принадлежит `ButtonFeedback`.** Если фича красит `Visual` кнопки с `_useColorLerp`, делает это только через `ButtonFeedback.SetColors(normal, hover)` (применяется сразу, без твина) и возвращает базу через `RestoreColors()`; прямое присвоение `Image.color` на таком `Visual` запрещено: `ButtonFeedback` перетрёт его на следующем `Refresh`.
+
+**Состояние «продано» (SOLD / SOLD ALL) ≠ disabled.** Кнопка остаётся `interactable == true` (иначе `_disabledGroup` затемнит её до 0.4), клики блокируются `CanvasGroup.blocksRaycasts = false` на корне кнопки. Вид: заливка `SurfaceRaised` через `SetColors`, подпись `TextMuted`; у SOLD ALL глянец-градиент (`_sellAllGradient`) скрыт. Спрайт не меняем: `Visual` стоит под `Mask`, контурный спрайт спрятал бы подпись. `SkinRevealSlot` (`_sellGroup`) и `SkinRevealPanel` (`_sellAllInputGroup` на корне SellAllButton) делают это сами.
+
+**Переключение вкладки во время `ResultRevealDelay` контракта:** скин попадает в инвентарь без ревила (принято, не баг).
+
+**Вложенные `Canvas` как граница перерисовки.** Лента слота кейса (`SlotMachineCell/.../HorizontalSkinsSlotMachine`), сетка содержимого кейса (`Grid`) и LIVE DROPS (`OthersDropBar/Content`) лежат на своих `Canvas` (`overrideSorting` выключен, каналы шейдера как у корня). `GraphicRaycaster` только там, где есть кнопки (сетка, лента дропов); у лент слотов его нет. `SkinCard` имеет флаг `_animateFloor`: на `SkinCardSlot` выключен (слот = рамка, пол, иконка, без дыхания пола).
+
+**Дропдауны закрываем до модалок.** Дропдауны `SkinPicker` рисуются на своём канвасе поверх всего: хост, блокирующий ввод, показывающий подпись или открывающий ревил/попап, сначала вызывает `SkinPickerController.CloseDropdowns()` (Апгрейд и Контракты делают это в `SetInputBlocked`, `ShowSignature` и перед ревилом).
+
+### 5.1. `SkinCard`: один способ показать скин
+Скин показывает только `Features.Skins.UI.Cards.SkinCard` с данными `SkinCardData` (readonly struct, `Features.Skins.Data`), которые собирает `ISkinCardDataFactory` (`Create(Skin)`, `Create(SkinConfig)`, `Create(SkinConfig, Money)`, `Create(Skin, Money)` для места с собственной ценой). Презентер данные вью не собирает, своих вью скина не заводим. Фичевые добавки (шанс, стопка ×N, SELL, бейдж выбора) дочерние элементы вокруг карточки, не форк.
+
+Префабы `Skins/Content/Prefabs/Cards/` (варианты одного базового, ширину задаёт родитель):
+| Префаб | Где | Состав |
+|---|---|---|
+| `SkinCard` (Medium, база) | инвентарь, SkinPicker, цели и вход/выход апгрейда | всё: рамка, свет, пол, иконка, ST/Souvenir-бейджи, оружие, имя, цена, чип износа |
+| `SkinCardLarge` | ревил, попап скина | то же, крупная типографика |
+| `SkinCardSmall` | содержимое кейса, лента LIVE DROPS, слоты и исходы контракта | иконка, оружие, имя, бейджи, цена опционально |
+| `SkinCardSlot` | лента рулетки (`SkinSlot`) | рамка, пол, иконка; без текста и переливов (5×N объектов) |
+- Рамка: `CardFrame16` цвета редкости, внутренний свет (`CardInnerLight`), пол (`Floor`; у Medium/Loud дышит `PulseGlow`, у Quiet статичен), `AsyncImage` иконки.
+- Износ: чип-оверлей поверх иконки (`_wearChip`, сокращение), показывается, если у данных есть износ; отдельного флага «скрыть износ» нет.
+- Отделка (`SkinFinish`, правила `SkinFinishRules`, Souvenir побеждает): StatTrak = `ScanlineSweep` «Сканер» (оранжевая развёртка + бегущая линия), Souvenir = `SparkleField` «Искры» (золотое сияние + мерцающие блёстки, пул до 6 Image внутри карточки). Включаются в `OnEnable`, гасятся в `OnDisable` и `Clear()`; в Slot отделки нет.
+- Состояния: `SetSelected` (Accent обводка + Check), `SetDimmed` (продан, `_dimmedAlpha`), `SetInteractable`. `PlayAppear()` даёт `ScalePunch` при появлении (лента LIVE DROPS у громкого уровня).
+- Перф: карточки из `ComponentPool<T>` (пул прогревается `Prewarm(count)` до первого показа: лента слотов, ревил); твины с `SetUpdate(true)`/`SetLink`. Ёмкость DOTween задаёт `Kernel.Services.DOTweenCapacityInitializer` из `ProjectKernelConfig` (`_tweenersCapacity`, `_sequencesCapacity`).
+
+### 5.2. `SkinReveal`: один экран результата
+Панель `SkinRevealPanel` (`Features.Inventory`, префаб `SkinRevealPanel.prefab`, слоты `SkinRevealSlot`) открывается через `IUIPanelsService.OpenWithPayload<SkinRevealPanel, SkinRevealRequest>`. Запрос: список `Skin`, `SkinRevealKind` (`CaseDrop`, `Upgrade`, `Contract`) и опциональный `SkinRevealRepeat` (цена, `CanRepeat()`, `Repeat()`; только кейс, остальные `null`). Презентер `SkinRevealPanelPresenter`, учёт продаж `SkinRevealSession` (продано/нет, лучший по цене `GetBestIndex`; продажа только через `ISkinSellService`, продажа на 0 без MoneyBurst).
+- 1-5 карточек `SkinCardLarge` в ряд, каскадный `CardFlip`, лучшая по центру с усиленным светом; масштаб по числу карточек `_cardScalesByCount`. Свет по громкости лучшей: столб (`_beamAlpha`), лучи `RotateLoop` (`_raysAlpha`), `ShockwaveRing`, `MoneyBurst`, `ScreenFlash`. Заголовок «<РЕДКОСТЬ> DROP» (`_rarityTitles`) / «UPGRADED» / «CONTRACT» цветом редкости лучшей.
+- Под карточкой SELL (Success, +цена), у проданной «SOLD +цена», карточка приглушена. Общие: SELL ALL (при N > 1, Success; после продажи всего «SOLD ALL +сумма» приглушённым видом), KEEP (закрыть, возврат к панели фичи), OPEN AGAIN · цена (только кейс). OPEN AGAIN недоступна при нехватке денег (общий вид выключенной CTA, §5), доступность пересчитывается при изменении баланса: продажа внутри ревила может её включить. Повтор делает фича через `ICaseOpeningService` (ревил лишь сообщает `RepeatClicked`).
+- Апгрейд: успех = короткая сцена в панели, затем ревил «UPGRADED»; провал остаётся в панели: входные карточки трясутся, обесцвечиваются и распадаются, вспышка Danger, «LOST». Контракт: подпись, затем ревил «CONTRACT».
+- Попап скина `SkinDetailsPopup` (Inventory, префаб `SkinDetailPopup.prefab`): слева `SkinCardLarge`-сцена, справа оружие, имя H2, чипы (ST/SOUVENIR + износ), шкала float, цена и SELL; закрытие крестиком 64x64 и тапом по подложке.
 
 ## 6. Эффекты (`Shared.UI.Effects`, DOTween)
 | Компонент | Назначение и куда вешать |
 |---|---|
-| `ButtonFeedback` | hover 1.03 / press 0.96, лерп цвета; на корень каждой Button, `_target` = Visual |
+| `ButtonFeedback` | hover 1.03 / press 0.96, лерп цвета, общий disabled-вид (`_disabledGroup`); на корень каждой Button, `_target` = Visual |
 | `PanelAppear` | fade + сдвиг по Y 24 -> 0 за 0.25s при OnEnable; на дочерний Content панели, не на элемент под LayoutGroup (OnValidate предупредит) |
-| `StaggeredAppear` | каскад появления детей (шаг 0.03s); на контейнер сетки/списка, новые дети подхватываются сами |
+| `StaggeredAppear` | каскад появления детей (шаг 0.03s); на контейнер сетки/списка |
 | `PopupAppear` | backdrop fade + scale карточки 0.9 -> 1 OutBack; на корень попапа |
-| `PulseGlow` | пинг-понг альфы SoftGlow; CTA, live-точка, победный слот |
-| `ShineSweep` | диагональный блик по CTA раз в 3s; `_area` с Mask |
-| `TabIndicator` (+`TabIndicatorItem`) | подчёркивание едет к активному табу, цвета текста Primary/Muted; панель хаба |
+| `PulseGlow` | пинг-понг альфы; CTA, live-точка, пол карточки Medium/Loud, победный слот |
+| `ShineSweep` | диагональный блик по главной CTA раз в 3s; `_area` с Mask |
+| `TabIndicator` (+`TabIndicatorItem`) | подчёркивание едет к активному табу; панель хаба |
 | `NumberCounter` | число тянется к новому значению 0.4s, вспышка Success/Danger; баланс |
-| `MoneyBurst` (+`MoneyBurstVariant`) | пул Image-частиц (монеты/купюры из `Textures/UI/Particles`): разлёт, гравитация, вращение, затухание; награда кликера, продажа дропа (`PlayAt(rect, count)` из центра RectTransform) |
-| `ScalePunch` | пунш масштаба 1.12; победный слот |
-| `ScreenFlash` | вспышка цветом редкости на весь экран; на последний ребёнок панели спина |
+| `MoneyBurst` (+`MoneyBurstVariant`) | пул Image-частиц (`Textures/UI/Particles`): награда кликера, продажа, громкий ревил (`PlayAt(rect, count)`) |
+| `ScalePunch` | пунш масштаба 1.12; победный слот, появление карточки |
+| `ScreenFlash` | вспышка цветом на весь экран, пик `_peakAlpha` 0.025; на последний ребёнок панели |
+| `CardFlip` | переворот карточки ревила (вызывающий обязан сделать `Play`) |
+| `RotateLoop` | вращение лучей ревила |
+| `ShockwaveRing` | ударная волна (scale + fade) |
+| `ScanlineSweep` / `SparkleField` | отделка ST «Сканер» / Souvenir «Искры» внутри `SkinCard` |
 
 Две конвенции для каждого эффекта:
 1. Твины с `SetUpdate(true)` и `SetLink(gameObject)`; в `OnDisable` они убиваются и объект возвращается в итоговое состояние (alpha 1, rest scale).
-2. Сериализованные ссылки назначаются до активации объекта (Awake/OnEnable без null-проверок упадут). Значения тайминга и цвета лежат на компоненте, не в коде; не менять тайминги, на которые рассчитывают презентеры.
+2. Сериализованные ссылки назначаются до активации объекта. Значения тайминга и цвета лежат на компоненте/конфиге, не в коде; не менять тайминги, на которые рассчитывают презентеры.
 
 ## 7. Экраны
-- GameHub: верхняя панель 96px (Surface + 1px Stroke): логотип + "OPEN CASE" (CASE акцентом), табы CASES/INVENTORY (иконка + Caption, TabIndicator), справа пилюля баланса и профиль. Слева лента OthersDrop 240px (Surface, "LIVE DROPS" с пульсирующей точкой). Остальное: Background.
-- Кейсы: H1 категории с 4px акцентной полосой; сетка CaseView 260x300, gap 24: иконка + свечение, название, пилюля цены.
-- Спин: Back (ghost) слева, "OPENING CASE" + H1 название, лента на всю ширину (плитки 240x232, gap 24, маркер Accent со свечением, затухание по краям 240px), CTA "OPEN . цена" 400x76 (ShineSweep + PulseGlow). Победа: пунш слота, обводка и свечение редкости, вспышка. Справа в каждой ленте после её остановки появляется карточка дропа 540px (Surface, полоса редкости слева, оружие Caption, имя Bold 22, износ и бейджи STATTRAK/SOUVENIR, цена Number, SELL Success-пилюля; продано: SurfaceRaised-пилюля "SOLD +цена" Success, инфо приглушено, MoneyBurst от кнопки). Лучший дроп при N > 1: только обводка карточки цветом редкости (без свечения поверх текста), в проданном состоянии снимается. Продажа, вернувшая 0: без MoneyBurst и "+0.00", карточка приглушена без SELL. При N > 1 под лентами плашка 80px: TOTAL + сумма непроданных, счётчик, SELL ALL (Success) / "ALL SOLD +сумма всего проданного в этом результате".
-- Инвентарь: H1 + счётчик и сумма, кнопки выбора справа (пилюли 44px), SELL (Success), сетка SkinView 200x220; выбранный: Accent 2px обводка + Check-бейдж; пустое состояние "NO SKINS YET".
-- Попап скина: RoundedRect24 720 шириной, иконка с свечением, H2 имя, цена Accent, SELL (Success) / CLOSE (ghost).
+- GameHub: верхняя панель 96px (Surface + кромка Stroke с `AccentEdge`): логотип + «OPEN CASE», табы (CASES, INVENTORY, EARN, UPGRADE, CONTRACTS; иконка + Caption, `TabIndicator`), справа пилюля баланса (`NumberCounter`) и профиль (тап открывает настройки). Слева лента LIVE DROPS (`OthersDropBar`: `SkinCardSmall` из пула, новые сверху, у Loud при появлении `SkinCard.PlayAppear`).
+- Кейсы: H1 категории с акцентной полосой; плитка `CaseView`: рамка Stroke -> Accent на hover, пол Accent под иконкой кейса (не редкость), название, пилюля цены.
+- Спин: Back (ghost), «OPENING CASE» + H1 название, лента на всю ширину (слоты `SkinCardSlot`, маркер Accent, затухание по краям), множитель чипами x1-x5 (`SpinCountOption`), CTA «OPEN . цена» (ShineSweep + PulseGlow). Победа: пунш слота; когда остановились все ленты, открывается `SkinReveal`. Содержимое кейса сеткой `SkinCardSmall` с шансом редкости.
+- Инвентарь: H1 + счётчик и сумма, SELL (Success), `SkinPicker` с `SkinCard`; выбранный: Accent обводка + Check; пустое состояние «NO SKINS YET». Фильтры и сортировка дропдаунами.
+- Апгрейд: вход (первый выбранный + стопка ×N) и цель крупными карточками, между ними циферблат шанса (`UpgradeChanceDial`), список целей карточками + шанс, слайдер доплаты; успех ведёт в `SkinReveal`, провал «LOST» в панели.
+- Контракты: 10 слотов `SkinCardSmall` (пустой: `DashedOutline16`), исходы + шанс, `SignaturePad` в рамке; результат в `SkinReveal`.
+- Кликер: монета с `Floor` (Accent, `PulseGlow`) и бликом `CardInnerLight` (под `Mask`). Настройки и подтверждение: попапы RoundedRect24.
 
-## 8. Do / Don't
-- Do: токены из `UiTheme`; Rubik; спрайты из `Generated`; `Visual`-паттерн; PanelAppear на Content; проверка скриншотом.
-- Don't: свои цвета и шрифты в префабах; тени; цвет редкости в тексте; PanelAppear на элементе внутри LayoutGroup; магические числа в эффектах; правка YAML префабов при открытом редакторе (только `PrefabUtility`).
+## 8. Поддерживаемые пропорции и портрет
+- Сейчас поддерживаем 16:9–16:10 на холсте 1920x1080. 4:3 и портрет отложены (отдельная сессия пользователя).
+- Что ломается на 4:3: Upgrade (правая колонка налезает на пикер, CTA UPGRADE обрезана, чипы множителя режутся на x10, MAX уходит за экран) и Contracts (сетка 5x2 слотов выходит за правый край, итог и исходы обрезаны); верхняя панель хаба перекрывает таб CONTRACTS, сетки инвентаря/пикера прижаты к правому краю.
+- Компоненты (карточка, ревил, попап, кнопки) к портрету готовы: размер карточки задаёт родитель (`LayoutElement`/родитель), внутри якоря и Layout Groups; не завязывай раскладку на фиксированную ширину экрана или «справа от ленты есть N px».
 
 ## 8.1. Лейаут
 - Раскладку делаем компонентами Unity Layout: `Horizontal/Vertical/GridLayoutGroup`, `LayoutElement` (min/preferred/flexible), `ContentSizeFitter`, `AspectRatioFitter`, якоря и `RectTransform`.
 - Свою логику лейаута в коде (расчёт позиций, размеров, `anchoredPosition` в цикле) пишем, только если нужное поведение или его часть Unity Layout сделать не может. Пример: равномерный `localScale` содержимого, который layout-группы игнорируют. Тогда кастомной остаётся только эта часть, в виде маленького переиспользуемого компонента в `Shared.UI`, остальное по-прежнему на Unity Layout.
 
-## 9. Как проверять (Unity MCP)
+## 9. Do / Don't
+- Do: токены из `UiTheme`; Rubik; спрайты из `Generated`; `Visual`-паттерн; `SkinCard` для любого скина; `SkinReveal` для любого результата; `ButtonFeedback._disabledGroup` для выключенных CTA; текст >= 20 эффективно; `AsyncImage` для контента; `PanelAppear` на Content; `Validate Sliced Images` после правок UI; проверка скриншотом.
+- Don't: свои цвета, шрифты и disabled-спрайты в префабах; тени; отдельные glow-пятна за иконками; цвет редкости в обычном тексте; свои вью скина или свой экран результата; Pill-множитель 1 на тонких полосах; PanelAppear на элементе внутри LayoutGroup; магические числа в эффектах; открывать модалку, не закрыв дропдауны `SkinPicker`; правка YAML префабов при открытом редакторе (только `PrefabUtility`).
+
+## 10. Как проверять (Unity MCP)
 1. Play из `BootstrappScene`, пройти экран через `execute_code` (найти `Button`, вызвать `onClick.Invoke()`).
-2. Скриншот: `manage_camera` action `screenshot` (файл в `Assets/Screenshots/`, папку удалить после). Редактор должен быть в фокусе, иначе кадр чёрный или анимации стоят.
-3. Без фокуса: `EditorApplication.isPaused = true` + `EditorApplication.Step()` по кадрам, анимации прыжком `TweenExtensions.Goto`, снимок через временную камеру и RenderTexture.
-4. `read_console` без ошибок; EditMode через `run_tests` (см. AGENTS.md).
+2. Размер кадра: `PlayModeWindow.SetCustomRenderingResolution` (1920x1080), иначе скриншоты 855x482 и эффективные размеры текста не те. Скриншот: `manage_camera` action `screenshot` (`include_image`, папка внутри проекта, например `Temp/opencase-shots`, не коммитить).
+3. Unity должен быть frontmost: без фокуса player loop не тикает (чёрный кадр, вечный спиннер, анимации стоят). Белые кадры вместе с «PlayerLoop called recursively» в консоли = артефакт захвата, а не баг игры (замерено покадрово: вспышки не выше `_peakAlpha`); перепроверь после очистки консоли.
+4. Без фокуса: `EditorApplication.isPaused = true` + `EditorApplication.Step()`, анимации прыжком `TweenExtensions.Goto`.
+5. `read_console` без ошибок; EditMode через `run_tests` (см. AGENTS.md); `Tools/UI/Validate Sliced Images`.

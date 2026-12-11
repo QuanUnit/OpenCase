@@ -18,6 +18,7 @@ namespace Features.Upgrade.UI.Panels
         [SerializeField] private string _chanceFormat = "{0:0.0}%";
         [SerializeField] private string _emptyChanceText = "-";
         [SerializeField, Range(0f, 0.5f)] private float _landingEdgeMargin = 0.15f;
+        [SerializeField] private GameObject[] _resultHiddenObjects;
         [SerializeField] private Ease _rollEase = Ease.OutQuart;
 
         private Tween _rollTween;
@@ -32,6 +33,19 @@ namespace Features.Upgrade.UI.Panels
         {
             _successZone.fillAmount = 0f;
             _chanceText.text = _emptyChanceText;
+        }
+
+        public void SetChanceTextVisible(bool isVisible)
+        {
+            _chanceText.gameObject.SetActive(isVisible);
+        }
+
+        public void SetResultMode(bool isResult)
+        {
+            foreach (var hidden in _resultHiddenObjects)
+            {
+                hidden.SetActive(isResult == false);
+            }
         }
 
         public void ResetPointer()

@@ -60,6 +60,11 @@ namespace Features.Inventory.UI.Panels
             }
         }
 
+        public void Close()
+        {
+            SetOpened(false);
+        }
+
         private void SetOpened(bool isOpened)
         {
             _popup.SetActive(isOpened);

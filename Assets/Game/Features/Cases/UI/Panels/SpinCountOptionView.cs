@@ -1,4 +1,5 @@
 using System;
+using Shared.UI.Theme;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,10 +16,9 @@ namespace Features.Cases.UI.Panels
         [SerializeField] private Image _visual;
         [SerializeField] private TMP_Text _text;
         [SerializeField] private string _textFormat = "x{0}";
-        [SerializeField] private Color _normalFillColor = new Color32(0x1D, 0x21, 0x2C, 0xFF);
-        [SerializeField] private Color _normalTextColor = new Color32(0x8A, 0x93, 0xA6, 0xFF);
-        [SerializeField] private Color _selectedFillColor = new Color32(0xFF, 0x8A, 0x1F, 0xFF);
-        [SerializeField] private Color _selectedTextColor = new Color32(0x0B, 0x0D, 0x12, 0xFF);
+        [SerializeField] private UiTheme _theme;
+
+        private bool _isSelected;
 
         private void OnEnable()
         {
@@ -33,13 +33,25 @@ namespace Features.Cases.UI.Panels
 
         public void SetSelected(bool isSelected)
         {
-            _visual.color = isSelected == true ? _selectedFillColor : _normalFillColor;
-            _text.color = isSelected == true ? _selectedTextColor : _normalTextColor;
+            _isSelected = isSelected;
+
+            Refresh();
         }
 
         public void SetInteractable(bool isInteractable)
         {
             _button.interactable = isInteractable;
+
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            var fillColor = _theme.GetColor(_isSelected == true ? UiColorToken.Accent : UiColorToken.SurfaceRaised);
+            var textColor = _theme.GetColor(_isSelected == true ? UiColorToken.Background : UiColorToken.TextMuted);
+
+            _visual.color = fillColor;
+            _text.color = textColor;
         }
 
         private void ClickHandle()

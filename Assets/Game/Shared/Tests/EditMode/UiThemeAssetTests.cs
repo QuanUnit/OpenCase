@@ -67,14 +67,27 @@ namespace Shared.Tests.EditMode
         }
 
         [Test]
-        public void TypeScale_Values_MatchSpec()
+        public void Asset_Typography_MatchSpec()
         {
-            Assert.AreEqual(44f, _theme.Heading1Size);
+            Assert.AreEqual(48f, _theme.Heading1Size);
             Assert.AreEqual(2f, _theme.Heading1CharacterSpacing);
-            Assert.AreEqual(30f, _theme.Heading2Size);
-            Assert.AreEqual(22f, _theme.BodySize);
-            Assert.AreEqual(16f, _theme.CaptionSize);
-            Assert.AreEqual(24f, _theme.NumberSize);
+            Assert.AreEqual(34f, _theme.Heading2Size);
+            Assert.AreEqual(26f, _theme.BodySize);
+            Assert.AreEqual(20f, _theme.CaptionSize);
+            Assert.AreEqual(28f, _theme.NumberSize);
+            Assert.AreEqual(72f, _theme.ButtonHeight);
+            Assert.AreEqual(64f, _theme.ButtonSecondaryHeight);
+            Assert.AreEqual(28f, _theme.ChipHeight);
+            Assert.AreEqual(64f, _theme.MinTouchSize);
+            Assert.AreEqual(40f, _theme.RevealNameSize);
+            Assert.AreEqual(44f, _theme.RevealPriceSize);
+        }
+
+        [Test]
+        public void Asset_StatTrakAndSouvenir_MatchSpec()
+        {
+            Assert.AreEqual("CF6A32FF", ColorUtility.ToHtmlStringRGBA(_theme.StatTrak));
+            Assert.AreEqual("FFD700FF", ColorUtility.ToHtmlStringRGBA(_theme.Souvenir));
         }
 
         [Test]

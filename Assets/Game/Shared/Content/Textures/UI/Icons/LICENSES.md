@@ -16,3 +16,5 @@
 | `icon_case.png` | existing project asset (pre-redesign) | unchanged |
 
 Generated 9-slice sprites in `../Generated/` (RoundedRect12/16/24, Pill, RoundedOutline16, SoftGlow, VerticalGradient, Circle) are also generated procedurally.
+
+Generated sprites in `../Generated/` CardFrame16, CardInnerLight, Floor, LightBeam, Rays, Shockwave, Scanlines, ScanBar, Sparkle, DashedOutline16 are generated procedurally by `Tools/UI/Generate Sprites` (`Shared.Editor.UI.UiSpriteGenerator`, white on transparent); project-owned, no third-party licence.

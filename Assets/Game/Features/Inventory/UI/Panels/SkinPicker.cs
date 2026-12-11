@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using Features.Inventory.Data;
 using Features.Skins.Data;
+using Features.Skins.UI.Cards;
+using Shared.Tools.Pooling;
 using Shared.UI.Layout;
 using TMPro;
 using UnityEngine;
@@ -31,7 +33,7 @@ namespace Features.Inventory.UI.Panels
 
         [SerializeField] private GridPageCapacity _gridCapacity;
         [SerializeField] private Transform _cardsRoot;
-        [SerializeField] private SkinView _cardPrefab;
+        [SerializeField] private SkinCard _cardPrefab;
 
         [Header("Sort")]
         [SerializeField] private SkinPickerDropdown _sortDropdown;
@@ -70,9 +72,11 @@ namespace Features.Inventory.UI.Panels
         [SerializeField] private GameObject _inventoryEmptyState;
         [SerializeField] private GameObject _nothingFoundState;
 
-        private readonly List<SkinView> _cards = new List<SkinView>();
-        private readonly Dictionary<SkinView, SkinInstanceId> _cardIds = new Dictionary<SkinView, SkinInstanceId>();
+        private readonly List<SkinCard> _cards = new List<SkinCard>();
+        private readonly Dictionary<SkinCard, SkinInstanceId> _cardIds = new Dictionary<SkinCard, SkinInstanceId>();
         private readonly List<SkinPickerDropdownOption.Data> _optionsBuffer = new List<SkinPickerDropdownOption.Data>();
+
+        private ComponentPool<SkinCard> _cardsPool;
 
         private void OnEnable()
         {
@@ -85,33 +89,65 @@ namespace Features.Inventory.UI.Panels
             _nextButton.onClick.AddListener(NextClickHandle);
         }
 
-        public void SetCards(IReadOnlyList<SkinInstanceId> ids, IReadOnlyList<SkinView.Data> data, IReadOnlyList<SkinCardState> states)
+        public void SetCards(IReadOnlyList<SkinInstanceId> ids, IReadOnlyList<SkinCardData> data, IReadOnlyList<SkinCardState> states)
         {
+            _cardsPool ??= new ComponentPool<SkinCard>(_cardPrefab, _cardsRoot);
+
+            while (_cards.Count > ids.Count)
+            {
+                ReleaseLastCard();
+            }
+
             while (_cards.Count < ids.Count)
             {
-                var created = Instantiate(_cardPrefab, _cardsRoot);
+                var created = _cardsPool.Get(_cardsRoot);
                 created.Clicked += CardClickHandle;
                 _cards.Add(created);
             }
 
-            _cardIds.Clear();
-
             for (var index = 0; index < _cards.Count; index++)
             {
                 var card = _cards[index];
-                var isUsed = index < ids.Count;
+                var id = ids[index];
+                var isShown = _cardIds.TryGetValue(card, out var shownId) == true && shownId == id;
 
-                card.gameObject.SetActive(isUsed);
-
-                if (isUsed == false)
+                if (isShown == false)
                 {
-                    continue;
+                    card.Clear();
+                    card.SetData(data[index]);
+                    _cardIds[card] = id;
                 }
 
-                card.SetView(data[index]);
-                card.SetState(states[index]);
-                _cardIds.Add(card, ids[index]);
+                ApplyState(card, states[index]);
             }
+        }
+
+        public void CloseDropdowns()
+        {
+            _sortDropdown.Close();
+            _rarityDropdown.Close();
+            _typeDropdown.Close();
+        }
+
+        private void ReleaseLastCard()
+        {
+            var lastIndex = _cards.Count - 1;
+            var card = _cards[lastIndex];
+
+            card.Clicked -= CardClickHandle;
+            card.Clear();
+            _cardIds.Remove(card);
+            _cards.RemoveAt(lastIndex);
+            _cardsPool.Release(card);
+        }
+
+        private void ApplyState(SkinCard card, SkinCardState state)
+        {
+            var isUnavailable = state == SkinCardState.Unavailable;
+
+            card.SetSelected(state == SkinCardState.Selected);
+            card.SetInteractable(isUnavailable == false);
+            card.SetDimmed(isUnavailable);
         }
 
         public void SetToolbar(SkinPickerSortField sortField, bool isDescending, IReadOnlyCollection<Rarity> rarities, bool isStatTrakOnly, bool isSouvenirOnly)
@@ -248,7 +284,7 @@ namespace Features.Inventory.UI.Panels
             _nothingFoundState.SetActive(isNothingFound);
         }
 
-        private void CardClickHandle(SkinView sender)
+        private void CardClickHandle(SkinCard sender)
         {
             SkinClicked?.Invoke(_cardIds[sender]);
         }

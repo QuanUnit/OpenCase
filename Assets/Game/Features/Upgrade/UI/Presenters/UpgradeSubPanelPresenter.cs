@@ -14,6 +14,7 @@ using Features.Upgrade.Services;
 using Features.Upgrade.UI.Panels;
 using Features.Wallet.Services;
 using QCore.UISystem.Presenters;
+using QCore.UISystem.Services;
 using Shared.Economy;
 
 namespace Features.Upgrade.UI.Presenters
@@ -27,6 +28,7 @@ namespace Features.Upgrade.UI.Presenters
         private readonly IWallet<Money> _wallet;
         private readonly UpgradeConfig _upgradeConfig;
         private readonly ISkinCardDataFactory _skinCardDataFactory;
+        private readonly IUIPanelsService _panelsService;
         private readonly List<Skin> _sources = new List<Skin>();
         private readonly List<Skin> _targets = new List<Skin>();
         private readonly List<float> _chances = new List<float>();
@@ -40,13 +42,14 @@ namespace Features.Upgrade.UI.Presenters
         private CancellationTokenSource _rollCancellation;
         private SkinPickerController _skinPicker;
 
-        public UpgradeSubPanelPresenter(IUpgradeService upgradeService, IInventoryService inventoryService, IWallet<Money> wallet, UpgradeConfig upgradeConfig, ISkinCardDataFactory skinCardDataFactory)
+        public UpgradeSubPanelPresenter(IUpgradeService upgradeService, IInventoryService inventoryService, IWallet<Money> wallet, UpgradeConfig upgradeConfig, ISkinCardDataFactory skinCardDataFactory, IUIPanelsService panelsService)
         {
             _upgradeService = upgradeService;
             _inventoryService = inventoryService;
             _wallet = wallet;
             _upgradeConfig = upgradeConfig;
             _skinCardDataFactory = skinCardDataFactory;
+            _panelsService = panelsService;
         }
 
         protected override void StartPresentingInternal()
@@ -225,15 +228,29 @@ namespace Features.Upgrade.UI.Presenters
                 return;
             }
 
-            Panel.PlayResult(isSuccess, _skinCardDataFactory.CreatePresentation(offer.Target).RarityColor);
+            Panel.PlayResult(isSuccess, _skinCardDataFactory.Create(offer.Target));
+
+            var holdDuration = isSuccess == true ? _upgradeConfig.WinHoldDuration : _upgradeConfig.ResultHoldDuration;
 
             isCanceled = await UniTask
-                .Delay(TimeSpan.FromSeconds(_upgradeConfig.ResultHoldDuration), DelayType.UnscaledDeltaTime, PlayerLoopTiming.Update, cancellationToken)
+                .Delay(TimeSpan.FromSeconds(holdDuration), DelayType.UnscaledDeltaTime, PlayerLoopTiming.Update, cancellationToken)
                 .SuppressCancellationThrow();
 
             if (isCanceled == true)
             {
                 return;
+            }
+
+            if (isSuccess == false)
+            {
+                isCanceled = await Panel
+                    .PlayLostFadeOut(_upgradeConfig.LostFadeDuration, cancellationToken)
+                    .SuppressCancellationThrow();
+
+                if (isCanceled == true)
+                {
+                    return;
+                }
             }
 
             _isRolling = false;
@@ -242,6 +259,15 @@ namespace Features.Upgrade.UI.Presenters
             ClearSelection();
             Panel.ResetResult();
             Panel.SetInputBlocked(false);
+
+            if (isSuccess == true)
+            {
+                _skinPicker.CloseDropdowns();
+
+                var request = new SkinRevealRequest(new[] { offer.Target }, SkinRevealKind.Upgrade, null);
+
+                _panelsService.OpenWithPayload<SkinRevealPanel, SkinRevealRequest>(request);
+            }
         }
 
         private void RebuildTargets()
@@ -312,7 +338,7 @@ namespace Features.Upgrade.UI.Presenters
             }
 
             Panel.SetTargetChances(_chances);
-            Panel.SetTarget(CreateCardData(_targets[_targetIndex]), _chances[_targetIndex]);
+            Panel.SetTarget(_skinCardDataFactory.Create(_targets[_targetIndex]), _chances[_targetIndex]);
         }
 
         private void ClearSelection()
@@ -356,37 +382,16 @@ namespace Features.Upgrade.UI.Presenters
             }
         }
 
-        private UpgradeSkinCard.Data CreateCardData(Skin skin)
+        private SkinCardData CreateSourceCardData()
         {
-            var presentation = _skinCardDataFactory.CreatePresentation(skin);
-
-            return new UpgradeSkinCard.Data()
-            {
-                Icon = _skinCardDataFactory.CreateIconSource(presentation.Config),
-                Name = presentation.Name,
-                Price = presentation.SellPrice.ToUnits(),
-                RarityColor = presentation.RarityColor,
-            };
-        }
-
-        private UpgradeSkinCard.Data CreateSourceCardData()
-        {
-            var data = CreateCardData(_sources[0]);
-            data.Price = _upgradeService.GetSourcesPrice(_sources).ToUnits();
-
-            return data;
+            return _skinCardDataFactory.Create(_sources[0], _upgradeService.GetSourcesPrice(_sources));
         }
 
         private UpgradeTargetOption.Data CreateTargetData(Skin skin)
         {
-            var presentation = _skinCardDataFactory.CreatePresentation(skin);
-
             return new UpgradeTargetOption.Data()
             {
-                Icon = _skinCardDataFactory.CreateIconSource(presentation.Config),
-                Name = presentation.Name,
-                Price = presentation.SellPrice.ToUnits(),
-                RarityColor = presentation.RarityColor,
+                Card = _skinCardDataFactory.Create(skin),
                 Chance = _upgradeService.GetChance(_sources, skin, _extra),
             };
         }

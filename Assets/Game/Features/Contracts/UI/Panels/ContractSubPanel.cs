@@ -4,9 +4,7 @@ using System.Linq;
 using Features.Inventory.UI.Panels;
 using Features.Skins.Data;
 using QCore.UISystem.Panels;
-using Shared.ContentLoading;
 using Shared.UI;
-using Shared.UI.Effects;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,7 +19,6 @@ namespace Features.Contracts.UI.Panels
         public event Action SignatureConfirmClicked;
         public event Action SignatureCancelClicked;
         public event Action<float> SignatureCoverageChanged;
-        public event Action ResultCloseClicked;
 
         public SkinPicker SkinPicker => _skinPicker;
 
@@ -46,12 +43,6 @@ namespace Features.Contracts.UI.Panels
         [SerializeField] private Button _signatureConfirmButton;
         [SerializeField] private Button _signatureCancelButton;
 
-        [Header("Result")]
-        [SerializeField] private GameObject _resultPopup;
-        [SerializeField] private ContractResultView _resultView;
-        [SerializeField] private Button _resultCloseButton;
-        [SerializeField] private ScreenFlash _screenFlash;
-
         private readonly List<ContractOutcomeView> _outcomeViews = new List<ContractOutcomeView>();
 
         private void OnEnable()
@@ -66,13 +57,12 @@ namespace Features.Contracts.UI.Panels
             _signatureClearButton.onClick.AddListener(SignatureClearButtonClickHandle);
             _signatureConfirmButton.onClick.AddListener(SignatureConfirmButtonClickHandle);
             _signatureCancelButton.onClick.AddListener(SignatureCancelButtonClickHandle);
-            _resultCloseButton.onClick.AddListener(ResultCloseButtonClickHandle);
             _signaturePad.CoverageChanged += SignatureCoverageChangeHandle;
         }
 
-        public void SetSlot(int index, ContentImageSource icon, Color rarityColor)
+        public void SetSlot(int index, SkinCardData data)
         {
-            _slots[index].SetView(icon, rarityColor);
+            _slots[index].SetCard(data);
         }
 
         public void SetSlotEmpty(int index)
@@ -117,12 +107,18 @@ namespace Features.Contracts.UI.Panels
         {
             _inputGroup.interactable = isBlocked == false;
             _inputGroup.blocksRaycasts = isBlocked == false;
+
+            if (isBlocked == true)
+            {
+                SkinPicker.CloseDropdowns();
+            }
         }
 
         public int SlotsCount => _slots.Length;
 
         public void ShowSignature()
         {
+            SkinPicker.CloseDropdowns();
             _signaturePopup.SetActive(true);
             _signaturePad.Clear();
             SetSignatureButtonsInteractable(true);
@@ -149,18 +145,6 @@ namespace Features.Contracts.UI.Panels
             _signatureClearButton.interactable = isInteractable;
             _signatureCancelButton.interactable = isInteractable;
             _signatureConfirmButton.interactable = isInteractable;
-        }
-
-        public void ShowResult(ContractResultView.Data data)
-        {
-            _resultPopup.SetActive(true);
-            _resultView.Show(data);
-            _screenFlash.Play(data.RarityColor);
-        }
-
-        public void HideResult()
-        {
-            _resultPopup.SetActive(false);
         }
 
         private void SlotClickHandle(ContractSlotView sender)
@@ -193,11 +177,6 @@ namespace Features.Contracts.UI.Panels
             SignatureCoverageChanged?.Invoke(coverage);
         }
 
-        private void ResultCloseButtonClickHandle()
-        {
-            ResultCloseClicked?.Invoke();
-        }
-
         private void OnDisable()
         {
             foreach (var slot in _slots)
@@ -209,7 +188,6 @@ namespace Features.Contracts.UI.Panels
             _signatureClearButton.onClick.RemoveListener(SignatureClearButtonClickHandle);
             _signatureConfirmButton.onClick.RemoveListener(SignatureConfirmButtonClickHandle);
             _signatureCancelButton.onClick.RemoveListener(SignatureCancelButtonClickHandle);
-            _resultCloseButton.onClick.RemoveListener(ResultCloseButtonClickHandle);
             _signaturePad.CoverageChanged -= SignatureCoverageChangeHandle;
         }
     }

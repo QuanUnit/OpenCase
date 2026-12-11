@@ -22,17 +22,58 @@ namespace Shared.UI.Effects
         [SerializeField] private Color _normalColor = new Color32(0x15, 0x18, 0x21, 0xFF);
         [SerializeField] private Color _hoverColor = new Color32(0x1D, 0x21, 0x2C, 0xFF);
 
+        [Header("Disabled")]
+        [SerializeField] private CanvasGroup _disabledGroup;
+        [SerializeField, Range(0f, 1f)] private float _disabledAlpha = 0.4f;
+
         private bool _isHovered;
         private bool _isPressed;
+        private bool _wasInteractable = true;
+        private bool _hasDefaultColors;
+        private Color _defaultNormalColor;
+        private Color _defaultHoverColor;
         private Tween _scaleTween;
         private Tween _colorTween;
+        private Tween _alphaTween;
+
+        private void OnEnable()
+        {
+            _wasInteractable = IsInteractable();
+
+            if (_disabledGroup != null)
+            {
+                _disabledGroup.alpha = _wasInteractable == true ? 1f : _disabledAlpha;
+            }
+        }
+
+        private void Update()
+        {
+            var isInteractable = IsInteractable();
+
+            if (isInteractable == _wasInteractable)
+            {
+                return;
+            }
+
+            _wasInteractable = isInteractable;
+
+            if (isInteractable == false)
+            {
+                _isHovered = false;
+                _isPressed = false;
+            }
+
+            Refresh();
+        }
 
         private void OnDisable()
         {
             _scaleTween?.Kill();
             _colorTween?.Kill();
+            _alphaTween?.Kill();
             _scaleTween = null;
             _colorTween = null;
+            _alphaTween = null;
             _isHovered = false;
             _isPressed = false;
             _target.localScale = _restScale;
@@ -68,9 +109,61 @@ namespace Shared.UI.Effects
             Refresh();
         }
 
+        public void SetColors(Color normal, Color hover)
+        {
+            EnsureDefaultColors();
+
+            _normalColor = normal;
+            _hoverColor = hover;
+
+            ApplyColorImmediately();
+        }
+
+        public void RestoreColors()
+        {
+            EnsureDefaultColors();
+
+            _normalColor = _defaultNormalColor;
+            _hoverColor = _defaultHoverColor;
+
+            ApplyColorImmediately();
+        }
+
+        private void EnsureDefaultColors()
+        {
+            if (_hasDefaultColors == true)
+            {
+                return;
+            }
+
+            _hasDefaultColors = true;
+            _defaultNormalColor = _normalColor;
+            _defaultHoverColor = _hoverColor;
+        }
+
+        private void ApplyColorImmediately()
+        {
+            if (_useColorLerp == false)
+            {
+                return;
+            }
+
+            _colorTween?.Kill();
+            _colorTween = null;
+
+            var isHighlighted = IsInteractable() == true && _isHovered == true;
+
+            _colorTarget.color = isHighlighted == true ? _hoverColor : _normalColor;
+        }
+
+        private bool IsInteractable()
+        {
+            return _selectable == null || _selectable.IsInteractable() == true;
+        }
+
         private void Refresh()
         {
-            var isInteractable = _selectable == null || _selectable.IsInteractable() == true;
+            var isInteractable = IsInteractable();
             var scale = 1f;
 
             if (isInteractable == true && _isPressed == true)
@@ -88,6 +181,18 @@ namespace Shared.UI.Effects
                 .SetEase(_ease)
                 .SetUpdate(true)
                 .SetLink(gameObject);
+
+            if (_disabledGroup != null)
+            {
+                _alphaTween?.Kill();
+                var targetAlpha = isInteractable == true ? 1f : _disabledAlpha;
+
+                _alphaTween = DOTween
+                    .To(() => _disabledGroup.alpha, value => _disabledGroup.alpha = value, targetAlpha, _duration)
+                    .SetEase(_ease)
+                    .SetUpdate(true)
+                    .SetLink(gameObject);
+            }
 
             if (_useColorLerp == true)
             {

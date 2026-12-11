@@ -1,8 +1,8 @@
 using System;
-using Shared.ContentLoading;
+using Features.Skins.Data;
+using Features.Skins.UI.Cards;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Features.Contracts.UI.Panels
 {
@@ -10,16 +10,13 @@ namespace Features.Contracts.UI.Panels
     {
         public event Action<ContractSlotView> Clicked;
 
-        [SerializeField] private Button _button;
-        [SerializeField] private GameObject _filled;
-        [SerializeField] private GameObject _placeholder;
+        [SerializeField] private SkinCard _card;
+        [SerializeField] private GameObject _empty;
         [SerializeField] private TMP_Text _number;
-        [SerializeField] private AsyncImage _icon;
-        [SerializeField] private Image _rarityStrip;
 
         private void OnEnable()
         {
-            _button.onClick.AddListener(ClickHandle);
+            _card.Clicked += CardClickHandle;
         }
 
         public void SetNumber(int number)
@@ -27,31 +24,29 @@ namespace Features.Contracts.UI.Panels
             _number.SetText("{0}", number);
         }
 
-        public void SetView(ContentImageSource icon, Color rarityColor)
+        public void SetCard(SkinCardData data)
         {
-            _filled.SetActive(true);
-            _placeholder.SetActive(false);
+            _card.gameObject.SetActive(true);
+            _empty.SetActive(false);
 
-            _icon.Bind(icon);
-            _rarityStrip.color = rarityColor;
-            _button.interactable = true;
+            _card.SetData(data);
         }
 
         public void SetEmpty()
         {
-            _filled.SetActive(false);
-            _placeholder.SetActive(true);
-            _button.interactable = false;
+            _card.Clear();
+            _card.gameObject.SetActive(false);
+            _empty.SetActive(true);
         }
 
-        private void ClickHandle()
+        private void CardClickHandle(SkinCard sender)
         {
             Clicked?.Invoke(this);
         }
 
         private void OnDisable()
         {
-            _button.onClick.RemoveListener(ClickHandle);
+            _card.Clicked -= CardClickHandle;
         }
     }
 }

@@ -18,6 +18,8 @@ namespace Shared.UI.Theme
         public Color Success => _success;
         public Color Danger => _danger;
         public Color Overlay => _overlay;
+        public Color StatTrak => _statTrak;
+        public Color Souvenir => _souvenir;
 
         public TMP_FontAsset BodyFont => _bodyFont;
         public TMP_FontAsset HeadingFont => _headingFont;
@@ -27,6 +29,8 @@ namespace Shared.UI.Theme
         public float BodySize => _bodySize;
         public float CaptionSize => _captionSize;
         public float NumberSize => _numberSize;
+        public float RevealNameSize => _revealNameSize;
+        public float RevealPriceSize => _revealPriceSize;
 
         public Sprite RoundedRect12 => _roundedRect12;
         public Sprite RoundedRect16 => _roundedRect16;
@@ -47,6 +51,10 @@ namespace Shared.UI.Theme
         public float SpacingSmall => _spacingSmall;
         public float SpacingMedium => _spacingMedium;
         public float SpacingLarge => _spacingLarge;
+        public float ButtonHeight => _buttonHeight;
+        public float ButtonSecondaryHeight => _buttonSecondaryHeight;
+        public float ChipHeight => _chipHeight;
+        public float MinTouchSize => _minTouchSize;
         public float RarityStripThickness => _rarityStripThickness;
         public float RarityGlowAlpha => _rarityGlowAlpha;
 
@@ -70,16 +78,20 @@ namespace Shared.UI.Theme
         [SerializeField] private Color _success = new Color32(0x3D, 0xDC, 0x84, 0xFF);
         [SerializeField] private Color _danger = new Color32(0xFF, 0x4D, 0x5E, 0xFF);
         [SerializeField] private Color _overlay = new Color(0f, 0f, 0f, 0.85f);
+        [SerializeField] private Color _statTrak = new Color32(0xCF, 0x6A, 0x32, 0xFF);
+        [SerializeField] private Color _souvenir = new Color32(0xFF, 0xD7, 0x00, 0xFF);
 
         [Header("Typography")]
         [SerializeField] private TMP_FontAsset _bodyFont;
         [SerializeField] private TMP_FontAsset _headingFont;
-        [SerializeField] private float _heading1Size = 44f;
+        [SerializeField] private float _heading1Size = 48f;
         [SerializeField] private float _heading1CharacterSpacing = 2f;
-        [SerializeField] private float _heading2Size = 30f;
-        [SerializeField] private float _bodySize = 22f;
-        [SerializeField] private float _captionSize = 16f;
-        [SerializeField] private float _numberSize = 24f;
+        [SerializeField] private float _heading2Size = 34f;
+        [SerializeField] private float _bodySize = 26f;
+        [SerializeField] private float _captionSize = 20f;
+        [SerializeField] private float _numberSize = 28f;
+        [SerializeField] private float _revealNameSize = 40f;
+        [SerializeField] private float _revealPriceSize = 44f;
 
         [Header("Shapes")]
         [SerializeField] private Sprite _roundedRect12;
@@ -103,6 +115,10 @@ namespace Shared.UI.Theme
         [SerializeField] private float _spacingSmall = 16f;
         [SerializeField] private float _spacingMedium = 24f;
         [SerializeField] private float _spacingLarge = 32f;
+        [SerializeField] private float _buttonHeight = 72f;
+        [SerializeField] private float _buttonSecondaryHeight = 64f;
+        [SerializeField] private float _chipHeight = 28f;
+        [SerializeField] private float _minTouchSize = 64f;
         [SerializeField] private float _rarityStripThickness = 4f;
         [SerializeField, Range(0f, 1f)] private float _rarityGlowAlpha = 0.3f;
 

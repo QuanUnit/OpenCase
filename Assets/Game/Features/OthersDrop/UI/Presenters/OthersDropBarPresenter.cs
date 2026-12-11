@@ -3,6 +3,7 @@ using Features.OthersDrop.Configs;
 using Features.OthersDrop.Services;
 using Features.OthersDrop.UI.Panels;
 using Features.Skins.Data;
+using Features.Skins.UI.Cards;
 using QCore.Tools.Timers;
 using QCore.UISystem.Presenters;
 using Shared.Tools.Random;
@@ -50,19 +51,19 @@ namespace Features.OthersDrop.UI.Presenters
         {
             var skin = _generator.Next();
 
-            Panel.AddSkinView(skin, ConfigureSkinView);
+            Panel.AddSkinCard(skin, ConfigureSkinCard);
         }
 
-        private void ConfigureSkinView(Skin skin, SkinView view)
+        private void ConfigureSkinCard(Skin skin, SkinCard card)
         {
-            var presentation = _skinCardDataFactory.CreatePresentation(skin);
+            var data = _skinCardDataFactory.Create(skin);
 
-            view.SetView(new SkinView.Data()
+            card.SetData(data);
+
+            if (data.Loudness == SkinCardLoudness.Loud)
             {
-                Name = presentation.Name,
-                RarityBar = presentation.RarityColor,
-                SkinIcon = _skinCardDataFactory.CreateIconSource(presentation.Config),
-            });
+                card.PlayAppear();
+            }
         }
 
         protected override void StopPresentingInternal()

@@ -41,5 +41,17 @@ namespace Features.Skins.Tests.EditMode
 
             Assert.AreEqual(string.Empty, _config.WeaponName);
         }
+
+        [Test]
+        public void WeaponName_IdAssignedAfterFirstRead_ReflectsCurrentId()
+        {
+            _config.Id = new SkinId("Asiimov");
+            _config.Name = "Asiimov";
+            Assert.AreEqual(string.Empty, _config.WeaponName);
+
+            _config.Id = new SkinId("AK-47_Asiimov");
+
+            Assert.AreEqual("AK-47", _config.WeaponName);
+        }
     }
 }

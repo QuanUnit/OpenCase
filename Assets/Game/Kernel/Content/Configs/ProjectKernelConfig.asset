@@ -13,3 +13,5 @@ MonoBehaviour:
   m_Name: ProjectKernelConfig
   m_EditorClassIdentifier: 
   _mainSceneName: RuntimeScene
+  _tweenersCapacity: 800
+  _sequencesCapacity: 400

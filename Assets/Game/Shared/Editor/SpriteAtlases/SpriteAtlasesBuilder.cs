@@ -22,12 +22,14 @@ namespace Shared.Editor.SpriteAtlases
 
             foreach (var rule in config.Rules)
             {
+                var excludedFolderPaths = rule.GetExcludedFolderPaths();
+
                 foreach (var sourceFolder in GetSourceFolders(rule))
                 {
-                    ApplySpriteSettings(rule, sourceFolder);
+                    ApplySpriteSettings(rule, sourceFolder, excludedFolderPaths);
 
-                    var atlas = BuildAtlas(rule, sourceFolder);
-                    RegisterInAddressables(rule, atlas);
+                    var atlas = BuildAtlas(rule, sourceFolder, excludedFolderPaths);
+                    UpdateAddressablesEntry(rule, atlas);
                     atlases.Add(atlas);
                 }
             }
@@ -67,9 +69,12 @@ namespace Shared.Editor.SpriteAtlases
             return AssetDatabase.GetSubFolders(rule.SourceFolderPath).OrderBy(path => path);
         }
 
-        private static void ApplySpriteSettings(SpriteAtlasRule rule, string sourceFolder)
+        private static void ApplySpriteSettings(SpriteAtlasRule rule, string sourceFolder, string[] excludedFolderPaths)
         {
-            var texturePaths = AssetDatabase.FindAssets("t:Texture2D", new[] { sourceFolder }).Select(AssetDatabase.GUIDToAssetPath);
+            var texturePaths = AssetDatabase.FindAssets("t:Texture2D", new[] { sourceFolder })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Where(path => IsInFolders(path, excludedFolderPaths) == false)
+                .ToList();
 
             try
             {
@@ -98,14 +103,22 @@ namespace Shared.Editor.SpriteAtlases
             foreach (var platform in rule.Platforms)
             {
                 var settings = importer.GetPlatformTextureSettings(platform.PlatformName);
+                var maxTextureSize = GetSpriteMaxTextureSize(rule, settings, platform);
+                var format = rule.UncompressedSprites == true ? TextureImporterFormat.Automatic : settings.format;
+                var compression = rule.UncompressedSprites == true ? TextureImporterCompression.Uncompressed : settings.textureCompression;
 
-                if (settings.overridden == true && settings.maxTextureSize == platform.SpriteMaxTextureSize)
+                if (settings.overridden == true
+                    && settings.maxTextureSize == maxTextureSize
+                    && settings.format == format
+                    && settings.textureCompression == compression)
                 {
                     continue;
                 }
 
                 settings.overridden = true;
-                settings.maxTextureSize = platform.SpriteMaxTextureSize;
+                settings.maxTextureSize = maxTextureSize;
+                settings.format = format;
+                settings.textureCompression = compression;
                 importer.SetPlatformTextureSettings(settings);
                 isChanged = true;
             }
@@ -113,12 +126,24 @@ namespace Shared.Editor.SpriteAtlases
             return isChanged;
         }
 
-        private static SpriteAtlas BuildAtlas(SpriteAtlasRule rule, string sourceFolder)
+        private static int GetSpriteMaxTextureSize(SpriteAtlasRule rule, TextureImporterPlatformSettings settings, SpriteAtlasPlatformSettings platform)
+        {
+            if (rule.KeepSmallerSpriteOverrides == true
+                && settings.overridden == true
+                && settings.maxTextureSize < platform.SpriteMaxTextureSize)
+            {
+                return settings.maxTextureSize;
+            }
+
+            return platform.SpriteMaxTextureSize;
+        }
+
+        private static SpriteAtlas BuildAtlas(SpriteAtlasRule rule, string sourceFolder, string[] excludedFolderPaths)
         {
             var atlasPath = $"{rule.OutputFolderPath}/{GetAtlasName(rule, sourceFolder)}{AtlasExtension}";
 
             var atlasAsset = new SpriteAtlasAsset();
-            atlasAsset.Add(new[] { AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(sourceFolder) });
+            atlasAsset.Add(GetPackables(sourceFolder, excludedFolderPaths));
             SpriteAtlasAsset.Save(atlasAsset, atlasPath);
             AssetDatabase.ImportAsset(atlasPath);
 
@@ -130,6 +155,32 @@ namespace Shared.Editor.SpriteAtlases
             importer.SaveAndReimport();
 
             return AssetDatabase.LoadAssetAtPath<SpriteAtlas>(atlasPath);
+        }
+
+        private static UnityEngine.Object[] GetPackables(string sourceFolder, string[] excludedFolderPaths)
+        {
+            if (excludedFolderPaths.Length == 0)
+            {
+                return new[] { AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(sourceFolder) };
+            }
+
+            var subfolderPaths = AssetDatabase.GetSubFolders(sourceFolder)
+                .Where(path => excludedFolderPaths.Contains(path) == false);
+
+            var rootTexturePaths = AssetDatabase.FindAssets("t:Texture2D", new[] { sourceFolder })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Where(path => Path.GetDirectoryName(path).Replace('\\', '/') == sourceFolder);
+
+            return subfolderPaths
+                .Concat(rootTexturePaths)
+                .OrderBy(path => path)
+                .Select(AssetDatabase.LoadAssetAtPath<UnityEngine.Object>)
+                .ToArray();
+        }
+
+        private static bool IsInFolders(string assetPath, string[] folderPaths)
+        {
+            return folderPaths.Any(folderPath => assetPath.StartsWith(folderPath + "/", StringComparison.Ordinal) == true);
         }
 
         private static string GetAtlasName(SpriteAtlasRule rule, string sourceFolder)
@@ -187,14 +238,38 @@ namespace Shared.Editor.SpriteAtlases
                 || format == TextureImporterFormat.ETC2_RGBA8Crunched;
         }
 
-        private static void RegisterInAddressables(SpriteAtlasRule rule, SpriteAtlas atlas)
+        private static void UpdateAddressablesEntry(SpriteAtlasRule rule, SpriteAtlas atlas)
         {
             var settings = AddressableAssetSettingsDefaultObject.Settings;
-            var group = FindOrCreateGroup(settings, rule.AddressablesGroupName);
             var atlasPath = AssetDatabase.GetAssetPath(atlas);
+            var atlasGuid = AssetDatabase.AssetPathToGUID(atlasPath);
 
-            var entry = settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(atlasPath), group);
+            if (rule.RegisterInAddressables == false)
+            {
+                RemoveFromAddressables(settings, atlasGuid);
+
+                return;
+            }
+
+            var group = FindOrCreateGroup(settings, rule.AddressablesGroupName);
+            var entry = settings.CreateOrMoveEntry(atlasGuid, group);
             entry.address = atlasPath;
+
+            AssetDatabase.SaveAssetIfDirty(group);
+            AssetDatabase.SaveAssetIfDirty(settings);
+        }
+
+        private static void RemoveFromAddressables(AddressableAssetSettings settings, string atlasGuid)
+        {
+            var entry = settings.FindAssetEntry(atlasGuid);
+
+            if (entry == null)
+            {
+                return;
+            }
+
+            var group = entry.parentGroup;
+            settings.RemoveAssetEntry(atlasGuid);
 
             AssetDatabase.SaveAssetIfDirty(group);
             AssetDatabase.SaveAssetIfDirty(settings);

@@ -1,8 +1,7 @@
 using DG.Tweening;
-using Shared.ContentLoading;
-using Shared.UI;
+using Features.Skins.Data;
+using Features.Skins.UI.Cards;
 using Shared.UI.Effects;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,42 +9,41 @@ namespace Features.Upgrade.UI.Panels
 {
     public class UpgradeSkinCard : MonoBehaviour
     {
-        [SerializeField] private GameObject _filled;
+        [SerializeField] private SkinCard _card;
         [SerializeField] private GameObject _placeholder;
-        [SerializeField] private AsyncImage _icon;
-        [SerializeField] private TMP_Text _name;
-        [SerializeField] private TextedCurrencyView _price;
-        [SerializeField] private Image _rarityStrip;
-        [SerializeField] private Image _rarityGlow;
-        [SerializeField, Range(0f, 1f)] private float _rarityGlowAlpha = 0.3f;
+        [SerializeField] private RectTransform _shaker;
         [SerializeField] private CanvasGroup _canvasGroup;
-        [SerializeField, Range(0f, 1f)] private float _lostAlpha = 0.25f;
-        [SerializeField, Min(0f)] private float _lostFadeDuration = 0.3f;
         [SerializeField] private ScalePunch _winPunch;
+        [SerializeField] private Image _lostVeil;
 
-        private Tween _fadeTween;
+        [Header("Lost")]
+        [SerializeField, Min(0f)] private float _shakeDuration = 0.5f;
+        [SerializeField, Min(0f)] private float _shakeStrength = 24f;
+        [SerializeField, Min(1)] private int _shakeVibrato = 22;
+        [SerializeField, Range(0f, 180f)] private float _shakeRandomness = 90f;
+        [SerializeField, Min(0f)] private float _fadeDuration = 0.6f;
+        [SerializeField, Range(0f, 1f)] private float _lostAlpha = 0.3f;
+        [SerializeField, Range(0.1f, 1f)] private float _lostScale = 0.85f;
+        [SerializeField, Range(0f, 1f)] private float _lostVeilAlpha = 0.6f;
+        [SerializeField] private Ease _fadeEase = Ease.InQuad;
 
-        public void SetView(Data data)
+        private Sequence _sequence;
+
+        public void SetData(SkinCardData data)
         {
-            _fadeTween?.Kill();
-            _canvasGroup.alpha = 1f;
+            ResetState();
 
-            _filled.SetActive(true);
+            _card.gameObject.SetActive(true);
             _placeholder.SetActive(false);
-
-            _icon.Bind(data.Icon);
-            _name.text = data.Name;
-            _price.SetView(data.Price);
-            _rarityStrip.color = data.RarityColor;
-            _rarityGlow.color = new Color(data.RarityColor.r, data.RarityColor.g, data.RarityColor.b, _rarityGlowAlpha);
+            _card.SetData(data);
         }
 
         public void SetEmpty()
         {
-            _fadeTween?.Kill();
-            _canvasGroup.alpha = 1f;
+            ResetState();
 
-            _filled.SetActive(false);
+            _card.Clear();
+            _card.gameObject.SetActive(false);
             _placeholder.SetActive(true);
         }
 
@@ -56,30 +54,82 @@ namespace Features.Upgrade.UI.Panels
 
         public void PlayLost()
         {
-            _fadeTween?.Kill();
-            _fadeTween = DOVirtual
-                .Float(_canvasGroup.alpha, _lostAlpha, _lostFadeDuration, AlphaUpdateHandle)
+            _sequence?.Kill();
+            _card.SetDimmed(true);
+
+            _sequence = DOTween.Sequence()
+                .Append(DOTween.Shake(GetShakePosition, SetShakePosition, _shakeDuration, _shakeStrength, _shakeVibrato, _shakeRandomness, true, true, ShakeRandomnessMode.Full))
+                .Append(DOTween.To(GetAlpha, SetAlpha, _lostAlpha, _fadeDuration).SetEase(_fadeEase))
+                .Join(_shaker.DOScale(_lostScale, _fadeDuration).SetEase(_fadeEase))
+                .Join(DOTween.To(GetVeilAlpha, SetVeilAlpha, _lostVeilAlpha, _fadeDuration).SetEase(_fadeEase))
                 .SetUpdate(true)
                 .SetLink(gameObject);
         }
 
-        private void AlphaUpdateHandle(float alpha)
+        public Tween CreateFadeOut(float duration)
+        {
+            return DOTween.To(GetAlpha, SetAlpha, 0f, duration);
+        }
+
+        public void PlayDimmed()
+        {
+            _sequence?.Kill();
+            _card.SetDimmed(true);
+
+            _sequence = DOTween.Sequence()
+                .Append(DOTween.To(GetAlpha, SetAlpha, _lostAlpha, _fadeDuration).SetEase(_fadeEase))
+                .SetUpdate(true)
+                .SetLink(gameObject);
+        }
+
+        private Vector3 GetShakePosition()
+        {
+            return _shaker.anchoredPosition;
+        }
+
+        private void SetShakePosition(Vector3 position)
+        {
+            _shaker.anchoredPosition = position;
+        }
+
+        private float GetAlpha()
+        {
+            return _canvasGroup.alpha;
+        }
+
+        private void SetAlpha(float alpha)
         {
             _canvasGroup.alpha = alpha;
         }
 
-        private void OnDisable()
+        private float GetVeilAlpha()
         {
-            _fadeTween?.Kill();
-            _canvasGroup.alpha = 1f;
+            return _lostVeil.color.a;
         }
 
-        public struct Data
+        private void SetVeilAlpha(float alpha)
         {
-            public ContentImageSource Icon;
-            public string Name;
-            public float Price;
-            public Color RarityColor;
+            var color = _lostVeil.color;
+            color.a = alpha;
+            _lostVeil.color = color;
+        }
+
+        public void ResetState()
+        {
+            _sequence?.Kill();
+            _sequence = null;
+
+            _canvasGroup.alpha = 1f;
+            _shaker.anchoredPosition = Vector2.zero;
+            _shaker.localScale = Vector3.one;
+
+            SetVeilAlpha(0f);
+            _card.SetDimmed(false);
+        }
+
+        private void OnDisable()
+        {
+            ResetState();
         }
     }
 }

@@ -23,6 +23,11 @@ namespace Shared.UI.Effects
 
         public void Play(Color color)
         {
+            Play(color, _peakAlpha);
+        }
+
+        public void Play(Color color, float peakAlpha)
+        {
             _sequence?.Kill();
 
             color.a = 0f;
@@ -33,8 +38,8 @@ namespace Shared.UI.Effects
             var fadeDuration = _duration - riseDuration;
 
             _sequence = DOTween.Sequence()
-                .Append(DOVirtual.Float(0f, _peakAlpha, riseDuration, ApplyAlpha).SetEase(_riseEase))
-                .Append(DOVirtual.Float(_peakAlpha, 0f, fadeDuration, ApplyAlpha).SetEase(_fadeEase))
+                .Append(DOVirtual.Float(0f, peakAlpha, riseDuration, ApplyAlpha).SetEase(_riseEase))
+                .Append(DOVirtual.Float(peakAlpha, 0f, fadeDuration, ApplyAlpha).SetEase(_fadeEase))
                 .SetUpdate(true)
                 .SetLink(gameObject)
                 .OnComplete(Stop);

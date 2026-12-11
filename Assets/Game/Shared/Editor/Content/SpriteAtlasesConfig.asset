@@ -15,9 +15,13 @@ MonoBehaviour:
   _rules:
   - _sourceFolder: {fileID: 102900000, guid: 2e3da14a374621b4986714adbdcee823, type: 3}
     _outputFolder: {fileID: 102900000, guid: 859a7a10a77304cc483971e0dc2e4d4b, type: 3}
+    _excludedFolders: []
     _atlasPerSubfolder: 1
     _atlasName: SkinIcons
+    _registerInAddressables: 1
     _addressablesGroupName: SkinIcons
+    _uncompressedSprites: 0
+    _keepSmallerSpriteOverrides: 0
     _padding: 4
     _platforms:
     - _platformName: WebGL
@@ -27,9 +31,13 @@ MonoBehaviour:
       _spriteMaxTextureSize: 256
   - _sourceFolder: {fileID: 102900000, guid: ac828ede1aff2fb46b1e3a6409d7232e, type: 3}
     _outputFolder: {fileID: 102900000, guid: 124a692fc75c145a7bed68618de4b597, type: 3}
+    _excludedFolders: []
     _atlasPerSubfolder: 0
     _atlasName: Cases
+    _registerInAddressables: 1
     _addressablesGroupName: CaseIcons
+    _uncompressedSprites: 0
+    _keepSmallerSpriteOverrides: 0
     _padding: 4
     _platforms:
     - _platformName: WebGL
@@ -37,3 +45,36 @@ MonoBehaviour:
       _compressionQuality: 80
       _maxTextureSize: 2048
       _spriteMaxTextureSize: 256
+  - _sourceFolder: {fileID: 102900000, guid: ea1770d18a32b244398df09a15ee43b3, type: 3}
+    _outputFolder: {fileID: 102900000, guid: e367e59c342ec43d8a885c0651fbde09, type: 3}
+    _excludedFolders:
+    - {fileID: 102900000, guid: 1fd376203ac08b043a25011e54822a7a, type: 3}
+    _atlasPerSubfolder: 0
+    _atlasName: UI_Shared
+    _registerInAddressables: 0
+    _addressablesGroupName: 
+    _uncompressedSprites: 1
+    _keepSmallerSpriteOverrides: 1
+    _padding: 4
+    _platforms:
+    - _platformName: WebGL
+      _format: 12
+      _compressionQuality: 100
+      _maxTextureSize: 2048
+      _spriteMaxTextureSize: 512
+  - _sourceFolder: {fileID: 102900000, guid: 405289dd0e34f4d4ead752237b321e19, type: 3}
+    _outputFolder: {fileID: 102900000, guid: aa59ae994869f4cb684ed39f2c718f0e, type: 3}
+    _excludedFolders: []
+    _atlasPerSubfolder: 0
+    _atlasName: UI_Clicker
+    _registerInAddressables: 0
+    _addressablesGroupName: 
+    _uncompressedSprites: 1
+    _keepSmallerSpriteOverrides: 1
+    _padding: 4
+    _platforms:
+    - _platformName: WebGL
+      _format: 12
+      _compressionQuality: 100
+      _maxTextureSize: 2048
+      _spriteMaxTextureSize: 512

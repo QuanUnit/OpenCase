@@ -3,6 +3,7 @@
     "rootNamespace": "Shared.Editor",
     "references": [
         "Shared",
+        "UnityEngine.UI",
         "Unity.Addressables",
         "Unity.Addressables.Editor"
     ],

@@ -6,7 +6,9 @@ using Features.Cases.Configs;
 using Features.Cases.Data;
 using Features.Cases.Services;
 using Features.Cases.UI.Panels;
+using Features.Inventory.Data;
 using Features.Inventory.Services;
+using Features.Inventory.UI.Panels;
 using Features.Skins.Data;
 using Features.Skins.Services;
 using Features.SlotMachine.Data;
@@ -26,12 +28,10 @@ namespace Features.Cases.UI.Presenters
         private readonly IUIPanelsService _panelsService;
         private readonly ISkinsDatabaseService _skinsDatabaseService;
         private readonly ISkinCardDataFactory _skinCardDataFactory;
-        private readonly ISkinSellService _skinSellService;
         private readonly IWallet<Money> _wallet;
         private readonly ICaseOpeningService _caseOpeningService;
         private readonly IRandomSource _random;
         private readonly CaseSpinConfig _caseSpinConfig;
-        private readonly CaseDropsResult _dropsResult = new CaseDropsResult();
 
         private CaseConfig _caseConfig;
         private bool _isPresenting;
@@ -39,13 +39,12 @@ namespace Features.Cases.UI.Presenters
         private int _spinRunId;
         private int _count;
 
-        public CaseSpinSubPanelPresenter(ICasesDatabaseService casesDatabaseService, IUIPanelsService panelsService, ISkinsDatabaseService skinsDatabaseService, ISkinCardDataFactory skinCardDataFactory, ISkinSellService skinSellService, IWallet<Money> wallet, ICaseOpeningService caseOpeningService, IRandomSource random, CaseSpinConfig caseSpinConfig)
+        public CaseSpinSubPanelPresenter(ICasesDatabaseService casesDatabaseService, IUIPanelsService panelsService, ISkinsDatabaseService skinsDatabaseService, ISkinCardDataFactory skinCardDataFactory, IWallet<Money> wallet, ICaseOpeningService caseOpeningService, IRandomSource random, CaseSpinConfig caseSpinConfig)
         {
             _casesDatabaseService = casesDatabaseService;
             _panelsService = panelsService;
             _skinsDatabaseService = skinsDatabaseService;
             _skinCardDataFactory = skinCardDataFactory;
-            _skinSellService = skinSellService;
             _wallet = wallet;
             _caseOpeningService = caseOpeningService;
             _random = random;
@@ -58,8 +57,6 @@ namespace Features.Cases.UI.Presenters
             Panel.SpinClicked += SpinClickHandle;
             Panel.BackClicked += BackClickHandle;
             Panel.CountSelected += CountSelectHandle;
-            Panel.DropSellClicked += DropSellClickHandle;
-            Panel.SellAllClicked += SellAllClickHandle;
             _wallet.Changed += WalletChangeHandle;
 
             _isPresenting = true;
@@ -68,6 +65,7 @@ namespace Features.Cases.UI.Presenters
             Panel.SetCaseView(_caseConfig.Name);
             Panel.SetCaseContents(CreateCaseContents());
             Panel.SetCountOptions(_caseSpinConfig.MinCount, _caseSpinConfig.MaxCount);
+            Panel.PrewarmSlotMachines(_caseSpinConfig.MaxCount);
             Panel.SetSpinState(false);
 
             ApplyCount(_count);
@@ -78,7 +76,7 @@ namespace Features.Cases.UI.Presenters
             _caseConfig = _casesDatabaseService.GetCaseById(payload);
         }
 
-        private IReadOnlyList<CaseContentItemView.Data> CreateCaseContents()
+        private IReadOnlyList<SkinCardData> CreateCaseContents()
         {
             var skinConfigs = _caseConfig.SkinsMapEntries.Entries
                 .Select(entry => _skinsDatabaseService.GetSkinConfigById(entry.Key.Id))
@@ -86,18 +84,11 @@ namespace Features.Cases.UI.Presenters
                 .OrderByDescending(skinConfig => skinConfig.Rarity)
                 .ThenBy(skinConfig => skinConfig.Name);
 
-            var items = new List<CaseContentItemView.Data>();
+            var items = new List<SkinCardData>();
 
             foreach (var skinConfig in skinConfigs)
             {
-                var presentation = _skinCardDataFactory.CreatePresentation(skinConfig);
-
-                items.Add(new CaseContentItemView.Data()
-                {
-                    Name = presentation.Name,
-                    Icon = _skinCardDataFactory.CreateIconSource(presentation.Config),
-                    RarityColor = presentation.RarityColor,
-                });
+                items.Add(_skinCardDataFactory.Create(skinConfig));
             }
 
             return items;
@@ -110,7 +101,6 @@ namespace Features.Cases.UI.Presenters
             Panel.SetSelectedCount(_count);
             Panel.SetSpinPrice(_caseOpeningService.GetTotalPrice(_caseConfig.Id, _count).ToUnits());
             Panel.PrepareSlotMachines(_count);
-            ClearDrops();
 
             RefreshAffordability();
         }
@@ -138,15 +128,15 @@ namespace Features.Cases.UI.Presenters
         private void BackClickHandle()
         {
             _isSpinning = false;
+            _spinRunId++;
             Panel.StopSlotMachines();
-            ClearDrops();
 
             _panelsService.Close(Panel.GetType());
         }
 
         private void SpinClickHandle()
         {
-            if (_isSpinning == true || CanSpinCase() == false)
+            if (_isPresenting == false || _isSpinning == true || CanSpinCase() == false)
             {
                 return;
             }
@@ -159,31 +149,27 @@ namespace Features.Cases.UI.Presenters
             }
 
             var winSlots = new List<SlotData>(count);
-            var rewards = new List<DropResultCard.Data>(count);
 
             foreach (var skin in skins)
             {
                 winSlots.Add(new SlotData(skin.ConfigId));
-                rewards.Add(CreateRewardData(skin));
             }
 
             _isSpinning = true;
             Panel.SetSpinState(true);
 
             var slotMachines = Panel.PrepareSlotMachines(count);
-            Panel.SetRewards(rewards);
-
-            _dropsResult.Start(skins);
-            RefreshDropsTotal();
+            Panel.HideIdleHint();
 
             _spinRunId++;
-            RunSpins(slotMachines, winSlots, _spinRunId).Forget();
+            RunSpins(slotMachines, winSlots, skins, _spinRunId).Forget();
         }
 
-        private async UniTaskVoid RunSpins(IReadOnlyList<HorizontalSlotMachine> slotMachines, IReadOnlyList<SlotData> winSlots, int spinRunId)
+        private async UniTaskVoid RunSpins(IReadOnlyList<HorizontalSlotMachine> slotMachines, IReadOnlyList<SlotData> winSlots, IReadOnlyList<Skin> skins, int spinRunId)
         {
             var isMultiple = slotMachines.Count > 1;
             var spins = new List<UniTask>(slotMachines.Count);
+            var isCompleted = false;
 
             try
             {
@@ -195,6 +181,8 @@ namespace Features.Cases.UI.Presenters
                 }
 
                 await UniTask.WhenAll(spins);
+
+                isCompleted = true;
             }
             catch (Exception exception) when (exception is OperationCanceledException == false)
             {
@@ -209,92 +197,29 @@ namespace Features.Cases.UI.Presenters
                     RefreshAffordability();
                 }
             }
-        }
 
-        private void DropSellClickHandle(int index)
-        {
-            var amount = _skinSellService.Sell(_dropsResult.GetSkin(index));
-
-            _dropsResult.MarkSold(index, amount);
-            ShowDropSold(index, amount);
-
-            if (amount > default(Money))
+            if (isCompleted == true && _isPresenting == true && spinRunId == _spinRunId)
             {
-                Panel.PlayDropSoldFeedback(index);
-            }
-
-            RefreshDropsTotal();
-        }
-
-        private void SellAllClickHandle()
-        {
-            var unsoldIndices = _dropsResult.GetUnsoldIndices();
-            var unsoldSkins = _dropsResult.GetUnsoldSkins();
-            var amounts = new List<Money>(unsoldSkins.Count);
-
-            foreach (var skin in unsoldSkins)
-            {
-                amounts.Add(_skinSellService.CanSell(skin) == true ? _skinSellService.GetSellPrice(skin) : default(Money));
-            }
-
-            var amount = _skinSellService.SellAll(unsoldSkins);
-
-            for (var index = 0; index < unsoldIndices.Count; index++)
-            {
-                _dropsResult.MarkSold(unsoldIndices[index], amounts[index]);
-                ShowDropSold(unsoldIndices[index], amounts[index]);
-            }
-
-            if (amount > default(Money))
-            {
-                Panel.PlaySellAllFeedback();
-            }
-
-            RefreshDropsTotal();
-        }
-
-        private void ShowDropSold(int index, Money amount)
-        {
-            if (amount > default(Money))
-            {
-                Panel.MarkDropSold(index, amount.ToUnits());
-            }
-            else
-            {
-                Panel.MarkDropUnavailable(index);
+                OpenReveal(skins);
             }
         }
 
-        private void RefreshDropsTotal()
+        private void OpenReveal(IReadOnlyList<Skin> skins)
         {
-            var unsoldSkins = _dropsResult.GetUnsoldSkins();
+            var totalPrice = _caseOpeningService.GetTotalPrice(_caseConfig.Id, skins.Count);
+            var repeat = new SkinRevealRepeat(totalPrice, CanSpinCase, SpinClickHandle);
+            var request = new SkinRevealRequest(skins, SkinRevealKind.CaseDrop, repeat);
 
-            Panel.SetDropsTotal(unsoldSkins.Count, _skinSellService.GetSellPrice(unsoldSkins).ToUnits(), _dropsResult.SoldTotal.ToUnits());
-        }
-
-        private void ClearDrops()
-        {
-            _dropsResult.Clear();
-        }
-
-        private DropResultCard.Data CreateRewardData(Skin skin)
-        {
-            var presentation = _skinCardDataFactory.CreatePresentation(skin);
-
-            return new DropResultCard.Data()
-            {
-                WeaponName = presentation.WeaponName,
-                SkinName = presentation.Name,
-                WearName = presentation.WearName,
-                IsStatTrak = presentation.IsStatTrak,
-                IsSouvenir = presentation.IsSouvenir,
-                SellPrice = presentation.SellPrice.ToUnits(),
-                RarityColor = presentation.RarityColor,
-            };
+            _panelsService.OpenWithPayload<SkinRevealPanel, SkinRevealRequest>(request);
         }
 
         private bool CanSpinCase()
         {
+            if (_isPresenting == false)
+            {
+                return false;
+            }
+
             return _caseOpeningService.CanOpen(_caseConfig.Id, _count);
         }
 
@@ -308,10 +233,8 @@ namespace Features.Cases.UI.Presenters
         private void ConfigureSlot(Slot slot, SlotData slotData)
         {
             var skinConfig = _skinsDatabaseService.GetSkinConfigById(slotData.ItemId);
-            var presentation = _skinCardDataFactory.CreatePresentation(skinConfig);
-            var iconSource = _skinCardDataFactory.CreateIconSource(presentation.Config);
 
-            ((SkinSlot)slot).SetData(iconSource, presentation.RarityVisual);
+            ((SkinSlot)slot).SetData(_skinCardDataFactory.Create(skinConfig));
         }
 
         protected override void StopPresentingInternal()
@@ -319,15 +242,13 @@ namespace Features.Cases.UI.Presenters
             Panel.SpinClicked -= SpinClickHandle;
             Panel.BackClicked -= BackClickHandle;
             Panel.CountSelected -= CountSelectHandle;
-            Panel.DropSellClicked -= DropSellClickHandle;
-            Panel.SellAllClicked -= SellAllClickHandle;
             _wallet.Changed -= WalletChangeHandle;
 
             _isPresenting = false;
             _isSpinning = false;
+            _spinRunId++;
 
             Panel.StopSlotMachines();
-            ClearDrops();
         }
     }
 }

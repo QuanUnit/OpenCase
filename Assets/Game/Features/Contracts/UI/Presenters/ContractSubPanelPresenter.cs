@@ -15,6 +15,7 @@ using Features.Skins.Configs;
 using Features.Skins.Data;
 using Features.Skins.Services;
 using QCore.UISystem.Presenters;
+using QCore.UISystem.Services;
 using Shared.Economy;
 
 namespace Features.Contracts.UI.Presenters
@@ -26,19 +27,21 @@ namespace Features.Contracts.UI.Presenters
         private readonly ISkinsDatabaseService _skinsDatabaseService;
         private readonly ContractConfig _contractConfig;
         private readonly ISkinCardDataFactory _skinCardDataFactory;
+        private readonly IUIPanelsService _panelsService;
 
         private readonly List<Skin> _inputs = new List<Skin>();
         private bool _isExecuting;
         private CancellationTokenSource _executeCancellation;
         private SkinPickerController _skinPicker;
 
-        public ContractSubPanelPresenter(IContractService contractService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ContractConfig contractConfig, ISkinCardDataFactory skinCardDataFactory)
+        public ContractSubPanelPresenter(IContractService contractService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ContractConfig contractConfig, ISkinCardDataFactory skinCardDataFactory, IUIPanelsService panelsService)
         {
             _contractService = contractService;
             _inventoryService = inventoryService;
             _skinsDatabaseService = skinsDatabaseService;
             _contractConfig = contractConfig;
             _skinCardDataFactory = skinCardDataFactory;
+            _panelsService = panelsService;
         }
 
         protected override void StartPresentingInternal()
@@ -55,12 +58,10 @@ namespace Features.Contracts.UI.Presenters
             Panel.SignatureConfirmClicked += SignatureConfirmClickHandle;
             Panel.SignatureCancelClicked += SignatureCancelClickHandle;
             Panel.SignatureCoverageChanged += SignatureCoverageChangeHandle;
-            Panel.ResultCloseClicked += ResultCloseClickHandle;
 
             _inventoryService.Changed += InventoryChangeHandle;
 
             Panel.HideSignature();
-            Panel.HideResult();
             Panel.SetInputBlocked(false);
 
             Refresh();
@@ -158,6 +159,7 @@ namespace Features.Contracts.UI.Presenters
             }
 
             _inputs.Clear();
+            Panel.SetInputBlocked(true);
 
             var isCanceled = await UniTask
                 .Delay(TimeSpan.FromSeconds(_contractConfig.ResultRevealDelay), DelayType.UnscaledDeltaTime, PlayerLoopTiming.Update, cancellationToken)
@@ -168,28 +170,18 @@ namespace Features.Contracts.UI.Presenters
                 return;
             }
 
-            var config = _skinsDatabaseService.GetSkinConfigById(result.ConfigId);
-            var presentation = _skinCardDataFactory.CreatePresentation(config);
-
-            Panel.HideSignature();
-            Panel.SetInputBlocked(true);
-            Panel.ShowResult(new ContractResultView.Data()
-            {
-                Icon = _skinCardDataFactory.CreateIconSource(presentation.Config),
-                Name = presentation.Name,
-                Price = result.Price.ToUnits(),
-                RarityColor = presentation.RarityColor,
-            });
-
-            Refresh();
-        }
-
-        private void ResultCloseClickHandle()
-        {
             _isExecuting = false;
 
-            Panel.HideResult();
+            Panel.HideSignature();
             Panel.SetInputBlocked(false);
+
+            Refresh();
+
+            _skinPicker.CloseDropdowns();
+
+            var request = new SkinRevealRequest(new[] { result }, SkinRevealKind.Contract, null);
+
+            _panelsService.OpenWithPayload<SkinRevealPanel, SkinRevealRequest>(request);
         }
 
         private void Refresh()
@@ -203,8 +195,7 @@ namespace Features.Contracts.UI.Presenters
             {
                 if (index < _inputs.Count)
                 {
-                    var presentation = _skinCardDataFactory.CreatePresentation(_inputs[index]);
-                    Panel.SetSlot(index, _skinCardDataFactory.CreateIconSource(presentation.Config), presentation.RarityColor);
+                    Panel.SetSlot(index, _skinCardDataFactory.Create(_inputs[index]));
                     continue;
                 }
 
@@ -253,14 +244,10 @@ namespace Features.Contracts.UI.Presenters
 
         private ContractOutcomeView.Data CreateOutcomeData(ContractOutcome outcome)
         {
-            var presentation = _skinCardDataFactory.CreatePresentation(outcome.Config);
-
             return new ContractOutcomeView.Data()
             {
-                Icon = _skinCardDataFactory.CreateIconSource(presentation.Config),
-                Name = presentation.Name,
+                Card = _skinCardDataFactory.Create(outcome.Config),
                 Chance = outcome.Chance,
-                RarityColor = presentation.RarityColor,
             };
         }
 
@@ -279,12 +266,10 @@ namespace Features.Contracts.UI.Presenters
             Panel.SignatureConfirmClicked -= SignatureConfirmClickHandle;
             Panel.SignatureCancelClicked -= SignatureCancelClickHandle;
             Panel.SignatureCoverageChanged -= SignatureCoverageChangeHandle;
-            Panel.ResultCloseClicked -= ResultCloseClickHandle;
 
             _inventoryService.Changed -= InventoryChangeHandle;
 
             Panel.HideSignature();
-            Panel.HideResult();
             Panel.SetInputBlocked(false);
         }
     }

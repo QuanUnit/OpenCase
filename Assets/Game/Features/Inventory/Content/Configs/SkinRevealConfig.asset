@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c4de658c0c35450ab78d9d16f5254f1, type: 3}
+  m_Name: SkinRevealConfig
+  m_EditorClassIdentifier: Features.Inventory::Features.Inventory.Configs.SkinRevealConfig
+  _cardScalesByCount:
+  - 1.05
+  - 1
+  - 1
+  - 0.9
+  - 0.85
+  _startDelay: 0.2
+  _cascadeStep: 0.16
+  _chromeFadeDuration: 0.3
+  _beamFadeDuration: 0.5
+  _beamAlpha: 0.55
+  _beamTopOffset: 160
+  _raysAlpha: 0.07
+  _raysFadeDuration: 0.6
+  _loudBurstCount: 28
+  _sellBurstCount: 12

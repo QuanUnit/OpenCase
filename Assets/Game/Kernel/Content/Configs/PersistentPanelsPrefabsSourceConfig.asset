@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _panelsPrefabs:
   - {fileID: 8226992199038767219, guid: b9cd9c82c6b93314faf1291cd57d18fe, type: 3}
+  - {fileID: 7914667459322232397, guid: f9b32731647424af8876f40bcdc8e3e0, type: 3}
