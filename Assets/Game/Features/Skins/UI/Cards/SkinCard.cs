@@ -40,8 +40,6 @@ namespace Features.Skins.UI.Cards
         [SerializeField] private GameObject _priceRow;
         [SerializeField] private GameObject _priceRoot;
         [SerializeField] private TextedCurrencyView _price;
-        [SerializeField] private GameObject _wearChip;
-        [SerializeField] private TMP_Text _wearShortName;
         [SerializeField] private GameObject _selection;
 
         [Header("States")]
@@ -90,19 +88,12 @@ namespace Features.Skins.UI.Cards
             _weaponName.text = data.WeaponName;
             _name.text = data.Name;
 
-            var hasWear = string.IsNullOrEmpty(data.WearShortName) == false;
             _priceRoot.SetActive(data.HasPrice);
             _priceRow.SetActive(data.HasPrice);
-            _wearChip.SetActive(hasWear);
 
             if (data.HasPrice == true)
             {
                 _price.SetView(data.Price.ToUnits());
-            }
-
-            if (hasWear == true)
-            {
-                _wearShortName.text = data.WearShortName;
             }
         }
 
@@ -141,7 +132,6 @@ namespace Features.Skins.UI.Cards
             _weaponName.text = string.Empty;
             _name.text = string.Empty;
             _priceRow.SetActive(false);
-            _wearChip.SetActive(false);
         }
 
         public void SetSelected(bool isSelected)

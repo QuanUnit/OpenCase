@@ -50,7 +50,7 @@
 
 **Минимум текста на экране 20, без исключений.** Для масштабированных карточек считается эффективный размер: `fontSize × scale ≥ 20` (ревил при N = 5 ставит карточкам масштаб `SkinRevealConfig._cardScalesByCount`, поэтому тексты ревила имеют свои размеры, а не берутся из Medium/Small). `fontSizeMin` ниже 20 при выключенном autosize ничего не делает, но и не оставляй его: проверяй sweep'ом префабов. Автосайз цены только в диапазоне 20..токен, цена не должна обрезаться (многоточие).
 
-Касания: кнопки основная 72, вторичная 64, минимальная зона 64x64 (корень кнопки может быть больше визуала). Чипы (износ, ST, SOUVENIR): высота 28, текст 20 Bold; ST: фон `StatTrak`, текст белый, «ST™»; Souvenir: фон `Souvenir`, текст тёмный, «SOUVENIR»; износ: SurfaceRaised, сокращение FN/MW/FT/WW/BS (`_wearShortNames` в `SkinsUIContextDataConfig`).
+Касания: кнопки основная 72, вторичная 64, минимальная зона 64x64 (корень кнопки может быть больше визуала). Чипы (износ, ST, SOUVENIR): высота 28, текст 20 Bold; ST: фон `StatTrak`, текст белый, «ST™»; Souvenir: фон `Souvenir`, текст тёмный, «SOUVENIR»; износ: SurfaceRaised, полное имя (`_wearNames` в `SkinsUIContextDataConfig`), только в попапе скина.
 
 ## 3. Формы и спрайты
 `Shared/Content/Textures/UI/Generated/` создаёт `Tools/UI/Generate Sprites` (`Shared.Editor.UI.UiSpriteGenerator`, детерминированный, лицензия проекта; белые, красятся через `Image.color`):
@@ -103,12 +103,12 @@ UI-спрайты пакует `Tools/Sprite Atlases/Rebuild` (правила в
 Префабы `Skins/Content/Prefabs/Cards/` (варианты одного базового, ширину задаёт родитель):
 | Префаб | Где | Состав |
 |---|---|---|
-| `SkinCard` (Medium, база) | инвентарь, SkinPicker, цели и вход/выход апгрейда | всё: рамка, свет, пол, иконка, ST/Souvenir-бейджи, оружие, имя, цена, чип износа |
+| `SkinCard` (Medium, база) | инвентарь, SkinPicker, цели и вход/выход апгрейда | всё: рамка, свет, пол, иконка, ST/Souvenir-бейджи, оружие, имя, цена |
 | `SkinCardLarge` | ревил, попап скина | то же, крупная типографика |
 | `SkinCardSmall` | содержимое кейса, лента LIVE DROPS, слоты и исходы контракта | иконка, оружие, имя, бейджи, цена опционально |
 | `SkinCardSlot` | лента рулетки (`SkinSlot`) | рамка, пол, иконка; без текста и переливов (5×N объектов) |
 - Рамка: `CardFrame16` цвета редкости, внутренний свет (`CardInnerLight`), пол (`Floor`; у Medium/Loud дышит `PulseGlow`, у Quiet статичен), `AsyncImage` иконки.
-- Износ: чип-оверлей поверх иконки (`_wearChip`, сокращение), показывается, если у данных есть износ; отдельного флага «скрыть износ» нет.
+- Износ на карточках не показывается (ни в одном размере); износ виден только в `SkinDetailsPopup` (полное имя).
 - Отделка (`SkinFinish`, правила `SkinFinishRules`, Souvenir побеждает): StatTrak = `ScanlineSweep` «Сканер» (оранжевая развёртка + бегущая линия), Souvenir = `SparkleField` «Искры» (золотое сияние + мерцающие блёстки, пул до 6 Image внутри карточки). Включаются в `OnEnable`, гасятся в `OnDisable` и `Clear()`; в Slot отделки нет.
 - Состояния: `SetSelected` (Accent обводка + Check), `SetDimmed` (продан, `_dimmedAlpha`), `SetInteractable`. `PlayAppear()` даёт `ScalePunch` при появлении (лента LIVE DROPS у громкого уровня).
 - Перф: карточки из `ComponentPool<T>` (пул прогревается `Prewarm(count)` до первого показа: лента слотов, ревил); твины с `SetUpdate(true)`/`SetLink`. Ёмкость DOTween задаёт `Kernel.Services.DOTweenCapacityInitializer` из `ProjectKernelConfig` (`_tweenersCapacity`, `_sequencesCapacity`).

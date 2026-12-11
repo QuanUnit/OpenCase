@@ -10,7 +10,6 @@ namespace Features.Skins.Data
         public readonly ContentImageSource Icon;
         public readonly string WeaponName;
         public readonly string Name;
-        public readonly string WearShortName;
         public readonly string WearName;
         public readonly bool HasFloat;
         public readonly float FloatValue;
@@ -29,7 +28,6 @@ namespace Features.Skins.Data
             ContentImageSource icon,
             string weaponName,
             string name,
-            string wearShortName,
             string wearName,
             bool hasFloat,
             float floatValue,
@@ -45,7 +43,6 @@ namespace Features.Skins.Data
             Icon = icon;
             WeaponName = weaponName;
             Name = name;
-            WearShortName = wearShortName;
             WearName = wearName;
             HasFloat = hasFloat;
             FloatValue = floatValue;

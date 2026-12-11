@@ -78,14 +78,13 @@ namespace Features.Inventory.Tests.EditMode
         }
 
         [Test]
-        public void Create_Skin_FillsWearShortNameAndFloat()
+        public void Create_Skin_FillsWearNameAndFloat()
         {
             _database.SetWear(Wear.FactoryNew);
             var skin = new Skin(_config.Id, EntityIds.CreateUnique<SkinInstanceId>(SkinInstanceId.EntityName), 0.03f, new Money(9999), false, false);
 
             var data = _factory.Create(skin);
 
-            Assert.AreEqual("FN", data.WearShortName);
             Assert.AreEqual("FactoryNew", data.WearName);
             Assert.IsTrue(data.HasFloat);
             Assert.AreEqual(0.03f, data.FloatValue);
@@ -132,7 +131,7 @@ namespace Features.Inventory.Tests.EditMode
 
             Assert.IsFalse(data.HasPrice);
             Assert.IsFalse(data.HasFloat);
-            Assert.AreEqual(string.Empty, data.WearShortName);
+            Assert.AreEqual(string.Empty, data.WearName);
             Assert.AreEqual(SkinFinish.None, data.Finish);
             Assert.AreSame(_config, data.Config);
         }
@@ -217,11 +216,6 @@ namespace Features.Inventory.Tests.EditMode
                 return wear.ToString();
             }
 
-            public string GetWearShortName(Wear wear)
-            {
-                return wear == Wear.FactoryNew ? "FN" : "FT";
-            }
-
             public SkinCardLoudness GetLoudness(Rarity rarity)
             {
                 switch (rarity)
@@ -297,7 +291,7 @@ namespace Features.Inventory.Tests.EditMode
             Assert.IsTrue(data.HasPrice);
             Assert.IsTrue(data.IsStatTrak);
             Assert.IsTrue(data.IsSouvenir);
-            Assert.AreEqual("FT", data.WearShortName);
+            Assert.AreEqual("FieldTested", data.WearName);
         }
     }
 }

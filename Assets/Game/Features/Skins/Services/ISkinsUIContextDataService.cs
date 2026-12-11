@@ -7,7 +7,6 @@ namespace Features.Skins.Services
     {
         public RarityVisual GetRarityVisual(Rarity rarity);
         public string GetWearName(Wear wear);
-        public string GetWearShortName(Wear wear);
         public SkinCardLoudness GetLoudness(Rarity rarity);
         public string GetRarityTitle(Rarity rarity);
     }
