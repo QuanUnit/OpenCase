@@ -2,8 +2,8 @@ using Features.Inventory.Services;
 using Features.OthersDrop.Configs;
 using Features.OthersDrop.Services;
 using Features.OthersDrop.UI.Panels;
+using Features.OthersDrop.UI.Views;
 using Features.Skins.Data;
-using Features.Skins.UI.Cards;
 using QCore.Tools.Timers;
 using QCore.UISystem.Presenters;
 using Shared.Tools.Random;
@@ -51,18 +51,18 @@ namespace Features.OthersDrop.UI.Presenters
         {
             var skin = _generator.Next();
 
-            Panel.AddSkinCard(skin, ConfigureSkinCard);
+            Panel.AddItem(skin, ConfigureItem);
         }
 
-        private void ConfigureSkinCard(Skin skin, SkinCard card)
+        private void ConfigureItem(Skin skin, OthersDropItem item)
         {
             var data = _skinCardDataFactory.Create(skin);
 
-            card.SetData(data);
+            item.SetData(data);
 
             if (data.Loudness == SkinCardLoudness.Loud)
             {
-                card.PlayAppear();
+                item.PlayAppear();
             }
         }
 

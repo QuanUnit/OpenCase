@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using QCore.UISystem.Panels;
 using Features.Skins.Data;
-using Features.Skins.UI.Cards;
+using Features.OthersDrop.UI.Views;
 using Shared.Tools.Pooling;
 using UnityEngine;
 
@@ -9,7 +9,7 @@ namespace Features.OthersDrop.UI.Panels
 {
     public class OthersDropBar : Panel
     {
-        [SerializeField] private SkinCard _skinCardPrefab;
+        [SerializeField] private OthersDropItem _itemPrefab;
         [SerializeField] private Transform _viewport;
         [SerializeField] private Transform _startPosition;
         
@@ -17,18 +17,18 @@ namespace Features.OthersDrop.UI.Panels
 
         private const string RecalculateLayoutMessage = "RecalculateLayout";
 
-        private Queue<SkinCard> _skinsHistory = new Queue<SkinCard>();
-        private ComponentPool<SkinCard> _skinCardsPool;
+        private Queue<OthersDropItem> _skinsHistory = new Queue<OthersDropItem>();
+        private ComponentPool<OthersDropItem> _itemsPool;
         
-        public void AddSkinCard(Skin skin, ConfigureSkinCardAction configureAction)
+        public void AddItem(Skin skin, ConfigureItemAction configureAction)
         {
             ClearHistoryIfOutOfSize();
-            _skinCardsPool ??= new ComponentPool<SkinCard>(_skinCardPrefab, _viewport);
+            _itemsPool ??= new ComponentPool<OthersDropItem>(_itemPrefab, _viewport);
 
-            var skinCard = _skinCardsPool.Get(_viewport);
-            skinCard.transform.SetPositionAndRotation(_startPosition.position, _startPosition.rotation);
-            configureAction.Invoke(skin, skinCard);
-            _skinsHistory.Enqueue(skinCard);
+            var item = _itemsPool.Get(_viewport);
+            item.transform.SetPositionAndRotation(_startPosition.position, _startPosition.rotation);
+            configureAction.Invoke(skin, item);
+            _skinsHistory.Enqueue(item);
 
             _viewport.SendMessage(RecalculateLayoutMessage, SendMessageOptions.RequireReceiver);
         }
@@ -43,10 +43,10 @@ namespace Features.OthersDrop.UI.Panels
             {
                 var view = _skinsHistory.Dequeue();
                 view.Clear();
-                _skinCardsPool.Release(view);
+                _itemsPool.Release(view);
             }
         }
 
-        public delegate void ConfigureSkinCardAction(Skin skin, SkinCard view);
+        public delegate void ConfigureItemAction(Skin skin, OthersDropItem view);
     }
 }

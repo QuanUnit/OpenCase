@@ -71,7 +71,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 208, y: 104}
+  m_SizeDelta: {x: 208, y: 112}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1599552744795414860
 GameObject:
@@ -334,7 +334,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e24494b215cd4f21b9fd1335b7d329fb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _skinCardPrefab: {fileID: 8972552300699978570, guid: 05e084ec85d8c481d9fe3ac91a95d6c6, type: 3}
+  _itemPrefab: {fileID: 7819818191796198687, guid: a469b170e585f45318a0cce752b9898d, type: 3}
   _viewport: {fileID: 1366296567286192675}
   _startPosition: {fileID: 6994488734907247154}
   _skinsHistorySize: 10

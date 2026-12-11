@@ -48,7 +48,7 @@
 | Number / цена | Bold | 28 (`_numberSize`), на карточке Small 24 | Accent |
 | Имя / цена ревила | Bold | 40 / 44 (`_revealNameSize`, `_revealPriceSize`) | |
 
-**Минимум текста на экране 20, без исключений.** Для масштабированных карточек считается эффективный размер: `fontSize × scale ≥ 20` (ревил при N = 5 ставит карточкам масштаб `SkinRevealConfig._cardScalesByCount`, поэтому тексты ревила имеют свои размеры, а не берутся из Medium/Small). `fontSizeMin` ниже 20 при выключенном autosize ничего не делает, но и не оставляй его: проверяй sweep'ом префабов. Автосайз цены только в диапазоне 20..токен, цена не должна обрезаться (многоточие).
+Жёсткого минимума размера текста нет: размер выбирается по контексту. Токены выше — база для обычных экранов; плотные второстепенные блоки (лента LIVE DROPS, подписи в списках) могут быть мельче, если текст читается на скриншоте 1920x1080. Для масштабированных карточек смотри эффективный размер `fontSize × scale` (ревил при N = 5 ставит карточкам масштаб `SkinRevealConfig._cardScalesByCount`, поэтому тексты ревила имеют свои размеры). Цена не должна обрезаться (автосайз или многоточие).
 
 Касания: кнопки основная 72, вторичная 64, минимальная зона 64x64 (корень кнопки может быть больше визуала). Чипы (износ, ST, SOUVENIR): высота 28, текст 20 Bold; ST: фон `StatTrak`, текст белый, «ST™»; Souvenir: фон `Souvenir`, текст тёмный, «SOUVENIR»; износ: SurfaceRaised, полное имя (`_wearNames` в `SkinsUIContextDataConfig`), только в попапе скина.
 
@@ -56,7 +56,7 @@
 `Shared/Content/Textures/UI/Generated/` создаёт `Tools/UI/Generate Sprites` (`Shared.Editor.UI.UiSpriteGenerator`, детерминированный, лицензия проекта; белые, красятся через `Image.color`):
 - Sliced: RoundedRect12 (кнопки, чипы, плитки), RoundedRect16 (карточки), RoundedRect24 (попапы), Pill (полностью скруглённый), RoundedOutline16 (2px обводка), CardFrame16 (рамка карточки с диагональным градиентом яркости; `CardFrameSheen16` блик рамки).
 - Свет и эффекты: CardInnerLight (верхний свет), Floor (пол под предметом), LightBeam (столб), Rays (лучи), Shockwave (кольцо), Ring, Scanlines (Tiled) и ScanBar (развёртка ST), Sparkle (искра Souvenir), DashedOutline16 (Tiled, пунктир пустого слота), VerticalGradient, Circle, SoftGlow.
-- `SoftGlow` не используем как пятно за иконкой (выглядит дёшево): свет строится из CardInnerLight + Floor + CardFrame16. SoftGlow остался только у маркера ленты и live-точки.
+- `SoftGlow` не используем как пятно за иконкой (выглядит дёшево): свет строится из CardInnerLight + Floor + CardFrame16. SoftGlow остался у маркера ленты, live-точки и плашки LIVE DROPS (`OthersDropItem`: свечение цвета редкости за иконкой, альфа `_rarityGlowAlpha` 0.3).
 - Все спрайты FullRect (не Tight): иначе 9-slice в атласе ломается. Растянутый `Simple` спрайт, у которого содержимое касается края, должен быть не уже 64-128px (иначе в атласе билинейка цепляет прозрачный padding); так `VerticalGradient` 128x128.
 
 Сетка 8px, отступы 16/24/32. Теней нет. Радиусы: кнопки/чипы 12, карточки 16, попапы 24. Хаб: у верхней панели над кромкой Stroke лёгкий акцентный градиент `AccentEdge` (VerticalGradient, Accent alpha 0.05).
@@ -162,7 +162,7 @@ UI-спрайты пакует `Tools/Sprite Atlases/Rebuild` (правила в
 - Свою логику лейаута в коде (расчёт позиций, размеров, `anchoredPosition` в цикле) пишем, только если нужное поведение или его часть Unity Layout сделать не может. Пример: равномерный `localScale` содержимого, который layout-группы игнорируют. Тогда кастомной остаётся только эта часть, в виде маленького переиспользуемого компонента в `Shared.UI`, остальное по-прежнему на Unity Layout.
 
 ## 9. Do / Don't
-- Do: токены из `UiTheme`; Rubik; спрайты из `Generated`; `Visual`-паттерн; `SkinCard` для любого скина; `SkinReveal` для любого результата; `ButtonFeedback._disabledGroup` для выключенных CTA; текст >= 20 эффективно; `AsyncImage` для контента; `PanelAppear` на Content; `Validate Sliced Images` после правок UI; проверка скриншотом.
+- Do: токены из `UiTheme`; Rubik; спрайты из `Generated`; `Visual`-паттерн; `SkinCard` для любого скина (исключение: лента LIVE DROPS, своя плашка `OthersDropItem`); `SkinReveal` для любого результата; `ButtonFeedback._disabledGroup` для выключенных CTA; `AsyncImage` для контента; `PanelAppear` на Content; `Validate Sliced Images` после правок UI; проверка скриншотом.
 - Don't: свои цвета, шрифты и disabled-спрайты в префабах; тени; отдельные glow-пятна за иконками; цвет редкости в обычном тексте; свои вью скина или свой экран результата; Pill-множитель 1 на тонких полосах; PanelAppear на элементе внутри LayoutGroup; магические числа в эффектах; открывать модалку, не закрыв дропдауны `SkinPicker`; правка YAML префабов при открытом редакторе (только `PrefabUtility`).
 
 ## 10. Как проверять (Unity MCP)
