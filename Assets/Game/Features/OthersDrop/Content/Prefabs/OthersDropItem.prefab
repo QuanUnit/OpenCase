@@ -492,7 +492,7 @@ MonoBehaviour:
   _icon: {fileID: 8607070818580908539}
   _rarityStrip: {fileID: 1445199475194283288}
   _rarityGlow: {fileID: 1595365556615028765}
-  _rarityGlowAlpha: 0.3
+  _rarityGlowAlpha: 0.11
   _weaponName: {fileID: 1844763027202371091}
   _name: {fileID: 4963779531646745153}
   _appearPunch: {fileID: 5354186420503694345}
