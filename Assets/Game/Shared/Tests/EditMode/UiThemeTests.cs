@@ -52,6 +52,7 @@ namespace Shared.Tests.EditMode
             Assert.AreEqual("FF8A1FFF", ColorUtility.ToHtmlStringRGBA(_theme.GetColor(UiColorToken.Accent)));
             Assert.AreEqual("0B0D12FF", ColorUtility.ToHtmlStringRGBA(_theme.GetColor(UiColorToken.Background)));
             Assert.AreEqual("3DDC84FF", ColorUtility.ToHtmlStringRGBA(_theme.GetColor(UiColorToken.Success)));
+            Assert.AreEqual("00000059", ColorUtility.ToHtmlStringRGBA(_theme.GetColor(UiColorToken.Scrim)));
         }
 
         [Test]

@@ -13,5 +13,6 @@ namespace Shared.UI.Theme
         Success = 8,
         Danger = 9,
         Overlay = 10,
+        Scrim = 11,
     }
 }

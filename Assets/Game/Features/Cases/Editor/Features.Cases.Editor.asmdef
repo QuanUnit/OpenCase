@@ -4,7 +4,9 @@
     "references": [
         "Features.Cases",
         "Shared",
-        "Shared.Editor"
+        "Shared.Editor",
+        "Unity.Addressables",
+        "QCore.Tools"
     ],
     "includePlatforms": [
         "Editor"

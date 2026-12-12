@@ -18,6 +18,7 @@ namespace Shared.UI.Theme
         public Color Success => _success;
         public Color Danger => _danger;
         public Color Overlay => _overlay;
+        public Color Scrim => _scrim;
         public Color StatTrak => _statTrak;
         public Color Souvenir => _souvenir;
 
@@ -78,6 +79,7 @@ namespace Shared.UI.Theme
         [SerializeField] private Color _success = new Color32(0x3D, 0xDC, 0x84, 0xFF);
         [SerializeField] private Color _danger = new Color32(0xFF, 0x4D, 0x5E, 0xFF);
         [SerializeField] private Color _overlay = new Color(0f, 0f, 0f, 0.85f);
+        [SerializeField] private Color _scrim = new Color(0f, 0f, 0f, 0.35f);
         [SerializeField] private Color _statTrak = new Color32(0xCF, 0x6A, 0x32, 0xFF);
         [SerializeField] private Color _souvenir = new Color32(0xFF, 0xD7, 0x00, 0xFF);
 
@@ -157,6 +159,8 @@ namespace Shared.UI.Theme
                     return _danger;
                 case UiColorToken.Overlay:
                     return _overlay;
+                case UiColorToken.Scrim:
+                    return _scrim;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(token), token, null);
             }

@@ -21,6 +21,7 @@ namespace Features.Cases.Configs
         public struct UIContextData
         {
             public AssetReferenceAtlasedSprite SpriteSource;
+            public Color AccentColor;
         }
     }
 }

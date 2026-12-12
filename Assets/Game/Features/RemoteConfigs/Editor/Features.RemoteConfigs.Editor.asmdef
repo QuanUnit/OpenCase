@@ -4,6 +4,7 @@
     "references": [
         "Features.Skins",
         "Features.Cases",
+        "Features.Cases.Editor",
         "Features.Clicker",
         "Shared",
         "Shared.Editor",

@@ -104,3 +104,4 @@ MonoBehaviour:
         Culture=neutral, PublicKeyToken=null
       m_SubObjectGUID: 5b8f7d96136d741aa846917a624a7212
       m_EditorAssetChanged: 1
+    AccentColor: {r: 0.9019608, g: 0.3647059, b: 0.34117648, a: 1}

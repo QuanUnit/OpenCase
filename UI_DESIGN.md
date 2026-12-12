@@ -28,6 +28,7 @@
 | Success | #3DDC84 | продажа, рост |
 | Danger | #FF4D5E | падение, ошибки |
 | Overlay | #000000 @ 0.85 | подложка попапа (тюнено под linear) |
+| Scrim | #000000 @ 0.35 | тёмная подложка мелкого элемента поверх цветного фона (пилюля цены `CaseView`) |
 | StatTrak | #CF6A32 | чип «ST™», перелив «Сканер» |
 | Souvenir | #FFD700 | чип SOUVENIR, перелив «Искры» |
 
@@ -148,7 +149,7 @@ UI-спрайты пакует `Tools/Sprite Atlases/Rebuild` (правила в
 
 ## 7. Экраны
 - GameHub: верхняя панель 96px (Surface + кромка Stroke с `AccentEdge`): логотип + «OPEN CASE», табы (CASES, INVENTORY, EARN, UPGRADE, CONTRACTS; иконка + Caption, `TabIndicator`), справа пилюля баланса (`NumberCounter`) и профиль (тап открывает настройки). Слева лента LIVE DROPS (`OthersDropBar`: плашки `OthersDropItem` из пула, новые сверху, только дроп дороже порога, свой дроп выделен, у Loud при появлении `PlayAppear`).
-- Кейсы: H1 категории с акцентной полосой; плитка `CaseView`: рамка Stroke -> Accent на hover, пол Accent под иконкой кейса (не редкость), название, пилюля цены.
+- Кейсы: H1 категории с акцентной полосой; плитка `CaseView` красится цветом своего кейса (`CaseConfig.ContextData.AccentColor`, не Accent и не редкость): `BottomGlow` (`UiGradient` Radial из центра нижнего края, радиус (1.5, 0.8): smoothstep даёт мягкий верх, Linear в linear-пространстве давал резкий край; на всю плитку под маской `Inner`, alpha 0.05, hover 0.11; пустой цвет кейса → `_fallbackAccentColor` #BEC8D7 через `CaseAccentColors.Resolve`), подиум под кейсом `Pedestal` (линия 200×2) + `PedestalHalo` (160×28), оба Radial; hover: рамка цветом кейса (alpha 0.7). Название до 2 строк (autosize Caption..22, выравнивание по низу). Пилюля цены Scrim, текст TextPrimary, монета `icon_coin` Accent. Альфы подобраны под linear-пространство и сильно ниже, чем в sRGB-рефе.
 - Спин: Back (ghost), «OPENING CASE» + H1 название, лента на всю ширину (слоты `SkinCardSlot`, маркер Accent, затухание по краям), множитель чипами x1-x5 (`SpinCountOption`), CTA «OPEN . цена» (ShineSweep + PulseGlow). Победа: пунш слота; когда остановились все ленты, открывается `SkinReveal`. Содержимое кейса сеткой `SkinCardSmall` с шансом редкости.
 - Инвентарь: H1 + счётчик и сумма, SELL (Success), `SkinPicker` с `SkinCard`; выбранный: Accent обводка + Check; пустое состояние «NO SKINS YET». Фильтры и сортировка дропдаунами.
 - Апгрейд: вход (первый выбранный + стопка ×N) и цель крупными карточками, между ними циферблат шанса (`UpgradeChanceDial`), список целей карточками + шанс, слайдер доплаты; успех ведёт в `SkinReveal`, провал «LOST» в панели.

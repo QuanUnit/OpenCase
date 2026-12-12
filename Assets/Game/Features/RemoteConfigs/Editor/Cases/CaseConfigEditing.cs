@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Features.Cases.Configs;
+using Features.Cases.Editor.AccentColors;
 using Features.Skins.Configs;
 using QCore.Tools.Collections;
 using Shared.Editor.SpriteAtlases;
@@ -388,10 +389,10 @@ namespace Features.RemoteConfigs.Editor.Cases
                 throw new InvalidOperationException($"Icon '{sprite.name}' is not packed by any sprite atlas: put it into the cases icons folder and run Tools/Sprite Atlases/Rebuild");
             }
 
-            caseConfig.ContextData = new CaseConfig.UIContextData
-            {
-                SpriteSource = AtlasedSpriteReferences.Create(atlas, sprite),
-            };
+            var contextData = caseConfig.ContextData;
+            contextData.SpriteSource = AtlasedSpriteReferences.Create(atlas, sprite);
+            caseConfig.ContextData = contextData;
+            CaseAccentColorsFiller.FillSingle(caseConfig);
         }
 
         private void Save(UnityEngine.Object asset)

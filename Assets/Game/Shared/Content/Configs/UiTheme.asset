@@ -23,6 +23,7 @@ MonoBehaviour:
   _success: {r: 0.23921569, g: 0.8627451, b: 0.5176471, a: 1}
   _danger: {r: 1, g: 0.3019608, b: 0.36862746, a: 1}
   _overlay: {r: 0, g: 0, b: 0, a: 0.85}
+  _scrim: {r: 0, g: 0, b: 0, a: 0.35}
   _statTrak: {r: 0.8117647, g: 0.41568628, b: 0.19607843, a: 1}
   _souvenir: {r: 1, g: 0.84313726, b: 0, a: 1}
   _bodyFont: {fileID: 11400000, guid: 22d6e047d70d24424871ac6a5d32af34, type: 2}
