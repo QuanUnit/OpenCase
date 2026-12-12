@@ -16,8 +16,9 @@ namespace Features.OthersDrop.UI.Views
         [SerializeField] private TMP_Text _weaponName;
         [SerializeField] private TMP_Text _name;
         [SerializeField] private ScalePunch _appearPunch;
+        [SerializeField] private GameObject[] _playerDropMarkers;
 
-        public void SetData(SkinCardData data)
+        public void SetData(SkinCardData data, bool isPlayerDrop)
         {
             var rarityColor = data.RarityVisual.RarityMainColor;
             _rarityStrip.color = rarityColor;
@@ -28,6 +29,8 @@ namespace Features.OthersDrop.UI.Views
             _weaponName.gameObject.SetActive(hasWeaponName);
             _weaponName.text = data.WeaponName;
             _name.text = data.Name;
+
+            SetPlayerDrop(isPlayerDrop);
         }
 
         public void PlayAppear()
@@ -41,6 +44,16 @@ namespace Features.OthersDrop.UI.Views
             _appearPunch.Complete();
             _weaponName.text = string.Empty;
             _name.text = string.Empty;
+
+            SetPlayerDrop(false);
+        }
+
+        private void SetPlayerDrop(bool isPlayerDrop)
+        {
+            foreach (var marker in _playerDropMarkers)
+            {
+                marker.SetActive(isPlayerDrop);
+            }
         }
     }
 }

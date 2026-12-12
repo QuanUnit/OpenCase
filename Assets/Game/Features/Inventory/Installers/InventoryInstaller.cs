@@ -19,6 +19,7 @@ namespace Features.Inventory.Installers
             Container.Bind<IInventoryService>().To<InventoryService>().AsSingle();
             Container.Bind<ISkinSellService>().To<SkinSellService>().AsSingle();
             Container.Bind<ISkinCardDataFactory>().To<SkinCardDataFactory>().AsSingle();
+            Container.Bind<ISkinRevealNotifier>().To<SkinRevealNotifier>().AsSingle();
 
             Container.BindPanelPresenter<InventorySubPanel, InventorySubPanelPresenter>();
             Container.BindPanelPresenter<SkinDetailsPopup, SkinDetailsPopupPresenter>();

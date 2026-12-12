@@ -4,6 +4,6 @@ namespace Features.OthersDrop.Services
 {
     public interface IOthersDropGenerator
     {
-        public Skin Next();
+        public bool TryNext(out Skin skin);
     }
 }

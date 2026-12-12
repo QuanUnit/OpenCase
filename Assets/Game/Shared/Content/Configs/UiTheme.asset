@@ -42,6 +42,7 @@ MonoBehaviour:
   _roundedOutline16: {fileID: 21300000, guid: 98882969feece4d66916d4c21958fe7d, type: 3}
   _softGlow: {fileID: 21300000, guid: dcb110508aa354a8fbb3ddcab94f4f0a, type: 3}
   _verticalGradient: {fileID: 21300000, guid: ff44f9fe635b04c648b150854b5dc1b3, type: 3}
+  _horizontalGradient: {fileID: 21300000, guid: 9854a4b22f44a4940a0309f48539622a, type: 3}
   _circle: {fileID: 21300000, guid: 15496c508f2ff423cb56a743d5fb6039, type: 3}
   _coinIcon: {fileID: 21300000, guid: 03b47ed79d1074e63adbf694dc6e025d, type: 3}
   _boxIcon: {fileID: 21300000, guid: e5b48d07eb5b84be4a2add8bfa317d7f, type: 3}

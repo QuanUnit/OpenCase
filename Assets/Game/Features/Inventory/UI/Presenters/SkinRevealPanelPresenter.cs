@@ -23,19 +23,21 @@ namespace Features.Inventory.UI.Presenters
         private readonly ISkinsUIContextDataService _skinsUIContextDataService;
         private readonly IUIPanelsService _uiPanelsService;
         private readonly IWallet<Money> _wallet;
+        private readonly ISkinRevealNotifier _skinRevealNotifier;
         private readonly SkinRevealConfig _config;
 
         private SkinRevealRequest _request;
         private SkinRevealSession _session;
         private bool _isRepeating;
 
-        public SkinRevealPanelPresenter(ISkinCardDataFactory skinCardDataFactory, ISkinSellService skinSellService, ISkinsUIContextDataService skinsUIContextDataService, IUIPanelsService uiPanelsService, IWallet<Money> wallet, SkinRevealConfig config)
+        public SkinRevealPanelPresenter(ISkinCardDataFactory skinCardDataFactory, ISkinSellService skinSellService, ISkinsUIContextDataService skinsUIContextDataService, IUIPanelsService uiPanelsService, IWallet<Money> wallet, ISkinRevealNotifier skinRevealNotifier, SkinRevealConfig config)
         {
             _skinCardDataFactory = skinCardDataFactory;
             _skinSellService = skinSellService;
             _skinsUIContextDataService = skinsUIContextDataService;
             _uiPanelsService = uiPanelsService;
             _wallet = wallet;
+            _skinRevealNotifier = skinRevealNotifier;
             _config = config;
         }
 
@@ -76,6 +78,8 @@ namespace Features.Inventory.UI.Presenters
 
             RefreshSellAll();
             RefreshRepeat();
+
+            _skinRevealNotifier.Notify(_request.Skins);
         }
 
         protected override void StopPresentingInternal()

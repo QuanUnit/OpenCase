@@ -7,9 +7,13 @@ namespace Features.OthersDrop.Configs
     {
         public float MinCooldown => _minCooldown;
         public float MaxCooldown => _maxCooldown;
+        public float MinDropPrice => _minDropPrice;
+        public int MaxGenerationAttempts => _maxGenerationAttempts;
 
         [SerializeField, Min(0f)] private float _minCooldown = 0.5f;
         [SerializeField, Min(0f)] private float _maxCooldown = 2f;
+        [SerializeField, Min(0f)] private float _minDropPrice = 10f;
+        [SerializeField, Min(1)] private int _maxGenerationAttempts = 200;
 
         private void OnValidate()
         {
