@@ -73,8 +73,6 @@ namespace Shared.Editor.UI
         private const float SparkleHaloRadius = 0.5f;
         private const float SparkleHaloStrength = 0.25f;
 
-        private const int HorizontalGradientSize = 128;
-
         private const int DashedOutlineSize = 56;
         private const float DashedOutlineBorder = 16f;
         private const float DashedOutlineCornerRadius = 16f;
@@ -176,9 +174,6 @@ namespace Shared.Editor.UI
                         SparkleCoreRadius,
                         SparkleHaloRadius,
                         SparkleHaloStrength)),
-
-                new SpriteDefinition("HorizontalGradient", HorizontalGradientSize, HorizontalGradientSize, 0f, TextureWrapMode.Clamp, SupersamplingSingle,
-                    point => 1f - point.x / HorizontalGradientSize),
 
                 new SpriteDefinition("DashedOutline16", DashedOutlineSize, DashedOutlineSize, DashedOutlineBorder, TextureWrapMode.Clamp, SupersamplingSingle,
                     point => UiSpritePainter.DashedRingAlpha(

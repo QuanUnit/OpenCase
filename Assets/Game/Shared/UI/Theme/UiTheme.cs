@@ -39,7 +39,6 @@ namespace Shared.UI.Theme
         public Sprite RoundedOutline16 => _roundedOutline16;
         public Sprite SoftGlow => _softGlow;
         public Sprite VerticalGradient => _verticalGradient;
-        public Sprite HorizontalGradient => _horizontalGradient;
         public Sprite Circle => _circle;
 
         public Sprite CoinIcon => _coinIcon;
@@ -102,7 +101,6 @@ namespace Shared.UI.Theme
         [SerializeField] private Sprite _roundedOutline16;
         [SerializeField] private Sprite _softGlow;
         [SerializeField] private Sprite _verticalGradient;
-        [SerializeField] private Sprite _horizontalGradient;
         [SerializeField] private Sprite _circle;
 
         [Header("Icons")]

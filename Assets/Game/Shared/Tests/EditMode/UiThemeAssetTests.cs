@@ -56,7 +56,7 @@ namespace Shared.Tests.EditMode
             var sprites = new[]
             {
                 _theme.RoundedRect12, _theme.RoundedRect16, _theme.RoundedRect24, _theme.Pill,
-                _theme.RoundedOutline16, _theme.SoftGlow, _theme.VerticalGradient, _theme.HorizontalGradient, _theme.Circle,
+                _theme.RoundedOutline16, _theme.SoftGlow, _theme.VerticalGradient, _theme.Circle,
                 _theme.CoinIcon, _theme.BoxIcon, _theme.GridIcon, _theme.CloseIcon, _theme.CheckIcon, _theme.CaseIcon
             };
 
