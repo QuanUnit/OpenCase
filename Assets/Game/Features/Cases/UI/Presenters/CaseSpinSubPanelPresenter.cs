@@ -8,6 +8,7 @@ using Features.Cases.Services;
 using Features.Cases.UI.Panels;
 using Features.Inventory.Data;
 using Features.Inventory.Services;
+using Features.Skins.Configs;
 using Features.Skins.Data;
 using Features.Skins.Services;
 using Features.SlotMachine.Data;
@@ -38,6 +39,7 @@ namespace Features.Cases.UI.Presenters
         private readonly ISkinsUIContextDataService _skinsUIContextDataService;
 
         private readonly List<SkinSlot> _revealedSlots = new List<SkinSlot>();
+        private readonly List<ContentHandle<Sprite>> _iconHandles = new List<ContentHandle<Sprite>>();
 
         private CaseConfig _caseConfig;
         private SkinRevealSession _session;
@@ -74,6 +76,8 @@ namespace Features.Cases.UI.Presenters
             _isPresenting = true;
             _isSpinning = false;
 
+            AcquireCaseIcons();
+
             var caseContents = CreateCaseContents();
             var caseIcon = new ContentImageSource(_contentLoader, _caseConfig.ContextData.SpriteSource);
 
@@ -91,11 +95,34 @@ namespace Features.Cases.UI.Presenters
             _caseConfig = _casesDatabaseService.GetCaseById(payload);
         }
 
+        private void AcquireCaseIcons()
+        {
+            foreach (var skinConfig in GetCaseSkinConfigs())
+            {
+                _iconHandles.Add(_contentLoader.Acquire<Sprite>(skinConfig.ContextData.SpriteSource));
+            }
+        }
+
+        private void ReleaseCaseIcons()
+        {
+            foreach (var handle in _iconHandles)
+            {
+                handle.Dispose();
+            }
+
+            _iconHandles.Clear();
+        }
+
+        private IEnumerable<SkinConfig> GetCaseSkinConfigs()
+        {
+            return _caseConfig.SkinsMapEntries.Entries
+                .Select(entry => _skinsDatabaseService.GetSkinConfigById(entry.Key.Id))
+                .Distinct();
+        }
+
         private IReadOnlyList<SkinCardData> CreateCaseContents()
         {
-            var skinConfigs = _caseConfig.SkinsMapEntries.Entries
-                .Select(entry => _skinsDatabaseService.GetSkinConfigById(entry.Key.Id))
-                .Distinct()
+            var skinConfigs = GetCaseSkinConfigs()
                 .OrderByDescending(skinConfig => skinConfig.Rarity)
                 .ThenBy(skinConfig => skinConfig.Name);
 
@@ -420,6 +447,7 @@ namespace Features.Cases.UI.Presenters
             _spinRunId++;
 
             ClearReveal();
+            ReleaseCaseIcons();
 
             Panel.StopSlotMachines();
         }

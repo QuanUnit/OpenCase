@@ -124,6 +124,7 @@ namespace Features.SlotMachine.UI
             _pulseFrame.color = rarityColor.WithAlpha(_pulseFrame.color.a);
 
             _finishGroup.alpha = 0f;
+            _finishGroup.gameObject.SetActive(true);
             _statTrakFinish.SetActive(finish == SkinFinish.StatTrak);
             _souvenirFinish.SetActive(finish == SkinFinish.Souvenir);
 
@@ -201,6 +202,7 @@ namespace Features.SlotMachine.UI
             _statTrakFinish.SetActive(false);
             _souvenirFinish.SetActive(false);
             _finishGroup.alpha = 0f;
+            _finishGroup.gameObject.SetActive(false);
             _infoContent.localScale = Vector3.one;
             _infoContent.sizeDelta = Vector2.zero;
             RestoreSell();

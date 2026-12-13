@@ -9,6 +9,7 @@ using UnityEngine.UI;
 using Random = UnityEngine.Random;
 using Features.SlotMachine.Data;
 using Shared.Tools.Pooling;
+using Shared.Tools.UI;
 
 namespace Features.SlotMachine.UI
 {
@@ -25,13 +26,18 @@ namespace Features.SlotMachine.UI
         [SerializeField] private CanvasGroup _pointerGroup;
         [SerializeField, Min(0f)] private float _pointerFadeDuration = 0.25f;
 
-        private readonly List<Slot> _createdSlots = new List<Slot>();
+        private readonly List<Slot> _liveSlots = new List<Slot>();
+        private readonly List<SlotData> _slotsData = new List<SlotData>();
 
         private ComponentPool<Slot> _slotsPool;
         private Tween _spinTween;
         private Sequence _revealSequence;
         private CancellationTokenSource _cts;
+        private ConfigureSlotAction _configureSlotAction;
         private int _centeredSlotIndex;
+        private int _firstIndex;
+        private float _scroll;
+        private float _baseViewportX;
 
         private Vector2 SlotDesignSize => new Vector2(_slotPrefab.LayoutElement.preferredWidth, _slotPrefab.LayoutElement.preferredHeight);
 
@@ -39,12 +45,22 @@ namespace Features.SlotMachine.UI
         {
             StopSpinAndClear();
 
-            var viewportHalfCount = GetSlotsCountToFillViewportHalf();
+            _configureSlotAction = configureSlotAction;
 
-            AppendSlots(viewportHalfCount * 2 + 1, defineSecondarySlotAction, configureSlotAction);
+            var viewportHalfCount = GetSlotsCountToFillViewportHalf();
+            var windowCount = viewportHalfCount * 2 + 1;
+
+            for (var index = 0; index < windowCount; index++)
+            {
+                var slotData = defineSecondarySlotAction.Invoke();
+
+                _slotsData.Add(slotData);
+                AppendLiveSlot(slotData);
+            }
 
             _centeredSlotIndex = viewportHalfCount;
-            SetViewportX(GetCenteredViewportX(_centeredSlotIndex));
+            _baseViewportX = GetCenteredViewportX(viewportHalfCount);
+            ApplyViewportX();
             IsIdle = true;
         }
 
@@ -62,25 +78,35 @@ namespace Features.SlotMachine.UI
             }
 
             IsIdle = false;
+            _configureSlotAction = configureSlotAction;
 
+            var viewportHalfCount = (_liveSlots.Count - 1) / 2;
             var winSlotPositionIndex = _centeredSlotIndex + _slotMachineConfig.WinSlotPositionIndex.Random();
-            var totalSlotsCount = winSlotPositionIndex + 1 + GetSlotsCountToFillViewportHalf();
+            var totalSlotsCount = winSlotPositionIndex + 1 + viewportHalfCount;
 
-            AppendSlots(winSlotPositionIndex - _createdSlots.Count, defineSecondarySlotAction, configureSlotAction);
-            AppendSlot(winSlotData, configureSlotAction);
-            AppendSlots(totalSlotsCount - _createdSlots.Count, defineSecondarySlotAction, configureSlotAction);
+            while (_slotsData.Count < winSlotPositionIndex)
+            {
+                _slotsData.Add(defineSecondarySlotAction.Invoke());
+            }
 
-            var winSlot = _createdSlots[winSlotPositionIndex];
+            _slotsData.Add(winSlotData);
+
+            while (_slotsData.Count < totalSlotsCount)
+            {
+                _slotsData.Add(defineSecondarySlotAction.Invoke());
+            }
 
             _cts = new CancellationTokenSource();
 
             await UniTask.Yield(cancellationToken: _cts.Token);
 
             LayoutRebuilder.ForceRebuildLayoutImmediate(_slotsViewport);
+            _baseViewportX = GetCenteredViewportX(viewportHalfCount);
+            ApplyViewportX();
 
             var isSpinCompleted = false;
 
-            _spinTween = GetSpinTween(winSlotPositionIndex, extraData);
+            _spinTween = GetSpinTween(winSlotPositionIndex - viewportHalfCount, extraData);
             _spinTween.OnComplete(() => isSpinCompleted = true);
             await _spinTween.AwaitForComplete(cancellationToken: _cts.Token);
 
@@ -94,7 +120,7 @@ namespace Features.SlotMachine.UI
             _spinTween = null;
 
             _centeredSlotIndex = winSlotPositionIndex;
-            WinSlot = winSlot;
+            WinSlot = _liveSlots[winSlotPositionIndex - _firstIndex];
         }
 
         public SlotRevealSize RevealWinSlot()
@@ -104,7 +130,7 @@ namespace Features.SlotMachine.UI
             var duration = _slotMachineConfig.RevealDuration;
             var ease = _slotMachineConfig.RevealEase;
 
-            foreach (var slot in _createdSlots)
+            foreach (var slot in _liveSlots)
             {
                 if (slot != WinSlot)
                 {
@@ -126,9 +152,8 @@ namespace Features.SlotMachine.UI
         public void Prewarm()
         {
             var viewportHalfCount = GetSlotsCountToFillViewportHalf();
-            var count = viewportHalfCount + _slotMachineConfig.WinSlotPositionIndex.Max + 1 + viewportHalfCount;
 
-            EnsurePool().Prewarm(count);
+            EnsurePool().Prewarm(viewportHalfCount * 2 + 1);
         }
 
         public void StopSpin()
@@ -146,13 +171,16 @@ namespace Features.SlotMachine.UI
         {
             StopSpin();
 
-            foreach (var slot in _createdSlots)
+            foreach (var slot in _liveSlots)
             {
                 slot.ResetState();
                 _slotsPool.Release(slot);
             }
 
-            _createdSlots.Clear();
+            _liveSlots.Clear();
+            _slotsData.Clear();
+            _firstIndex = 0;
+            _scroll = 0f;
             _pointerGroup.alpha = 1f;
             WinSlot = null;
             IsIdle = false;
@@ -161,9 +189,13 @@ namespace Features.SlotMachine.UI
         private int GetSlotsCountToFillViewportHalf()
         {
             var viewportHalfWidth = ((RectTransform)_slotsViewport.parent).rect.width * 0.5f;
-            var slotStep = SlotDesignSize.x + GetSpacing();
 
-            return Mathf.CeilToInt(viewportHalfWidth / slotStep) + 1;
+            return Mathf.CeilToInt(viewportHalfWidth / GetStep()) + 1;
+        }
+
+        private float GetStep()
+        {
+            return SlotDesignSize.x + GetSpacing();
         }
 
         private float GetSpacing()
@@ -182,42 +214,89 @@ namespace Features.SlotMachine.UI
             return pointerX - slotCenter;
         }
 
-        private void SetViewportX(float x)
+        private void ApplyViewportX()
         {
             var position = _slotsViewport.localPosition;
-            position.x = x;
+            position.x = _baseViewportX - (_scroll - _firstIndex * GetStep());
             _slotsViewport.localPosition = position;
         }
 
-        private Tween GetSpinTween(int winSlotPositionIndex, ExtraData extraData)
+        private Tween GetSpinTween(int targetFirstIndex, ExtraData extraData)
         {
-            var targetX = GetCenteredViewportX(winSlotPositionIndex);
+            var targetScroll = targetFirstIndex * GetStep();
             var maxDeviation = SlotDesignSize.x * _slotMachineConfig.SettleDeviationShare;
             var deviation = Random.Range(-maxDeviation, maxDeviation);
             var duration = _slotMachineConfig.DurationRange.GetRandom() + extraData.AdditionalSpinDuration;
 
             return DOTween.Sequence()
-                .Append(_slotsViewport.DOLocalMoveX(targetX + deviation, duration).SetEase(_slotMachineConfig.SpinningCurve))
-                .Append(_slotsViewport.DOLocalMoveX(targetX, _slotMachineConfig.SettleDuration).SetEase(_slotMachineConfig.SettleEase))
+                .Append(DOTween.To(() => _scroll, SetScroll, targetScroll + deviation, duration).SetEase(_slotMachineConfig.SpinningCurve))
+                .Append(DOTween.To(() => _scroll, SetScroll, targetScroll, _slotMachineConfig.SettleDuration).SetEase(_slotMachineConfig.SettleEase))
                 .SetLink(gameObject);
         }
 
-        private void AppendSlots(int count, DefineSecondarySlotAction defineSecondarySlotAction, ConfigureSlotAction configureSlotAction)
+        private void SetScroll(float scroll)
         {
-            for (var index = 0; index < count; index++)
-            {
-                AppendSlot(defineSecondarySlotAction.Invoke(), configureSlotAction);
-            }
+            _scroll = scroll;
+            ApplyScroll();
         }
 
-        private void AppendSlot(SlotData slotData, ConfigureSlotAction configureSlotAction)
+        private void ApplyScroll()
+        {
+            var windowCount = _liveSlots.Count;
+            var newFirstIndex = ReelWindowMath.GetFirstIndex(_scroll, GetStep(), _slotsData.Count, windowCount);
+            var delta = newFirstIndex - _firstIndex;
+
+            if (Mathf.Abs(delta) >= windowCount)
+            {
+                for (var index = 0; index < windowCount; index++)
+                {
+                    ConfigureLiveSlot(_liveSlots[index], newFirstIndex + index);
+                }
+            }
+            else if (delta > 0)
+            {
+                for (var step = 0; step < delta; step++)
+                {
+                    var slot = _liveSlots[0];
+
+                    _liveSlots.RemoveAt(0);
+                    _liveSlots.Add(slot);
+                    slot.transform.SetAsLastSibling();
+                    ConfigureLiveSlot(slot, _firstIndex + windowCount + step);
+                }
+            }
+            else if (delta < 0)
+            {
+                for (var step = 0; step < -delta; step++)
+                {
+                    var slot = _liveSlots[windowCount - 1];
+
+                    _liveSlots.RemoveAt(windowCount - 1);
+                    _liveSlots.Insert(0, slot);
+                    slot.transform.SetAsFirstSibling();
+                    ConfigureLiveSlot(slot, _firstIndex - 1 - step);
+                }
+            }
+
+            _firstIndex = newFirstIndex;
+            ApplyViewportX();
+        }
+
+        private void ConfigureLiveSlot(Slot slot, int dataIndex)
+        {
+            slot.ResetState();
+            _configureSlotAction.Invoke(slot, _slotsData[dataIndex]);
+        }
+
+        private void AppendLiveSlot(SlotData slotData)
         {
             var slot = EnsurePool().Get(_slotsViewport);
 
+            slot.transform.SetAsLastSibling();
             slot.ResetState();
-            configureSlotAction.Invoke(slot, slotData);
+            _configureSlotAction.Invoke(slot, slotData);
 
-            _createdSlots.Add(slot);
+            _liveSlots.Add(slot);
         }
 
         private ComponentPool<Slot> EnsurePool()
