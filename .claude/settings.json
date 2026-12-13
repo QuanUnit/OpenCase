@@ -19,5 +19,6 @@
       "Read(./**/*.dll)",
       "Read(./**/*.spriteatlasv2)"
     ]
-  }
+  },
+  "advisorModel": "opus"
 }
