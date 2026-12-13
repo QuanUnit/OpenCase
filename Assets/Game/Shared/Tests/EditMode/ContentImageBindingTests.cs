@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using Shared.ContentLoading;
 using UnityEngine;
@@ -15,12 +16,14 @@ namespace Shared.Tests.EditMode
         private Texture2D _texture;
         private Sprite _spriteA;
         private Sprite _spriteB;
+        private ContentLoadingConfig _config;
 
         [SetUp]
         public void SetUp()
         {
             _assetSource = new FakeContentAssetSource();
-            _loader = new ContentLoader(_assetSource);
+            _config = new ContentLoadingConfigBuilder().Build();
+            _loader = new ContentLoader(_assetSource, _config, new List<IContentSizeEstimator>());
             _view = new FakeContentImageView();
             _binding = new ContentImageBinding(_view);
             _texture = new Texture2D(2, 2);
@@ -34,6 +37,7 @@ namespace Shared.Tests.EditMode
             Object.DestroyImmediate(_spriteA);
             Object.DestroyImmediate(_spriteB);
             Object.DestroyImmediate(_texture);
+            Object.DestroyImmediate(_config);
         }
 
         [Test]
@@ -79,7 +83,7 @@ namespace Shared.Tests.EditMode
             _assetSource.SynchronousResult = _spriteA;
             _binding.Bind(Source("atlas", "a"));
 
-            _binding.Bind(Source("atlas", "b"));
+            _binding.Bind(Source("otherAtlas", "b"));
 
             Assert.AreEqual(2, _assetSource.BeganCount);
             Assert.AreEqual(1, _assetSource.ReleasedCount);

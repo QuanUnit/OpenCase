@@ -17,6 +17,7 @@ namespace Kernel.Installers
             Container.Bind<IProgressResetter>().To<ProgressResetter>().AsSingle();
             Container.Bind<IRandomSource>().To<UnityRandomSource>().AsSingle();
             Container.Bind<IContentAssetSource>().To<AddressablesContentAssetSource>().AsSingle();
+            Container.Bind<IContentSizeEstimator>().To<TextureContentSizeEstimator>().AsSingle();
             Container.Bind<IContentLoader>().To<ContentLoader>().AsSingle();
             Container.Bind<IInitializableService>().To<DOTweenCapacityInitializer>().AsSingle();
         }

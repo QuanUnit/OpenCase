@@ -26,6 +26,10 @@ namespace Shared.ContentLoading
 
         public int HandlesCount { get; set; }
 
+        public bool IsActive { get; set; }
+
+        public ContentGroup Group { get; set; }
+
         public UniTaskCompletionSource Completion { get; }
     }
 }

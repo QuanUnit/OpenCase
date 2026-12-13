@@ -45,3 +45,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _projectKernelConfig: {fileID: 11400000, guid: 32054d166e9275143bdb921808c3fe8c, type: 2}
+  _contentLoadingConfig: {fileID: 11400000, guid: 0772fa46a58e040a9b97eeabcce7e577, type: 2}
