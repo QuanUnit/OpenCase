@@ -179,7 +179,7 @@ namespace Features.Contracts.UI.Presenters
 
             _skinPicker.CloseDropdowns();
 
-            var request = new SkinRevealRequest(new[] { result }, SkinRevealKind.Contract, null);
+            var request = new SkinRevealRequest(new[] { result }, SkinRevealKind.Contract);
 
             _panelsService.OpenWithPayload<SkinRevealPanel, SkinRevealRequest>(request);
         }

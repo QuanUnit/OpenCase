@@ -18,7 +18,6 @@ namespace Features.Inventory.UI.Panels
         public event Action<int> SellClicked;
         public event Action SellAllClicked;
         public event Action KeepClicked;
-        public event Action RepeatClicked;
 
         [SerializeField] private SkinRevealSlot _slotPrefab;
         [SerializeField] private RectTransform _slotsRoot;
@@ -36,11 +35,8 @@ namespace Features.Inventory.UI.Panels
         [SerializeField] private Color _soldAllFillColor = new Color32(0x1D, 0x21, 0x2C, 0xFF);
         [SerializeField] private Color _soldAllLabelColor = new Color32(0x8A, 0x93, 0xA6, 0xFF);
         [SerializeField] private Button _keepButton;
-        [SerializeField] private Button _repeatButton;
-        [SerializeField] private TMP_Text _repeatLabel;
         [SerializeField] private string _sellAllFormat = "SELL ALL +{0}";
         [SerializeField] private string _soldAllFormat = "SOLD ALL +{0}";
-        [SerializeField] private string _repeatFormat = "OPEN AGAIN · {0}";
 
         [SerializeField] private RectTransform _effectsRoot;
         [SerializeField] private Image _lightBeam;
@@ -72,14 +68,12 @@ namespace Features.Inventory.UI.Panels
         {
             _sellAllButton.onClick.AddListener(SellAllClickHandle);
             _keepButton.onClick.AddListener(KeepClickHandle);
-            _repeatButton.onClick.AddListener(RepeatClickHandle);
         }
 
         private void OnDisable()
         {
             _sellAllButton.onClick.RemoveListener(SellAllClickHandle);
             _keepButton.onClick.RemoveListener(KeepClickHandle);
-            _repeatButton.onClick.RemoveListener(RepeatClickHandle);
 
             KillTweens();
         }
@@ -130,19 +124,6 @@ namespace Features.Inventory.UI.Panels
             _sellAllButton.gameObject.SetActive(true);
             ApplySellAllLook(true);
             _sellAllLabel.text = string.Format(_soldAllFormat, NumberCounterFormatter.FormatMoney(amount));
-        }
-
-        public void SetRepeat(bool isVisible, float price, bool isInteractable)
-        {
-            _repeatButton.gameObject.SetActive(isVisible);
-
-            if (isVisible == false)
-            {
-                return;
-            }
-
-            _repeatButton.interactable = isInteractable;
-            _repeatLabel.text = string.Format(_repeatFormat, NumberCounterFormatter.FormatMoney(price));
         }
 
         public void MarkSold(int index, Money amount)
@@ -362,11 +343,6 @@ namespace Features.Inventory.UI.Panels
         private void KeepClickHandle()
         {
             KeepClicked?.Invoke();
-        }
-
-        private void RepeatClickHandle()
-        {
-            RepeatClicked?.Invoke();
         }
     }
 }

@@ -48,9 +48,15 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  _totalSlotsCount:
-    Min: 35
-    Max: 35
   _winSlotPositionIndex:
     Min: 31
     Max: 31
+  _settleDuration: 0.35
+  _settleEase: 7
+  _revealGrowScale: 1.18
+  _revealInfoWidth: 340
+  _revealDuration: 0.5
+  _revealEase: 12
+  _dimmedAlpha: 0.3
+  _minInfoTextScale: 0.66
+  _settleDeviationShare: 0.4

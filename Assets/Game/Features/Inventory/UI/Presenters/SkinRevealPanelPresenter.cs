@@ -4,8 +4,6 @@ using Features.Inventory.Data;
 using Features.Inventory.Services;
 using Features.Inventory.UI.Panels;
 using Features.Skins.Data;
-using Features.Skins.Services;
-using Features.Wallet.Services;
 using QCore.UISystem.Presenters;
 using QCore.UISystem.Services;
 using Shared.Economy;
@@ -16,27 +14,21 @@ namespace Features.Inventory.UI.Presenters
     {
         private const string UpgradeTitle = "UPGRADED";
         private const string ContractTitle = "CONTRACT";
-        private const string CaseDropTitleFormat = "{0} DROP";
 
         private readonly ISkinCardDataFactory _skinCardDataFactory;
         private readonly ISkinSellService _skinSellService;
-        private readonly ISkinsUIContextDataService _skinsUIContextDataService;
         private readonly IUIPanelsService _uiPanelsService;
-        private readonly IWallet<Money> _wallet;
         private readonly ISkinRevealNotifier _skinRevealNotifier;
         private readonly SkinRevealConfig _config;
 
         private SkinRevealRequest _request;
         private SkinRevealSession _session;
-        private bool _isRepeating;
 
-        public SkinRevealPanelPresenter(ISkinCardDataFactory skinCardDataFactory, ISkinSellService skinSellService, ISkinsUIContextDataService skinsUIContextDataService, IUIPanelsService uiPanelsService, IWallet<Money> wallet, ISkinRevealNotifier skinRevealNotifier, SkinRevealConfig config)
+        public SkinRevealPanelPresenter(ISkinCardDataFactory skinCardDataFactory, ISkinSellService skinSellService, IUIPanelsService uiPanelsService, ISkinRevealNotifier skinRevealNotifier, SkinRevealConfig config)
         {
             _skinCardDataFactory = skinCardDataFactory;
             _skinSellService = skinSellService;
-            _skinsUIContextDataService = skinsUIContextDataService;
             _uiPanelsService = uiPanelsService;
-            _wallet = wallet;
             _skinRevealNotifier = skinRevealNotifier;
             _config = config;
         }
@@ -56,13 +48,10 @@ namespace Features.Inventory.UI.Presenters
             }
 
             _session = new SkinRevealSession(_request.Skins, sellPrices);
-            _isRepeating = false;
 
             Panel.SellClicked += SellClickHandle;
             Panel.SellAllClicked += SellAllClickHandle;
             Panel.KeepClicked += KeepClickHandle;
-            Panel.RepeatClicked += RepeatClickHandle;
-            _wallet.Changed += WalletChangeHandle;
 
             var cards = new List<SkinCardData>();
 
@@ -74,10 +63,9 @@ namespace Features.Inventory.UI.Presenters
             var bestIndex = _session.GetBestIndex();
             var best = cards[bestIndex];
 
-            Panel.Present(_config, cards, bestIndex, BuildTitle(best.Rarity), best.RarityVisual.RarityMainColor);
+            Panel.Present(_config, cards, bestIndex, BuildTitle(), best.RarityVisual.RarityMainColor);
 
             RefreshSellAll();
-            RefreshRepeat();
 
             _skinRevealNotifier.Notify(_request.Skins);
         }
@@ -87,21 +75,11 @@ namespace Features.Inventory.UI.Presenters
             Panel.SellClicked -= SellClickHandle;
             Panel.SellAllClicked -= SellAllClickHandle;
             Panel.KeepClicked -= KeepClickHandle;
-            Panel.RepeatClicked -= RepeatClickHandle;
-            _wallet.Changed -= WalletChangeHandle;
         }
 
-        private string BuildTitle(Rarity rarity)
+        private string BuildTitle()
         {
-            switch (_request.Kind)
-            {
-                case SkinRevealKind.Upgrade:
-                    return UpgradeTitle;
-                case SkinRevealKind.Contract:
-                    return ContractTitle;
-                default:
-                    return string.Format(CaseDropTitleFormat, _skinsUIContextDataService.GetRarityTitle(rarity));
-            }
+            return _request.Kind == SkinRevealKind.Upgrade ? UpgradeTitle : ContractTitle;
         }
 
         private void SellClickHandle(int index)
@@ -121,21 +99,13 @@ namespace Features.Inventory.UI.Presenters
 
         private void SellAllClickHandle()
         {
-            var unsoldIndices = _session.GetUnsoldIndices();
-            var unsoldSkins = _session.GetUnsoldSkins();
-            var amounts = new List<Money>(unsoldSkins.Count);
+            var sales = _session.SellUnsold(_skinSellService);
+            var total = default(Money);
 
-            foreach (var skin in unsoldSkins)
+            foreach (var sale in sales)
             {
-                amounts.Add(_skinSellService.CanSell(skin) == true ? _skinSellService.GetSellPrice(skin) : default(Money));
-            }
-
-            var total = _skinSellService.SellAll(unsoldSkins);
-
-            for (var index = 0; index < unsoldIndices.Count; index++)
-            {
-                _session.MarkSold(unsoldIndices[index], amounts[index]);
-                Panel.MarkSold(unsoldIndices[index], amounts[index]);
+                Panel.MarkSold(sale.Index, sale.Amount);
+                total += sale.Amount;
             }
 
             RefreshSellAll();
@@ -151,42 +121,12 @@ namespace Features.Inventory.UI.Presenters
             _uiPanelsService.Close<SkinRevealPanel>();
         }
 
-        private void RepeatClickHandle()
-        {
-            if (_isRepeating == true || _request.Repeat.CanRepeat() == false)
-            {
-                return;
-            }
-
-            _isRepeating = true;
-
-            _uiPanelsService.Close<SkinRevealPanel>(false);
-            _request.Repeat.Repeat();
-        }
-
-        private void WalletChangeHandle(IWallet<Money> sender, Money delta, Money current)
-        {
-            RefreshRepeat();
-        }
-
         private void RefreshSellAll()
         {
             var unsoldSkins = _session.GetUnsoldSkins();
             var isVisible = _session.Count > 1 && unsoldSkins.Count > 0;
 
             Panel.SetSellAll(isVisible, isVisible == true ? _skinSellService.GetSellPrice(unsoldSkins).ToUnits() : 0f);
-        }
-
-        private void RefreshRepeat()
-        {
-            if (_request.Repeat == null)
-            {
-                Panel.SetRepeat(false, 0f, false);
-
-                return;
-            }
-
-            Panel.SetRepeat(true, _request.Repeat.Price.ToUnits(), _request.Repeat.CanRepeat());
         }
     }
 }

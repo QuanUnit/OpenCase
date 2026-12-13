@@ -7,13 +7,11 @@ namespace Features.Inventory.Data
     {
         public IReadOnlyList<Skin> Skins { get; }
         public SkinRevealKind Kind { get; }
-        public SkinRevealRepeat Repeat { get; }
 
-        public SkinRevealRequest(IReadOnlyList<Skin> skins, SkinRevealKind kind, SkinRevealRepeat repeat)
+        public SkinRevealRequest(IReadOnlyList<Skin> skins, SkinRevealKind kind)
         {
             Skins = skins;
             Kind = kind;
-            Repeat = repeat;
         }
     }
 }

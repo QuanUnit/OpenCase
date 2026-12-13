@@ -37,7 +37,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1600, y: 300}
+  m_SizeDelta: {x: 1600, y: 268}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &5015463948460378041
 MonoBehaviour:
@@ -55,7 +55,7 @@ MonoBehaviour:
   m_MinWidth: -1
   m_MinHeight: 0
   m_PreferredWidth: -1
-  m_PreferredHeight: 300
+  m_PreferredHeight: 268
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -213,7 +213,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7881222435409246385, guid: a389584d4da6fe241921f60e5375ca60, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 300
+      value: 268
       objectReference: {fileID: 0}
     - target: {fileID: 7881222435409246385, guid: a389584d4da6fe241921f60e5375ca60, type: 3}
       propertyPath: m_LocalPosition.x
@@ -270,6 +270,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6121575800467297513, guid: a389584d4da6fe241921f60e5375ca60, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6436853928980001784}
+    - targetCorrespondingSourceObject: {fileID: 6121575800467297513, guid: a389584d4da6fe241921f60e5375ca60, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7718168385785223416}
   m_SourcePrefab: {fileID: 100100000, guid: a389584d4da6fe241921f60e5375ca60, type: 3}
 --- !u!224 &6741729343677883944 stripped
 RectTransform:
@@ -304,6 +307,23 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
+--- !u!114 &7718168385785223416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7216140802725792368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!114 &8233777473115358490 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: -4425747681084646525, guid: a389584d4da6fe241921f60e5375ca60, type: 3}

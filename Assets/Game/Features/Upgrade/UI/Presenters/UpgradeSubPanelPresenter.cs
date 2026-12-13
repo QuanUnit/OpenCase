@@ -264,7 +264,7 @@ namespace Features.Upgrade.UI.Presenters
             {
                 _skinPicker.CloseDropdowns();
 
-                var request = new SkinRevealRequest(new[] { offer.Target }, SkinRevealKind.Upgrade, null);
+                var request = new SkinRevealRequest(new[] { offer.Target }, SkinRevealKind.Upgrade);
 
                 _panelsService.OpenWithPayload<SkinRevealPanel, SkinRevealRequest>(request);
             }

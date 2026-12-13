@@ -15,3 +15,14 @@ MonoBehaviour:
   _minCount: 1
   _maxCount: 5
   _spinStagger: 0.12
+  _spinScalesByCount:
+  - 1
+  - 0.91
+  - 0.8
+  - 0.68
+  - 0.58
+  _scrollMargin: 24
+  _revealDelay: 0.15
+  _detailsDelay: 0.4
+  _inputUnlockDelay: 0.45
+  _respinFadeDuration: 0.15

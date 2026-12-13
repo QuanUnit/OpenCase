@@ -13,7 +13,6 @@ namespace Features.Cases.UI.Panels
         public int Count { get; private set; }
 
         [SerializeField] private Button _button;
-        [SerializeField] private Image _visual;
         [SerializeField] private TMP_Text _text;
         [SerializeField] private string _textFormat = "x{0}";
         [SerializeField] private UiTheme _theme;
@@ -47,11 +46,7 @@ namespace Features.Cases.UI.Panels
 
         private void Refresh()
         {
-            var fillColor = _theme.GetColor(_isSelected == true ? UiColorToken.Accent : UiColorToken.SurfaceRaised);
-            var textColor = _theme.GetColor(_isSelected == true ? UiColorToken.Background : UiColorToken.TextMuted);
-
-            _visual.color = fillColor;
-            _text.color = textColor;
+            _text.color = _theme.GetColor(_isSelected == true ? UiColorToken.Background : UiColorToken.TextMuted);
         }
 
         private void ClickHandle()

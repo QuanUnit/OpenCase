@@ -142,5 +142,54 @@ namespace Features.Inventory.Tests.EditMode
 
             Assert.AreEqual(0, session.GetBestIndex());
         }
+
+        [Test]
+        public void SellUnsold_SomeSold_SellsOnlyUnsoldSkins()
+        {
+            var skins = CreateSkins(3);
+            var session = CreateSession(skins);
+            var sellService = new FakeSkinSellService();
+            session.MarkSold(1, skins[1].Price);
+
+            var sales = session.SellUnsold(sellService);
+
+            Assert.AreEqual(1, sellService.SellAllCalls.Count);
+            Assert.AreEqual(new List<Skin>() { skins[0], skins[2] }, sellService.SellAllCalls[0]);
+            Assert.AreEqual(2, sales.Count);
+            Assert.AreEqual(0, sales[0].Index);
+            Assert.AreEqual(2, sales[1].Index);
+            Assert.AreEqual(0, session.GetUnsoldIndices().Count);
+        }
+
+        [Test]
+        public void SellUnsold_CanSellFalse_SkipsSkinAndKeepsItUnsold()
+        {
+            var skins = CreateSkins(3);
+            var session = CreateSession(skins);
+            var sellService = new FakeSkinSellService();
+            sellService.UnsellableSkins.Add(skins[0]);
+
+            var sales = session.SellUnsold(sellService);
+
+            Assert.AreEqual(new List<Skin>() { skins[1], skins[2] }, sellService.SellAllCalls[0]);
+            Assert.AreEqual(2, sales.Count);
+            Assert.AreEqual(new List<int>() { 0 }, session.GetUnsoldIndices());
+            Assert.IsTrue(session.IsSold(0) == false);
+        }
+
+        [Test]
+        public void SellUnsold_Skins_ReturnsSellPricesAndAddsThemToSoldTotal()
+        {
+            var skins = CreateSkins(3);
+            var session = CreateSession(skins);
+            var sellService = new FakeSkinSellService();
+            session.MarkSold(0, new Money(100));
+
+            var sales = session.SellUnsold(sellService);
+
+            Assert.AreEqual(new Money(200), sales[0].Amount);
+            Assert.AreEqual(new Money(300), sales[1].Amount);
+            Assert.AreEqual(new Money(600), session.SoldTotal);
+        }
     }
 }

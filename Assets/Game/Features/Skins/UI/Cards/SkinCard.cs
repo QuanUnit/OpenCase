@@ -1,6 +1,7 @@
 using System;
 using Features.Skins.Data;
 using Shared.ContentLoading;
+using Shared.Tools.Colors;
 using Shared.UI;
 using Shared.UI.Effects;
 using TMPro;
@@ -28,6 +29,7 @@ namespace Features.Skins.UI.Cards
         [SerializeField] private ScalePunch _appearPunch;
         [SerializeField] private RectTransform _iconArea;
         [SerializeField] private AsyncImage _icon;
+        [SerializeField] private bool _hasFinish = true;
 
         [Header("Details")]
         [SerializeField] private bool _hasDetails = true;
@@ -71,7 +73,7 @@ namespace Features.Skins.UI.Cards
             ApplyLoudness(data.Loudness);
             _icon.Bind(data.Icon);
 
-            var finish = data.Finish;
+            var finish = _hasFinish == true ? data.Finish : SkinFinish.None;
             _finishStatTrak.SetActive(finish == SkinFinish.StatTrak);
             _finishSouvenir.SetActive(finish == SkinFinish.Souvenir);
 
@@ -160,10 +162,10 @@ namespace Features.Skins.UI.Cards
         private void ApplyRarity(Color rarityColor)
         {
             _frame.color = rarityColor;
-            _innerLight.color = WithAlpha(rarityColor, _innerLightAlpha);
+            _innerLight.color = rarityColor.WithAlpha(_innerLightAlpha);
 
             _floorPulse.enabled = false;
-            _floor.color = WithAlpha(rarityColor, _floorAlpha);
+            _floor.color = rarityColor.WithAlpha(_floorAlpha);
         }
 
         private void ApplyLoudness(SkinCardLoudness loudness)
@@ -186,13 +188,6 @@ namespace Features.Skins.UI.Cards
             }
 
             _canvasGroup.alpha = alpha;
-        }
-
-        private Color WithAlpha(Color color, float alpha)
-        {
-            color.a = alpha;
-
-            return color;
         }
 
         private void ClickHandle()

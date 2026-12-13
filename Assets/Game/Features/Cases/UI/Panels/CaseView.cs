@@ -1,5 +1,6 @@
 using System;
 using Shared.ContentLoading;
+using Shared.Tools.Colors;
 using Shared.UI;
 using Features.Cases.Data;
 using Features.Cases.Configs;
@@ -45,8 +46,8 @@ namespace Features.Cases.UI.Panels
             _name.text = caseConfig.Name;
             _price.SetView(caseConfig.Price);
 
-            _pedestal.color = WithAlpha(_accentColor, _pedestalAlpha);
-            _pedestalHalo.color = WithAlpha(_accentColor, _pedestalHaloAlpha);
+            _pedestal.color = _accentColor.WithAlpha(_pedestalAlpha);
+            _pedestalHalo.color = _accentColor.WithAlpha(_pedestalHaloAlpha);
             ApplyHover(false);
         }
 
@@ -76,19 +77,13 @@ namespace Features.Cases.UI.Panels
 
             if (isHovered == true)
             {
-                _frame.color = WithAlpha(_accentColor, _frameHoverAlpha);
-                _bottomGlow.color = WithAlpha(_accentColor, _bottomGlowHoverAlpha);
+                _frame.color = _accentColor.WithAlpha(_frameHoverAlpha);
+                _bottomGlow.color = _accentColor.WithAlpha(_bottomGlowHoverAlpha);
                 return;
             }
 
             _frame.color = _frameColor;
-            _bottomGlow.color = WithAlpha(_accentColor, _bottomGlowAlpha);
-        }
-
-        private Color WithAlpha(Color color, float alpha)
-        {
-            color.a = alpha;
-            return color;
+            _bottomGlow.color = _accentColor.WithAlpha(_bottomGlowAlpha);
         }
 
         private void OpenClickHandle()

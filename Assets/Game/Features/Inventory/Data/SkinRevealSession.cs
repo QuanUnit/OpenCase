@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Features.Inventory.Services;
 using Features.Skins.Data;
 using Shared.Economy;
 
@@ -33,6 +34,34 @@ namespace Features.Inventory.Data
         {
             _entries[index].IsSold = true;
             SoldTotal += amount;
+        }
+
+        public IReadOnlyList<SkinRevealSale> SellUnsold(ISkinSellService skinSellService)
+        {
+            var sales = new List<SkinRevealSale>();
+            var skins = new List<Skin>();
+
+            for (var index = 0; index < _entries.Count; index++)
+            {
+                var entry = _entries[index];
+
+                if (entry.IsSold == true || skinSellService.CanSell(entry.Skin) == false)
+                {
+                    continue;
+                }
+
+                sales.Add(new SkinRevealSale(index, skinSellService.GetSellPrice(entry.Skin)));
+                skins.Add(entry.Skin);
+            }
+
+            skinSellService.SellAll(skins);
+
+            foreach (var sale in sales)
+            {
+                MarkSold(sale.Index, sale.Amount);
+            }
+
+            return sales;
         }
 
         public IReadOnlyList<int> GetUnsoldIndices()
