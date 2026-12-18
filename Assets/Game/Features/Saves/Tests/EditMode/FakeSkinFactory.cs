@@ -28,6 +28,11 @@ namespace Features.Saves.Tests.EditMode
             throw new NotSupportedException();
         }
 
+        public SkinPriceBounds GetPriceBounds(SkinConfig config, bool isStatTrak, bool isSouvenir)
+        {
+            return default;
+        }
+
         public float RollFloat()
         {
             throw new NotSupportedException();

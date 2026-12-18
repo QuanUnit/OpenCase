@@ -126,6 +126,38 @@ namespace Features.Contracts.Services
             return outcomes.OrderByDescending(outcome => outcome.Chance).ToList();
         }
 
+        public SkinPriceBounds GetOutcomePriceBounds(IReadOnlyList<Skin> inputs)
+        {
+            var outcomes = GetOutcomes(inputs);
+
+            if (outcomes.Count == 0)
+            {
+                return default;
+            }
+
+            var isStatTrak = inputs[0].IsStatTrak;
+            var first = _skinFactory.GetPriceBounds(outcomes[0].Config, isStatTrak, false);
+            var min = first.Min;
+            var max = first.Max;
+
+            foreach (var outcome in outcomes)
+            {
+                var bounds = _skinFactory.GetPriceBounds(outcome.Config, isStatTrak, false);
+
+                if (bounds.Min < min)
+                {
+                    min = bounds.Min;
+                }
+
+                if (bounds.Max > max)
+                {
+                    max = bounds.Max;
+                }
+            }
+
+            return new SkinPriceBounds(min, max);
+        }
+
         public bool TryExecute(IReadOnlyList<Skin> inputs, out Skin result)
         {
             result = null;

@@ -40,6 +40,11 @@ namespace Features.OthersDrop.Tests.EditMode
             return MoneyMath.FromUnits(config.Price.GetInRange(floatValue));
         }
 
+        public SkinPriceBounds GetPriceBounds(SkinConfig config, bool isStatTrak, bool isSouvenir)
+        {
+            return default;
+        }
+
         public float RollFloat()
         {
             if (_floats.Count > 0)

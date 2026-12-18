@@ -18,6 +18,11 @@ namespace Features.Contracts.UI.Panels
             _chance.text = string.Format(CultureInfo.InvariantCulture, _chanceFormat, data.Chance * 100f);
         }
 
+        public void Clear()
+        {
+            _card.Clear();
+        }
+
         public struct Data
         {
             public SkinCardData Card;

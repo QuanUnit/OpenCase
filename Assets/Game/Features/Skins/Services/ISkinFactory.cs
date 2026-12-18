@@ -14,6 +14,8 @@ namespace Features.Skins.Services
 
         public Money CalculatePrice(SkinConfig config, float floatValue, bool isStatTrak, bool isSouvenir);
 
+        public SkinPriceBounds GetPriceBounds(SkinConfig config, bool isStatTrak, bool isSouvenir);
+
         public float RollFloat();
 
         public bool RollStatTrak(SkinConfig config);

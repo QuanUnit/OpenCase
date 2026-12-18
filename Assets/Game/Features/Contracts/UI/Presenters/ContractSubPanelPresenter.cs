@@ -201,7 +201,7 @@ namespace Features.Contracts.UI.Presenters
                     continue;
                 }
 
-                Panel.SetSlotEmpty(index);
+                Panel.SetSlotEmpty(index, index == _inputs.Count);
             }
 
             RefreshSkins();
@@ -212,7 +212,12 @@ namespace Features.Contracts.UI.Presenters
                 .ToList();
 
             Panel.SetOutcomes(outcomes);
-            Panel.SetSummary(_inputs.Count, _contractService.InputsCount, MoneyMath.Sum(_inputs.Select(input => input.Price)).ToUnits());
+            Panel.SetSummary(
+                _inputs.Count,
+                _contractService.InputsCount,
+                MoneyMath.Sum(_inputs.Select(input => input.Price)).ToUnits(),
+                _contractService.GetOutcomePriceBounds(_inputs),
+                outcomes.Count > 0);
             Panel.SetSignInteractable(_inputs.Count == _contractService.InputsCount);
         }
 

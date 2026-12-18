@@ -221,6 +221,57 @@ namespace Features.Contracts.Tests.EditMode
         }
 
         [Test]
+        public void GetOutcomePriceBounds_NoInputs_ReturnsDefault()
+        {
+            var service = CreateService();
+
+            var bounds = service.GetOutcomePriceBounds(new List<Skin>());
+
+            Assert.AreEqual(default(SkinPriceBounds), bounds);
+        }
+
+        [Test]
+        public void GetOutcomePriceBounds_SeveralOutcomes_MinOfMinsAndMaxOfMaxes()
+        {
+            _restrictedA1.Price = new PriceRange(1f, 5f);
+            _restrictedA2.Price = new PriceRange(3f, 12f);
+            var service = CreateService();
+            var inputs = CreateInputs(_milSpecA, 10, _milSpecB, 0);
+
+            var bounds = service.GetOutcomePriceBounds(inputs);
+
+            Assert.AreEqual(new Money(100), bounds.Min);
+            Assert.AreEqual(new Money(1200), bounds.Max);
+        }
+
+        [Test]
+        public void GetOutcomePriceBounds_SingleOutcome_UsesItsRange()
+        {
+            _restrictedB.Price = new PriceRange(4f, 9f);
+            var service = CreateService();
+            var inputs = CreateInputs(_milSpecB, 10, _milSpecA, 0);
+
+            var bounds = service.GetOutcomePriceBounds(inputs);
+
+            Assert.AreEqual(new Money(400), bounds.Min);
+            Assert.AreEqual(new Money(900), bounds.Max);
+        }
+
+        [Test]
+        public void GetOutcomePriceBounds_StatTrakInputs_MultipliesBounds()
+        {
+            _restrictedB.Price = new PriceRange(4f, 9f);
+            _skinFactory.StatTrakMultiplier = 2f;
+            var service = CreateService();
+            var inputs = CreateInputs(_milSpecB, 10, _milSpecA, 0, isStatTrak: true);
+
+            var bounds = service.GetOutcomePriceBounds(inputs);
+
+            Assert.AreEqual(new Money(800), bounds.Min);
+            Assert.AreEqual(new Money(1800), bounds.Max);
+        }
+
+        [Test]
         public void TryExecute_Valid_RemovesInputsAndAddsResult()
         {
             var service = CreateService();

@@ -8,6 +8,7 @@ namespace Features.Contracts.Tests.EditMode
 {
     public class FakeSkinFactory : ISkinFactory
     {
+        public float StatTrakMultiplier = 1f;
         public SkinConfig LastConfig { get; private set; }
         public float LastFloatValue { get; private set; }
         public bool LastIsStatTrak { get; private set; }
@@ -34,6 +35,13 @@ namespace Features.Contracts.Tests.EditMode
         public Money CalculatePrice(SkinConfig config, float floatValue, bool isStatTrak, bool isSouvenir)
         {
             return default(Money);
+        }
+
+        public SkinPriceBounds GetPriceBounds(SkinConfig config, bool isStatTrak, bool isSouvenir)
+        {
+            var multiplier = isStatTrak == true ? StatTrakMultiplier : 1f;
+
+            return new SkinPriceBounds(MoneyMath.FromUnits(config.Price.MinPrice * multiplier), MoneyMath.FromUnits(config.Price.MaxPrice * multiplier));
         }
 
         public float RollFloat()

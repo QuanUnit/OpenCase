@@ -28,6 +28,11 @@ namespace Features.Cases.Tests.EditMode
             return default(Money);
         }
 
+        public SkinPriceBounds GetPriceBounds(SkinConfig config, bool isStatTrak, bool isSouvenir)
+        {
+            return default;
+        }
+
         public float RollFloat()
         {
             return 0.1f;

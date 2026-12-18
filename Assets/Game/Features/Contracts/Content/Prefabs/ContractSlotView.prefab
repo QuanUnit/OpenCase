@@ -128,7 +128,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Features.Contracts::Features.Contracts.UI.Panels.ContractSlotView
   _card: {fileID: 7974498971958554383}
   _empty: {fileID: 4477113368209201102}
-  _number: {fileID: 8086828538363847220}
+  _nextMarker: {fileID: 7334702234524225218}
 --- !u!1 &7334702234524225218
 GameObject:
   m_ObjectHideFlags: 0
@@ -141,12 +141,12 @@ GameObject:
   - component: {fileID: 5755122339777788129}
   - component: {fileID: 8086828538363847220}
   m_Layer: 0
-  m_Name: Number
+  m_Name: NextMarker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4747809150600726080
 RectTransform:
   m_ObjectHideFlags: 0
@@ -194,7 +194,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 1
+  m_text: +
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d6f92425ca7a8462a840949c6e85b2e9, type: 2}
   m_sharedMaterial: {fileID: -8664070120814353049, guid: d6f92425ca7a8462a840949c6e85b2e9, type: 2}
@@ -204,7 +204,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.16470589, g: 0.18431373, b: 0.23921569, a: 1}
+  m_fontColor: {r: 0.5411765, g: 0.5764706, b: 0.6509804, a: 0.5}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -221,8 +221,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 48
+  m_fontSizeBase: 48
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 20

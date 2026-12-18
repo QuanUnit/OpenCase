@@ -83,6 +83,26 @@ namespace Features.Skins.Services
             return MoneyMath.FromUnits(price);
         }
 
+        public SkinPriceBounds GetPriceBounds(SkinConfig config, bool isStatTrak, bool isSouvenir)
+        {
+            var min = config.Price.MinPrice;
+            var max = config.Price.MaxPrice;
+
+            if (isStatTrak == true)
+            {
+                min *= _globalConfig.PriceMultiplierByStatTrak;
+                max *= _globalConfig.PriceMultiplierByStatTrak;
+            }
+
+            if (isSouvenir == true)
+            {
+                min *= _globalConfig.PriceMultiplierBySouvenir;
+                max *= _globalConfig.PriceMultiplierBySouvenir;
+            }
+
+            return new SkinPriceBounds(MoneyMath.FromUnits(min), MoneyMath.FromUnits(max));
+        }
+
         private Skin CreateSkin(SkinConfig config, float floatValue, bool isStatTrak, bool isSouvenir)
         {
             var price = CalculatePrice(config, floatValue, isStatTrak, isSouvenir);

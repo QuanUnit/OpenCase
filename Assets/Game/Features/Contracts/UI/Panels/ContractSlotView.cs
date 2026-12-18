@@ -1,7 +1,6 @@
 using System;
 using Features.Skins.Data;
 using Features.Skins.UI.Cards;
-using TMPro;
 using UnityEngine;
 
 namespace Features.Contracts.UI.Panels
@@ -12,31 +11,28 @@ namespace Features.Contracts.UI.Panels
 
         [SerializeField] private SkinCard _card;
         [SerializeField] private GameObject _empty;
-        [SerializeField] private TMP_Text _number;
+        [SerializeField] private GameObject _nextMarker;
 
         private void OnEnable()
         {
             _card.Clicked += CardClickHandle;
         }
 
-        public void SetNumber(int number)
-        {
-            _number.SetText("{0}", number);
-        }
-
         public void SetCard(SkinCardData data)
         {
             _card.gameObject.SetActive(true);
             _empty.SetActive(false);
+            _nextMarker.SetActive(false);
 
             _card.SetData(data);
         }
 
-        public void SetEmpty()
+        public void SetEmpty(bool isNext)
         {
             _card.Clear();
             _card.gameObject.SetActive(false);
             _empty.SetActive(true);
+            _nextMarker.SetActive(isNext);
         }
 
         private void CardClickHandle(SkinCard sender)

@@ -73,6 +73,11 @@ namespace Features.Upgrade.Tests.EditMode
             return price;
         }
 
+        public SkinPriceBounds GetPriceBounds(SkinConfig config, bool isStatTrak, bool isSouvenir)
+        {
+            return default;
+        }
+
         public float RollFloat()
         {
             _floatCounter++;

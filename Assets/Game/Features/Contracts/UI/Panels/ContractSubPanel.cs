@@ -2,11 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Features.Inventory.UI.Panels;
+using Features.Skins.Configs;
 using Features.Skins.Data;
 using QCore.UISystem.Panels;
+using Shared.Tools.Pooling;
 using Shared.UI;
+using Shared.UI.Effects;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Features.Contracts.UI.Panels
@@ -29,10 +33,16 @@ namespace Features.Contracts.UI.Panels
         [SerializeField] private ContractSlotView[] _slots;
         [SerializeField] private Transform _outcomesRoot;
         [SerializeField] private ContractOutcomeView _outcomeViewPrefab;
-        [SerializeField] private GameObject _outcomesHint;
-        [SerializeField] private TMP_Text _inputsCountText;
-        [SerializeField] private string _inputsCountFormat = "{0} / {1}";
+        [SerializeField] private Transform _outcomesInactiveRoot;
+        [SerializeField] private ScrollRect _outcomesScroll;
+        [FormerlySerializedAs("_outcomesHint")]
+        [SerializeField] private GameObject _outcomesEmpty;
         [SerializeField] private TextedCurrencyView _inputsValue;
+        [SerializeField] private TMP_Text _outcomePrice;
+        [SerializeField] private string _outcomePriceFormat = "{0} – {1}";
+        [SerializeField] private string _emptyOutcomePriceText = "—";
+        [SerializeField] private TMP_Text _signCountText;
+        [SerializeField] private string _signCountFormat = "· {0}/{1}";
         [SerializeField] private Button _signButton;
         [SerializeField] private CanvasGroup _inputGroup;
 
@@ -44,12 +54,13 @@ namespace Features.Contracts.UI.Panels
         [SerializeField] private Button _signatureCancelButton;
 
         private readonly List<ContractOutcomeView> _outcomeViews = new List<ContractOutcomeView>();
+        private ComponentPool<ContractOutcomeView> _outcomesPool;
+        private readonly List<SkinConfig> _shownOutcomeConfigs = new List<SkinConfig>();
 
         private void OnEnable()
         {
             for (var index = 0; index < _slots.Length; index++)
             {
-                _slots[index].SetNumber(index + 1);
                 _slots[index].Clicked += SlotClickHandle;
             }
 
@@ -65,37 +76,74 @@ namespace Features.Contracts.UI.Panels
             _slots[index].SetCard(data);
         }
 
-        public void SetSlotEmpty(int index)
+        public void SetSlotEmpty(int index, bool isNext)
         {
-            _slots[index].SetEmpty();
+            _slots[index].SetEmpty(isNext);
         }
 
-        public void SetSummary(int inputsCount, int requiredCount, float inputsValue)
+        public void SetSummary(int inputsCount, int requiredCount, float inputsValue, SkinPriceBounds outcomePrice, bool hasOutcomes)
         {
-            _inputsCountText.text = string.Format(_inputsCountFormat, inputsCount, requiredCount);
             _inputsValue.SetView(inputsValue);
+
+            _signCountText.text = inputsCount < requiredCount
+                ? string.Format(_signCountFormat, inputsCount, requiredCount)
+                : string.Empty;
+
+            if (hasOutcomes == false)
+            {
+                _outcomePrice.text = _emptyOutcomePriceText;
+                return;
+            }
+
+            _outcomePrice.text = string.Format(
+                _outcomePriceFormat,
+                NumberCounterFormatter.FormatMoney(outcomePrice.Min.ToUnits()),
+                NumberCounterFormatter.FormatMoney(outcomePrice.Max.ToUnits()));
         }
 
         public void SetOutcomes(IReadOnlyList<ContractOutcomeView.Data> outcomes)
         {
+            _outcomesPool ??= new ComponentPool<ContractOutcomeView>(_outcomeViewPrefab, _outcomesInactiveRoot);
+
             while (_outcomeViews.Count > outcomes.Count)
             {
                 var last = _outcomeViews[_outcomeViews.Count - 1];
                 _outcomeViews.RemoveAt(_outcomeViews.Count - 1);
-                Destroy(last.gameObject);
+
+                last.Clear();
+                _outcomesPool.Release(last);
             }
 
             while (_outcomeViews.Count < outcomes.Count)
             {
-                _outcomeViews.Add(Instantiate(_outcomeViewPrefab, _outcomesRoot));
+                _outcomeViews.Add(_outcomesPool.Get(_outcomesRoot));
             }
+
+            var isChanged = outcomes.Count != _shownOutcomeConfigs.Count;
 
             for (var index = 0; index < outcomes.Count; index++)
             {
                 _outcomeViews[index].SetView(outcomes[index]);
+
+                if (isChanged == false && outcomes[index].Card.Config != _shownOutcomeConfigs[index])
+                {
+                    isChanged = true;
+                }
             }
 
-            _outcomesHint.SetActive(outcomes.Count == 0);
+            _shownOutcomeConfigs.Clear();
+
+            foreach (var outcome in outcomes)
+            {
+                _shownOutcomeConfigs.Add(outcome.Card.Config);
+            }
+
+            if (isChanged == true)
+            {
+                _outcomesScroll.verticalNormalizedPosition = 1f;
+            }
+
+            _outcomesEmpty.SetActive(outcomes.Count == 0);
         }
 
         public void SetSignInteractable(bool isInteractable)

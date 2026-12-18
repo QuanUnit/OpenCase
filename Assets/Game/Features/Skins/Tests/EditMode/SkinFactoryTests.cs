@@ -21,6 +21,36 @@ namespace Features.Skins.Tests.EditMode
         }
 
         [Test]
+        public void GetPriceBounds_NoFinish_ReturnsConfigRange()
+        {
+            var globalConfig = new SkinsGlobalSettingsConfigBuilder().Build();
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
+            var config = CreateSkinConfig(true, true);
+            config.Price = new PriceRange(2f, 10f);
+
+            var bounds = factory.GetPriceBounds(config, false, false);
+
+            Assert.AreEqual(new Money(200), bounds.Min);
+            Assert.AreEqual(new Money(1000), bounds.Max);
+        }
+
+        [Test]
+        public void GetPriceBounds_StatTrak_MultipliesBothBounds()
+        {
+            var globalConfig = new SkinsGlobalSettingsConfigBuilder()
+                .WithPriceMultiplierByStatTrak(2f)
+                .Build();
+            var factory = new SkinFactory(globalConfig, new FakeRandomSource());
+            var config = CreateSkinConfig(true, true);
+            config.Price = new PriceRange(2f, 10f);
+
+            var bounds = factory.GetPriceBounds(config, true, false);
+
+            Assert.AreEqual(new Money(400), bounds.Min);
+            Assert.AreEqual(new Money(2000), bounds.Max);
+        }
+
+        [Test]
         public void CreateRandom_NoModifiers_PriceInsideRange()
         {
             var globalConfig = new SkinsGlobalSettingsConfigBuilder().Build();
