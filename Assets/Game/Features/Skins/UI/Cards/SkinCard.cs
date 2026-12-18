@@ -30,6 +30,7 @@ namespace Features.Skins.UI.Cards
         [SerializeField] private RectTransform _iconArea;
         [SerializeField] private AsyncImage _icon;
         [SerializeField] private bool _hasFinish = true;
+        [SerializeField] private bool _hasBadges;
 
         [Header("Details")]
         [SerializeField] private bool _hasDetails = true;
@@ -77,13 +78,18 @@ namespace Features.Skins.UI.Cards
             _finishStatTrak.SetActive(finish == SkinFinish.StatTrak);
             _finishSouvenir.SetActive(finish == SkinFinish.Souvenir);
 
-            if (_hasDetails == false)
+            if (_hasDetails == false && _hasBadges == false)
             {
                 return;
             }
 
             _statTrakBadge.SetActive(data.IsStatTrak);
             _souvenirBadge.SetActive(data.IsSouvenir);
+
+            if (_hasDetails == false)
+            {
+                return;
+            }
 
             var hasWeaponName = string.IsNullOrEmpty(data.WeaponName) == false;
             _weaponName.gameObject.SetActive(hasWeaponName);
@@ -129,13 +135,19 @@ namespace Features.Skins.UI.Cards
             _finishStatTrak.SetActive(false);
             _finishSouvenir.SetActive(false);
 
-            if (_hasDetails == false)
+            if (_hasDetails == false && _hasBadges == false)
             {
                 return;
             }
 
             _statTrakBadge.SetActive(false);
             _souvenirBadge.SetActive(false);
+
+            if (_hasDetails == false)
+            {
+                return;
+            }
+
             _weaponName.text = string.Empty;
             _name.text = string.Empty;
             _priceRow.SetActive(false);

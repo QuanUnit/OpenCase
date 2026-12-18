@@ -17,6 +17,7 @@ using Features.Skins.Services;
 using QCore.UISystem.Presenters;
 using QCore.UISystem.Services;
 using Shared.Economy;
+using UnityEngine;
 
 namespace Features.Contracts.UI.Presenters
 {
@@ -114,7 +115,7 @@ namespace Features.Contracts.UI.Presenters
         private void SignatureClearClickHandle()
         {
             Panel.ClearSignature();
-            Panel.SetSignatureConfirmInteractable(false);
+            Panel.SetSignatureProgress(0f);
         }
 
         private void SignatureCoverageChangeHandle(float coverage)
@@ -124,7 +125,7 @@ namespace Features.Contracts.UI.Presenters
                 return;
             }
 
-            Panel.SetSignatureConfirmInteractable(coverage >= _contractConfig.MinInkCoverage);
+            Panel.SetSignatureProgress(Mathf.Min(coverage / _contractConfig.MinInkCoverage, 1f));
         }
 
         private void SignatureCancelClickHandle()

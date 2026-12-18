@@ -4,6 +4,7 @@ using System.Linq;
 using Features.Inventory.UI.Panels;
 using Features.Skins.Configs;
 using Features.Skins.Data;
+using Features.Skins.UI.Cards;
 using QCore.UISystem.Panels;
 using Shared.Tools.Pooling;
 using Shared.UI;
@@ -52,6 +53,11 @@ namespace Features.Contracts.UI.Panels
         [SerializeField] private Button _signatureClearButton;
         [SerializeField] private Button _signatureConfirmButton;
         [SerializeField] private Button _signatureCancelButton;
+        [SerializeField] private ContractSignatureStatus _signatureStatus;
+        [SerializeField] private SkinCard[] _signatureInputs;
+        [SerializeField] private TextedCurrencyView _signatureInputsValue;
+        [SerializeField] private TMP_Text _signatureOutcomePrice;
+        [SerializeField] private ContractOutcomeTeaser _outcomeTeaser;
 
         private readonly List<ContractOutcomeView> _outcomeViews = new List<ContractOutcomeView>();
         private ComponentPool<ContractOutcomeView> _outcomesPool;
@@ -74,16 +80,19 @@ namespace Features.Contracts.UI.Panels
         public void SetSlot(int index, SkinCardData data)
         {
             _slots[index].SetCard(data);
+            _signatureInputs[index].SetData(data);
         }
 
         public void SetSlotEmpty(int index, bool isNext)
         {
             _slots[index].SetEmpty(isNext);
+            _signatureInputs[index].Clear();
         }
 
         public void SetSummary(int inputsCount, int requiredCount, float inputsValue, SkinPriceBounds outcomePrice, bool hasOutcomes)
         {
             _inputsValue.SetView(inputsValue);
+            _signatureInputsValue.SetView(inputsValue);
 
             _signCountText.text = inputsCount < requiredCount
                 ? string.Format(_signCountFormat, inputsCount, requiredCount)
@@ -92,6 +101,7 @@ namespace Features.Contracts.UI.Panels
             if (hasOutcomes == false)
             {
                 _outcomePrice.text = _emptyOutcomePriceText;
+                _signatureOutcomePrice.text = _emptyOutcomePriceText;
                 return;
             }
 
@@ -99,6 +109,8 @@ namespace Features.Contracts.UI.Panels
                 _outcomePriceFormat,
                 NumberCounterFormatter.FormatMoney(outcomePrice.Min.ToUnits()),
                 NumberCounterFormatter.FormatMoney(outcomePrice.Max.ToUnits()));
+
+            _signatureOutcomePrice.text = _outcomePrice.text;
         }
 
         public void SetOutcomes(IReadOnlyList<ContractOutcomeView.Data> outcomes)
@@ -141,6 +153,7 @@ namespace Features.Contracts.UI.Panels
             if (isChanged == true)
             {
                 _outcomesScroll.verticalNormalizedPosition = 1f;
+                SetOutcomeTeaser(outcomes);
             }
 
             _outcomesEmpty.SetActive(outcomes.Count == 0);
@@ -170,7 +183,8 @@ namespace Features.Contracts.UI.Panels
             _signaturePopup.SetActive(true);
             _signaturePad.Clear();
             SetSignatureButtonsInteractable(true);
-            SetSignatureConfirmInteractable(false);
+            _signatureStatus.ResetView();
+            _signatureConfirmButton.interactable = false;
         }
 
         public void HideSignature()
@@ -183,9 +197,10 @@ namespace Features.Contracts.UI.Panels
             _signaturePad.Clear();
         }
 
-        public void SetSignatureConfirmInteractable(bool isInteractable)
+        public void SetSignatureProgress(float progress)
         {
-            _signatureConfirmButton.interactable = isInteractable;
+            _signatureConfirmButton.interactable = progress >= 1f;
+            _signatureStatus.SetProgress(progress, progress > 0f);
         }
 
         public void SetSignatureButtonsInteractable(bool isInteractable)
@@ -193,6 +208,21 @@ namespace Features.Contracts.UI.Panels
             _signatureClearButton.interactable = isInteractable;
             _signatureCancelButton.interactable = isInteractable;
             _signatureConfirmButton.interactable = isInteractable;
+        }
+
+        private void SetOutcomeTeaser(IReadOnlyList<ContractOutcomeView.Data> outcomes)
+        {
+            if (outcomes.Count == 0)
+            {
+                _outcomeTeaser.Clear();
+                return;
+            }
+
+            var sources = outcomes
+                .Select(outcome => outcome.Card.Icon)
+                .ToList();
+
+            _outcomeTeaser.SetView(outcomes[0].Card.RarityVisual.RarityMainColor, sources);
         }
 
         private void SlotClickHandle(ContractSlotView sender)
