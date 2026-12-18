@@ -158,6 +158,8 @@ namespace Features.Contracts.UI.Presenters
                 return;
             }
 
+            var inputs = _inputs.ToArray();
+
             _inputs.Clear();
             Panel.SetInputBlocked(true);
 
@@ -179,7 +181,7 @@ namespace Features.Contracts.UI.Presenters
 
             _skinPicker.CloseDropdowns();
 
-            var request = new SkinRevealRequest(new[] { result }, SkinRevealKind.Contract);
+            var request = new SkinRevealRequest(new[] { result }, SkinRevealKind.Contract, inputs, default(Money));
 
             _panelsService.OpenWithPayload<SkinRevealPanel, SkinRevealRequest>(request);
         }

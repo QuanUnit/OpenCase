@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using Shared.UI.Theme;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,15 +12,9 @@ namespace Features.Upgrade.UI.Panels
         public event Action<UpgradeMultiplierOption> Clicked;
 
         [SerializeField] private Button _button;
-        [SerializeField] private Image _visual;
         [SerializeField] private TMP_Text _label;
         [SerializeField] private string _labelFormat = "x{0:0.##}";
-
-        [Header("Colors")]
-        [SerializeField] private Color _normalColor;
-        [SerializeField] private Color _selectedColor;
-        [SerializeField] private Color _normalTextColor;
-        [SerializeField] private Color _selectedTextColor;
+        [SerializeField] private UiTheme _theme;
 
         private void OnEnable()
         {
@@ -34,9 +29,7 @@ namespace Features.Upgrade.UI.Panels
         public void SetState(bool isAvailable, bool isSelected)
         {
             _button.interactable = isAvailable;
-
-            _visual.color = isSelected == true ? _selectedColor : _normalColor;
-            _label.color = isSelected == true ? _selectedTextColor : _normalTextColor;
+            _label.color = _theme.GetColor(isSelected == true ? UiColorToken.Background : UiColorToken.TextMuted);
         }
 
         private void ClickHandle()

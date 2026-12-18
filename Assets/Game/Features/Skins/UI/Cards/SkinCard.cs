@@ -99,6 +99,11 @@ namespace Features.Skins.UI.Cards
             }
         }
 
+        public void SetPrice(float price)
+        {
+            _price.SetView(price);
+        }
+
         public void PlayAppear()
         {
             if (_appearPunch != null)

@@ -4,6 +4,7 @@ using Features.Inventory.Data;
 using Features.Inventory.Services;
 using Features.Inventory.UI.Panels;
 using Features.Skins.Data;
+using Features.Skins.Services;
 using QCore.UISystem.Presenters;
 using QCore.UISystem.Services;
 using Shared.Economy;
@@ -12,24 +13,24 @@ namespace Features.Inventory.UI.Presenters
 {
     public class SkinRevealPanelPresenter : PanelPresenter<SkinRevealPanel>, IPanelPresenterWithPayload<SkinRevealRequest>
     {
-        private const string UpgradeTitle = "UPGRADED";
-        private const string ContractTitle = "CONTRACT";
-
         private readonly ISkinCardDataFactory _skinCardDataFactory;
         private readonly ISkinSellService _skinSellService;
         private readonly IUIPanelsService _uiPanelsService;
         private readonly ISkinRevealNotifier _skinRevealNotifier;
+        private readonly ISkinsUIContextDataService _skinsUIContextDataService;
         private readonly SkinRevealConfig _config;
 
         private SkinRevealRequest _request;
         private SkinRevealSession _session;
+        private bool _isNotified;
 
-        public SkinRevealPanelPresenter(ISkinCardDataFactory skinCardDataFactory, ISkinSellService skinSellService, IUIPanelsService uiPanelsService, ISkinRevealNotifier skinRevealNotifier, SkinRevealConfig config)
+        public SkinRevealPanelPresenter(ISkinCardDataFactory skinCardDataFactory, ISkinSellService skinSellService, IUIPanelsService uiPanelsService, ISkinRevealNotifier skinRevealNotifier, ISkinsUIContextDataService skinsUIContextDataService, SkinRevealConfig config)
         {
             _skinCardDataFactory = skinCardDataFactory;
             _skinSellService = skinSellService;
             _uiPanelsService = uiPanelsService;
             _skinRevealNotifier = skinRevealNotifier;
+            _skinsUIContextDataService = skinsUIContextDataService;
             _config = config;
         }
 
@@ -52,6 +53,7 @@ namespace Features.Inventory.UI.Presenters
             Panel.SellClicked += SellClickHandle;
             Panel.SellAllClicked += SellAllClickHandle;
             Panel.KeepClicked += KeepClickHandle;
+            Panel.BestRevealed += BestRevealHandle;
 
             var cards = new List<SkinCardData>();
 
@@ -63,11 +65,15 @@ namespace Features.Inventory.UI.Presenters
             var bestIndex = _session.GetBestIndex();
             var best = cards[bestIndex];
 
-            Panel.Present(_config, cards, bestIndex, BuildTitle(), best.RarityVisual.RarityMainColor);
+            var value = new SkinRevealValue(_request.Inputs.Count, _skinSellService.GetSellPrice(_request.Inputs) + _request.Extra, _skinSellService.GetSellPrice(_request.Skins));
+            var formatter = new SkinRevealValueFormatter(_config.InputCountFormat, _config.GainFormat, _config.LossFormat);
+            var title = _skinsUIContextDataService.GetRarityTitle(best.Rarity);
+
+            _isNotified = false;
+
+            Panel.Present(_config, cards, bestIndex, _config.GetCaption(_request.Kind), title, best.RarityVisual.RarityMainColor, value, formatter);
 
             RefreshSellAll();
-
-            _skinRevealNotifier.Notify(_request.Skins);
         }
 
         protected override void StopPresentingInternal()
@@ -75,11 +81,25 @@ namespace Features.Inventory.UI.Presenters
             Panel.SellClicked -= SellClickHandle;
             Panel.SellAllClicked -= SellAllClickHandle;
             Panel.KeepClicked -= KeepClickHandle;
+            Panel.BestRevealed -= BestRevealHandle;
+
+            NotifyRevealed();
         }
 
-        private string BuildTitle()
+        private void BestRevealHandle()
         {
-            return _request.Kind == SkinRevealKind.Upgrade ? UpgradeTitle : ContractTitle;
+            NotifyRevealed();
+        }
+
+        private void NotifyRevealed()
+        {
+            if (_isNotified == true)
+            {
+                return;
+            }
+
+            _isNotified = true;
+            _skinRevealNotifier.Notify(_request.Skins);
         }
 
         private void SellClickHandle(int index)
@@ -124,7 +144,7 @@ namespace Features.Inventory.UI.Presenters
         private void RefreshSellAll()
         {
             var unsoldSkins = _session.GetUnsoldSkins();
-            var isVisible = _session.Count > 1 && unsoldSkins.Count > 0;
+            var isVisible = unsoldSkins.Count > 0;
 
             Panel.SetSellAll(isVisible, isVisible == true ? _skinSellService.GetSellPrice(unsoldSkins).ToUnits() : 0f);
         }

@@ -44,11 +44,32 @@ namespace Shared.Editor.UI
         private const float LightBeamEdgeDimming = 0.4f;
 
         private const int RaysSize = 512;
-        private const int RaysCount = 24;
-        private const float RaysFraction = 1f / 3f;
-        private const float RaysInnerFadeStart = 0.12f;
-        private const float RaysOuterFadeEnd = 0.98f;
-        private const float RaysEdgeSoftnessDegrees = 0.5f;
+        private const int RaysCount = 30;
+        private const float RaysFraction = 0.16f;
+        private const float RaysInnerFadeStart = 0f;
+        private const float RaysOuterFadeEnd = 0.62f;
+        private const float RaysEdgeSoftnessDegrees = 1.5f;
+        private const int RaysWideCount = 16;
+        private const float RaysWideFraction = 0.24f;
+        private const float RaysWideEdgeSoftnessDegrees = 4f;
+
+        private const int CardGlowSize = 200;
+        private const float CardGlowBorder = 96f;
+        private const float CardGlowInset = 72f;
+        private const float CardGlowCornerRadius = 20f;
+        private const float CardGlowRimThickness = 2f;
+        private const float CardGlowWidth = 56f;
+        private const float CardGlowStrength = 0.4f;
+
+        private const int RingThinSize = 512;
+        private const float RingThinRadius = 248f;
+        private const float RingThinCoreHalfWidth = 1.5f;
+        private const float RingThinInnerGlowWidth = 8f;
+        private const float RingThinOuterGlowWidth = 5f;
+        private const float RingThinGlowStrength = 0.3f;
+
+        private const int SoftDotSize = 32;
+        private const float SoftDotCoreRadius = 0.25f;
 
         private const int ShockwaveSize = 256;
         private const float ShockwaveRingRadius = 104f;
@@ -100,6 +121,9 @@ namespace Shared.Editor.UI
             var raysCenter = Vector2.one * (RaysSize * 0.5f);
             var shockwaveCenter = Vector2.one * (ShockwaveSize * 0.5f);
             var sparkleCenter = Vector2.one * (SparkleSize * 0.5f);
+            var cardGlowSize = new Vector2(CardGlowSize, CardGlowSize);
+            var softDotCenter = Vector2.one * (SoftDotSize * 0.5f);
+            var ringThinCenter = Vector2.one * (RingThinSize * 0.5f);
             var scanBarCenter = ScanBarHeight * 0.5f;
 
             return new List<SpriteDefinition>
@@ -150,6 +174,38 @@ namespace Shared.Editor.UI
                         RaysInnerFadeStart,
                         RaysOuterFadeEnd,
                         RaysEdgeSoftnessDegrees)),
+
+                new SpriteDefinition("RaysWide", RaysSize, RaysSize, 0f, TextureWrapMode.Clamp, SupersamplingSmooth,
+                    point => UiSpritePainter.RaysAlpha(
+                        point - raysCenter,
+                        RaysSize * 0.5f,
+                        RaysWideCount,
+                        RaysWideFraction,
+                        RaysInnerFadeStart,
+                        RaysOuterFadeEnd,
+                        RaysWideEdgeSoftnessDegrees)),
+
+                new SpriteDefinition("CardGlow", CardGlowSize, CardGlowSize, CardGlowBorder, TextureWrapMode.Clamp, SupersamplingSmooth,
+                    point => UiSpritePainter.CardGlowAlpha(
+                        point,
+                        cardGlowSize,
+                        CardGlowInset,
+                        CardGlowCornerRadius,
+                        CardGlowRimThickness,
+                        CardGlowWidth,
+                        CardGlowStrength)),
+
+                new SpriteDefinition("RingThin", RingThinSize, RingThinSize, 0f, TextureWrapMode.Clamp, SupersamplingSmooth,
+                    point => UiSpritePainter.ShockwaveAlpha(
+                        (point - ringThinCenter).magnitude,
+                        RingThinRadius,
+                        RingThinCoreHalfWidth,
+                        RingThinInnerGlowWidth,
+                        RingThinOuterGlowWidth,
+                        RingThinGlowStrength)),
+
+                new SpriteDefinition("SoftDot", SoftDotSize, SoftDotSize, 0f, TextureWrapMode.Clamp, SupersamplingSmooth,
+                    point => UiSpritePainter.SoftDotAlpha((point - softDotCenter).magnitude / softDotCenter.x, SoftDotCoreRadius)),
 
                 new SpriteDefinition("Shockwave", ShockwaveSize, ShockwaveSize, 0f, TextureWrapMode.Clamp, SupersamplingSingle,
                     point => UiSpritePainter.ShockwaveAlpha(

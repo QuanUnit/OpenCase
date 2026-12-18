@@ -36,8 +36,7 @@ namespace Features.Cases.UI.Panels
         [SerializeField] private RectTransform _countOptionsContainer;
         [SerializeField] private CanvasGroup _countSelectorGroup;
         [SerializeField, Range(0f, 1f)] private float _countSelectorDisabledAlpha = 0.4f;
-        [SerializeField] private RectTransform _countKnob;
-        [SerializeField] private Ease _countKnobEase = Ease.OutCubic;
+        [SerializeField] private SelectionKnob _countKnob;
 
         [Header("Spin button")]
         [SerializeField] private Button _spinButton;
@@ -94,9 +93,6 @@ namespace Features.Cases.UI.Panels
         private readonly Vector3[] _corners = new Vector3[4];
 
         private Tween _scrollTween;
-        private Tween _countKnobTween;
-        private bool _isCountKnobPlaced;
-        private RectTransform _selectedCountOption;
         private Tween _slotMachinesFadeTween;
         private Color _sellAllLabelColor;
         private bool _isSpinning;
@@ -262,13 +258,8 @@ namespace Features.Cases.UI.Panels
 
                 if (isSelected == true)
                 {
-                    _selectedCountOption = (RectTransform)countOption.transform;
+                    _countKnob.Select((RectTransform)countOption.transform);
                 }
-            }
-
-            if (_isCountKnobPlaced == true)
-            {
-                AnimateCountKnob();
             }
         }
 
@@ -398,35 +389,6 @@ namespace Features.Cases.UI.Panels
             _countSelectorGroup.alpha = _isSpinning == true ? _countSelectorDisabledAlpha : 1f;
         }
 
-        private void LateUpdate()
-        {
-            if (_isCountKnobPlaced == true || _selectedCountOption == null)
-            {
-                return;
-            }
-
-            ApplyCountKnobPosition(GetCountKnobTargetX());
-            _isCountKnobPlaced = true;
-        }
-
-        private float GetCountKnobTargetX()
-        {
-            LayoutRebuilder.ForceRebuildLayoutImmediate(_countOptionsContainer);
-
-            var center = _countOptionsContainer.InverseTransformPoint(_selectedCountOption.TransformPoint(_selectedCountOption.rect.center));
-
-            return center.x - _countOptionsContainer.rect.center.x;
-        }
-
-        private void AnimateCountKnob()
-        {
-            _countKnobTween?.Kill();
-            _countKnobTween = DOVirtual.Float(_countKnob.anchoredPosition.x, GetCountKnobTargetX(), _theme.BaseDuration, ApplyCountKnobPosition)
-                .SetEase(_countKnobEase)
-                .SetUpdate(true)
-                .SetLink(gameObject);
-        }
-
         private void RefreshSpinButtonInteractable()
         {
             _spinButton.interactable = _isSpinning == false && _isAffordable == true;
@@ -448,11 +410,6 @@ namespace Features.Cases.UI.Panels
                 _sellAllInputGroup.blocksRaycasts = true;
                 _sellAllLabel.color = _sellAllLabelColor;
             }
-        }
-
-        private void ApplyCountKnobPosition(float positionX)
-        {
-            _countKnob.anchoredPosition = new Vector2(positionX, _countKnob.anchoredPosition.y);
         }
 
         private void ApplyScrollPosition(float position)
@@ -488,10 +445,6 @@ namespace Features.Cases.UI.Panels
 
             _scrollTween?.Kill();
             _scrollTween = null;
-
-            _countKnobTween?.Kill();
-            _countKnobTween = null;
-            _isCountKnobPlaced = false;
 
             ShowSlotMachines();
         }

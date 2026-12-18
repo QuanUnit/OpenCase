@@ -2390,6 +2390,7 @@ GameObject:
   - component: {fileID: 4728493058527292576}
   - component: {fileID: 8566826782669996189}
   - component: {fileID: 4206435868492132972}
+  - component: {fileID: 2136521506674120065}
   m_Layer: 0
   m_Name: CountSelector
   m_TagString: Untagged
@@ -2514,6 +2515,22 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1.1428572
+--- !u!114 &2136521506674120065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4828458217788438176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e9c9f4d066d5495782472a753883ec2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Effects.SelectionKnob
+  _knob: {fileID: 6891684268109026208}
+  _container: {fileID: 2446097817242613619}
+  _theme: {fileID: 11400000, guid: 5645b7167b7a34f90a339d1adc64799e, type: 2}
+  _ease: 9
 --- !u!1 &4986508939841131077
 GameObject:
   m_ObjectHideFlags: 0
@@ -4663,8 +4680,7 @@ MonoBehaviour:
   _countOptionsContainer: {fileID: 2446097817242613619}
   _countSelectorGroup: {fileID: 3211317320733355992}
   _countSelectorDisabledAlpha: 0.4
-  _countKnob: {fileID: 6891684268109026208}
-  _countKnobEase: 9
+  _countKnob: {fileID: 2136521506674120065}
   _spinButton: {fileID: 3272249805079279464}
   _spinPrice: {fileID: 6025485304195595213}
   _spinButtonShine: {fileID: 6360296761571749468}

@@ -125,6 +125,36 @@ namespace Shared.Editor.Tests.EditMode
         }
 
         [Test]
+        public void CardGlowAlpha_InsideZero_RimOne_FarOutsideZero()
+        {
+            var size = new Vector2(200f, 200f);
+            var inside = UiSpritePainter.CardGlowAlpha(new Vector2(100f, 100f), size, 72f, 20f, 2f, 64f, 0.7f);
+            var rim = UiSpritePainter.CardGlowAlpha(new Vector2(100f, 71f), size, 72f, 20f, 2f, 64f, 0.7f);
+            var farOutside = UiSpritePainter.CardGlowAlpha(new Vector2(0.5f, 0.5f), size, 72f, 20f, 2f, 64f, 0.7f);
+
+            Assert.AreEqual(0f, inside, Tolerance);
+            Assert.AreEqual(1f, rim, Tolerance);
+            Assert.AreEqual(0f, farOutside, Tolerance);
+        }
+
+        [Test]
+        public void CardGlowAlpha_GlowFadesWithDistance()
+        {
+            var size = new Vector2(200f, 200f);
+            var near = UiSpritePainter.CardGlowAlpha(new Vector2(100f, 62f), size, 72f, 20f, 2f, 64f, 0.7f);
+            var far = UiSpritePainter.CardGlowAlpha(new Vector2(100f, 32f), size, 72f, 20f, 2f, 64f, 0.7f);
+
+            Assert.Greater(near, far);
+        }
+
+        [Test]
+        public void SoftDotAlpha_CoreOne_EdgeZero()
+        {
+            Assert.AreEqual(1f, UiSpritePainter.SoftDotAlpha(0.2f, 0.25f), Tolerance);
+            Assert.AreEqual(0f, UiSpritePainter.SoftDotAlpha(1f, 0.25f), Tolerance);
+        }
+
+        [Test]
         public void ShockwaveAlpha_OnRadiusOne_FarOutsideZero()
         {
             var onRadius = UiSpritePainter.ShockwaveAlpha(100f, 100f, 3f, 24f, 12f, 0.45f);

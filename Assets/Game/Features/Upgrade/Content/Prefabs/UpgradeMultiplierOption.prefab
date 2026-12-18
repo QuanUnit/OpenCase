@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 8851361777548335966}
   - component: {fileID: 8617252172891693658}
-  - component: {fileID: 4136412903283189255}
   - component: {fileID: 3531708295001219961}
   m_Layer: 0
   m_Name: Visual
@@ -47,36 +46,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3073569665519313336}
   m_CullTransparentMesh: 1
---- !u!114 &4136412903283189255
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3073569665519313336}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.11372549, g: 0.12941177, b: 0.17254902, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 19360be4136484508a39fc3b3d03a4ee, type: 3}
-  m_Type: 1
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
 --- !u!225 &3531708295001219961
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -129,7 +98,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 112, y: 64}
+  m_SizeDelta: {x: 84, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2317159678621643638
 CanvasRenderer:
@@ -182,9 +151,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
-  m_MinWidth: 112
+  m_MinWidth: 84
   m_MinHeight: 64
-  m_PreferredWidth: 112
+  m_PreferredWidth: 84
   m_PreferredHeight: 64
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
@@ -229,7 +198,7 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 4136412903283189255}
+  m_TargetGraphic: {fileID: 0}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -271,13 +240,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Features.Upgrade::Features.Upgrade.UI.Panels.UpgradeMultiplierOption
   _button: {fileID: 8233385091184373918}
-  _visual: {fileID: 4136412903283189255}
   _label: {fileID: 364812813012189386}
   _labelFormat: x{0:0.##}
-  _normalColor: {r: 0.11372549, g: 0.12941177, b: 0.17254902, a: 1}
-  _selectedColor: {r: 1, g: 0.5411765, b: 0.12156863, a: 1}
-  _normalTextColor: {r: 0.9490196, g: 0.95686275, b: 0.972549, a: 1}
-  _selectedTextColor: {r: 0.043137256, g: 0.050980393, b: 0.07058824, a: 1}
+  _theme: {fileID: 11400000, guid: 5645b7167b7a34f90a339d1adc64799e, type: 2}
 --- !u!1 &8238427383459878124
 GameObject:
   m_ObjectHideFlags: 0
@@ -353,7 +318,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.9490196, g: 0.95686275, b: 0.972549, a: 1}
+  m_fontColor: {r: 0.5411765, g: 0.5764706, b: 0.6509804, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -370,8 +335,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
-  m_fontSizeBase: 22
+  m_fontSize: 24
+  m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 20

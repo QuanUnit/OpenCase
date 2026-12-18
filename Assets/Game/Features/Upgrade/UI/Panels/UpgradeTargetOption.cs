@@ -1,8 +1,6 @@
 using System;
-using System.Globalization;
 using Features.Skins.Data;
 using Features.Skins.UI.Cards;
-using TMPro;
 using UnityEngine;
 
 namespace Features.Upgrade.UI.Panels
@@ -12,24 +10,15 @@ namespace Features.Upgrade.UI.Panels
         public event Action<UpgradeTargetOption> Clicked;
 
         [SerializeField] private SkinCard _card;
-        [SerializeField] private TMP_Text _chanceText;
-        [SerializeField] private string _chanceFormat = "{0:0.0}%";
 
         private void OnEnable()
         {
             _card.Clicked += CardClickHandle;
         }
 
-        public void SetView(Data data)
+        public void SetView(SkinCardData data)
         {
-            _card.SetData(data.Card);
-
-            SetChance(data.Chance);
-        }
-
-        public void SetChance(float chance)
-        {
-            _chanceText.text = string.Format(CultureInfo.InvariantCulture, _chanceFormat, chance * 100f);
+            _card.SetData(data);
         }
 
         public void SetSelected(bool isSelected)
@@ -45,12 +34,6 @@ namespace Features.Upgrade.UI.Panels
         private void OnDisable()
         {
             _card.Clicked -= CardClickHandle;
-        }
-
-        public struct Data
-        {
-            public SkinCardData Card;
-            public float Chance;
         }
     }
 }

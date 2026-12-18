@@ -22,6 +22,7 @@ namespace Shared.UI.Effects
         [SerializeField, Range(0f, 180f)] private float _spreadAngle = 70f;
         [SerializeField] private Vector2 _speedRange = new Vector2(320f, 560f);
         [SerializeField] private float _gravity = -1100f;
+        [SerializeField, Min(0f)] private float _drag;
         [SerializeField] private Vector2 _spinRange = new Vector2(-360f, 360f);
 
         [Header("Lifetime")]
@@ -29,6 +30,7 @@ namespace Shared.UI.Effects
         [SerializeField] private Vector2 _startScaleRange = new Vector2(0.8f, 1.1f);
         [SerializeField] private float _endScale = 0.6f;
         [SerializeField, Range(0f, 1f)] private float _fadeStartShare = 0.55f;
+        [SerializeField, Range(0f, 1f)] private float _fadeInShare;
 
         private ComponentPool<Image> _itemsPool;
         private readonly Dictionary<Image, Tween> _activeItems = new Dictionary<Image, Tween>();
@@ -48,22 +50,27 @@ namespace Shared.UI.Effects
         {
             for (var index = 0; index < count; index++)
             {
-                Spawn(_origin);
+                Spawn(_origin, Color.white);
             }
         }
 
         public void PlayAt(RectTransform source, int count)
+        {
+            PlayAt(source, count, Color.white);
+        }
+
+        public void PlayAt(RectTransform source, int count, Color tint)
         {
             var center = source.TransformPoint(source.rect.center);
             var origin = (Vector2)_container.InverseTransformPoint(center);
 
             for (var index = 0; index < count; index++)
             {
-                Spawn(origin);
+                Spawn(origin, tint);
             }
         }
 
-        private void Spawn(Vector2 origin)
+        private void Spawn(Vector2 origin, Color tint)
         {
             var variant = _variants[Random.Range(0, _variants.Length)];
             var angle = (_directionAngle + Random.Range(-_spreadAngle, _spreadAngle)) * Mathf.Deg2Rad;
@@ -72,7 +79,7 @@ namespace Shared.UI.Effects
             var particle = new Particle()
             {
                 Item = TakeItem(),
-                Color = variant.Color,
+                Color = variant.IgnoresTint == true ? variant.Color : variant.Color * tint,
                 StartPosition = origin + direction * _spawnRadius,
                 Velocity = direction * Random.Range(_speedRange.x, _speedRange.y),
                 StartRotation = Random.Range(0f, 360f),
@@ -103,16 +110,26 @@ namespace Shared.UI.Effects
             var rect = particle.Item.rectTransform;
             var progress = time / particle.Lifetime;
             var fadeProgress = Mathf.InverseLerp(_fadeStartShare, 1f, progress);
-            var fall = new Vector2(0f, 0.5f * _gravity * time * time);
+            var fadeIn = _fadeInShare > 0f ? Mathf.Clamp01(progress / _fadeInShare) : 1f;
             var scale = Mathf.Lerp(particle.StartScale, _endScale, progress);
             var color = particle.Color;
 
-            rect.anchoredPosition = particle.StartPosition + particle.Velocity * time + fall;
+            rect.anchoredPosition = GetPosition(particle, time);
             rect.localRotation = Quaternion.Euler(0f, 0f, particle.StartRotation + particle.Spin * time);
             rect.localScale = new Vector3(scale, scale, 1f);
 
-            color.a *= 1f - fadeProgress;
+            color.a *= fadeIn * (1f - fadeProgress);
             particle.Item.color = color;
+        }
+
+        private Vector2 GetPosition(Particle particle, float time)
+        {
+            var travel = _drag > 0f
+                ? particle.Velocity * ((1f - Mathf.Exp(-_drag * time)) / _drag)
+                : particle.Velocity * time;
+            var fall = new Vector2(0f, 0.5f * _gravity * time * time);
+
+            return particle.StartPosition + travel + fall;
         }
 
         private Image TakeItem()

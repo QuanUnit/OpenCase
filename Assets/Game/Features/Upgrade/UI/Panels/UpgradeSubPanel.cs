@@ -33,6 +33,7 @@ namespace Features.Upgrade.UI.Panels
         [SerializeField] private UpgradeSkinCard _targetCard;
         [SerializeField] private UpgradeChanceDial _chanceDial;
         [SerializeField] private Transform _multipliersRoot;
+        [SerializeField] private SelectionKnob _multiplierKnob;
         [SerializeField] private UpgradeMultiplierOption _multiplierOptionPrefab;
         [SerializeField] private Button _upgradeButton;
         [SerializeField] private CanvasGroup _inputGroup;
@@ -87,9 +88,18 @@ namespace Features.Upgrade.UI.Panels
             {
                 _multiplierOptions[index].SetState(availability[index], index == selectedIndex);
             }
+
+            RectTransform selected = null;
+
+            if (selectedIndex >= 0 && selectedIndex < _multiplierOptions.Count)
+            {
+                selected = (RectTransform)_multiplierOptions[selectedIndex].transform;
+            }
+
+            _multiplierKnob.Select(selected);
         }
 
-        public void SetTargets(IReadOnlyList<UpgradeTargetOption.Data> targets)
+        public void SetTargets(IReadOnlyList<SkinCardData> targets)
         {
             RemoveTargetOptions();
 
@@ -119,14 +129,6 @@ namespace Features.Upgrade.UI.Panels
             for (var optionIndex = 0; optionIndex < _targetOptions.Count; optionIndex++)
             {
                 _targetOptions[optionIndex].SetSelected(optionIndex == index);
-            }
-        }
-
-        public void SetTargetChances(IReadOnlyList<float> chances)
-        {
-            for (var index = 0; index < _targetOptions.Count; index++)
-            {
-                _targetOptions[index].SetChance(chances[index]);
             }
         }
 

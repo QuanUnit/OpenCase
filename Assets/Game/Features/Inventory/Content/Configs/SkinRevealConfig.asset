@@ -13,18 +13,45 @@ MonoBehaviour:
   m_Name: SkinRevealConfig
   m_EditorClassIdentifier: Features.Inventory::Features.Inventory.Configs.SkinRevealConfig
   _cardScalesByCount:
-  - 1.05
+  - 1
   - 1
   - 1
   - 0.9
   - 0.85
-  _startDelay: 0.2
+  _startDelay: 0.25
   _cascadeStep: 0.16
   _chromeFadeDuration: 0.3
-  _beamFadeDuration: 0.5
-  _beamAlpha: 0.55
-  _beamTopOffset: 160
-  _raysAlpha: 0.07
-  _raysFadeDuration: 0.6
-  _loudBurstCount: 28
   _sellBurstCount: 12
+  _appearDuration: 0.26
+  _appearStartScale: 0.86
+  _revealAppearShare: 0.4
+  _mediumGlowAlpha: 0.5
+  _loudGlowAlpha: 0.75
+  _glowRiseDuration: 0.15
+  _mediumAfterglowAlpha: 0.12
+  _loudAfterglowAlpha: 0.2
+  _afterglowFadeDuration: 0.9
+  _beamAlpha: 0.12
+  _beamFadeDuration: 0.7
+  _mediumRingScale: 2.2
+  _loudRingScale: 3.4
+  _mediumRingDuration: 0.65
+  _loudRingDuration: 0.9
+  _raysAlpha: 0.15
+  _raysFadeDuration: 1.2
+  _raysStartScale: 0.7
+  _burstSparkCount: 90
+  _flashPeakAlpha: 0.05
+  _priceCountDuration: 0.6
+  _valueDelay: 0.25
+  _valueRiseOffset: 10
+  _mediumActionsDelay: 0.4
+  _loudActionsDelay: 0.65
+  _actionsRiseOffset: 16
+  _riseDuration: 0.32
+  _upgradeCaption: UPGRADE SUCCESS
+  _contractCaption: CONTRACT SIGNED
+  _inputCountFormat: "{0} SKINS \xB7 {1}"
+  _gainFormat: +{0}
+  _lossFormat: -{0}
+  _valueArrow: " <size=130%>\u2192</size> "

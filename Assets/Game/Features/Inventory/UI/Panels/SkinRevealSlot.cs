@@ -6,6 +6,7 @@ using Shared.Economy;
 using Shared.UI.Effects;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Features.Inventory.UI.Panels
@@ -17,7 +18,6 @@ namespace Features.Inventory.UI.Panels
         public SkinCard Card => _card;
 
         [SerializeField] private SkinCard _card;
-        [SerializeField] private CardFlip _flip;
         [SerializeField] private ScalePunch _punch;
         [SerializeField] private RectTransform _scaler;
         [SerializeField] private LayoutElement _cardArea;
@@ -31,8 +31,15 @@ namespace Features.Inventory.UI.Panels
         [SerializeField] private Color _soldTextColor = Color.white;
         [SerializeField] private string _sellFormat = "SELL +{0}";
         [SerializeField] private string _soldFormat = "SOLD +{0}";
+        [FormerlySerializedAs("_chargeGlow")]
+        [SerializeField] private Image _glow;
+        [FormerlySerializedAs("_shakeRoot")]
+        [SerializeField] private RectTransform _appearRoot;
+        [SerializeField] private CanvasGroup _appearGroup;
 
-        private Tween _flipTween;
+        private Tween _appearTween;
+        private float _appearStartScale = 1f;
+        private Sequence _glowSequence;
 
         private void OnEnable()
         {
@@ -42,8 +49,7 @@ namespace Features.Inventory.UI.Panels
         private void OnDisable()
         {
             _sellButton.onClick.RemoveListener(SellClickHandle);
-            _flipTween?.Kill();
-            _flipTween = null;
+            StopAll();
         }
 
         public void SetData(SkinCardData data, float scale)
@@ -55,6 +61,7 @@ namespace Features.Inventory.UI.Panels
             _cardArea.preferredWidth = _baseSize.x * scale;
             _cardArea.preferredHeight = _baseSize.y * scale;
 
+            StopAll();
             SetSellVisible(false);
             _sellButton.interactable = true;
             _sellFeedback.RestoreColors();
@@ -64,18 +71,43 @@ namespace Features.Inventory.UI.Panels
 
         public void Clear()
         {
-            _flipTween?.Kill();
-            _flipTween = null;
+            StopAll();
             _card.Clear();
             SetSellVisible(false);
         }
 
-        public Tween PlayFlip(float delay)
+        public Tween PlayAppear(float delay, float duration, float startScale)
         {
-            _flipTween?.Kill();
-            _flipTween = _flip.Play(delay);
+            _appearTween?.Kill();
 
-            return _flipTween;
+            _appearStartScale = startScale;
+            ApplyAppear(0f);
+
+            _appearTween = DOVirtual
+                .Float(0f, 1f, duration, ApplyAppear)
+                .SetEase(Ease.OutBack)
+                .SetDelay(delay)
+                .SetUpdate(true)
+                .SetLink(gameObject);
+
+            return _appearTween;
+        }
+
+        public void SetSellEnabled(bool isEnabled)
+        {
+            _sellGroup.gameObject.SetActive(isEnabled);
+        }
+
+        public void PlayGlow(Color color, float peakAlpha, float riseDuration, float settleAlpha, float settleDuration)
+        {
+            StopGlow();
+            SetGlowAlpha(color, 0f);
+
+            _glowSequence = DOTween.Sequence()
+                .Append(CreateGlowTween(0f, peakAlpha, riseDuration).SetEase(Ease.OutQuad))
+                .Append(CreateGlowTween(peakAlpha, settleAlpha, settleDuration).SetEase(Ease.InOutQuad))
+                .SetUpdate(true)
+                .SetLink(gameObject);
         }
 
         public void ShowSell()
@@ -101,6 +133,48 @@ namespace Features.Inventory.UI.Panels
         {
             SetSellVisible(false);
             _card.SetDimmed(true);
+        }
+
+        private Tween CreateGlowTween(float from, float to, float duration)
+        {
+            return DOVirtual.Float(from, to, duration, value =>
+            {
+                var color = _glow.color;
+                color.a = value;
+                _glow.color = color;
+            });
+        }
+
+        private void ApplyAppear(float progress)
+        {
+            var scale = Mathf.LerpUnclamped(_appearStartScale, 1f, progress);
+
+            _appearGroup.alpha = Mathf.Clamp01(progress);
+            _appearRoot.localScale = new Vector3(scale, scale, 1f);
+        }
+
+        private void StopAll()
+        {
+            _appearTween?.Kill();
+            _appearTween = null;
+
+            StopGlow();
+            _appearGroup.alpha = 1f;
+            _appearRoot.localScale = Vector3.one;
+        }
+
+        private void SetGlowAlpha(Color color, float alpha)
+        {
+            color.a = alpha;
+            _glow.color = color;
+        }
+
+        private void StopGlow()
+        {
+            _glowSequence?.Kill();
+            _glowSequence = null;
+
+            SetGlowAlpha(_glow.color, 0f);
         }
 
         private void SetSellVisible(bool isVisible)

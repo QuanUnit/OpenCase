@@ -31,8 +31,7 @@ namespace Features.Upgrade.UI.Presenters
         private readonly IUIPanelsService _panelsService;
         private readonly List<Skin> _sources = new List<Skin>();
         private readonly List<Skin> _targets = new List<Skin>();
-        private readonly List<float> _chances = new List<float>();
-        private readonly List<UpgradeTargetOption.Data> _targetsData = new List<UpgradeTargetOption.Data>();
+        private readonly List<SkinCardData> _targetsData = new List<SkinCardData>();
 
         private bool[] _multipliersAvailability;
         private int _multiplierIndex = NoSelection;
@@ -264,7 +263,7 @@ namespace Features.Upgrade.UI.Presenters
             {
                 _skinPicker.CloseDropdowns();
 
-                var request = new SkinRevealRequest(new[] { offer.Target }, SkinRevealKind.Upgrade);
+                var request = new SkinRevealRequest(new[] { offer.Target }, SkinRevealKind.Upgrade, offer.Sources, offer.Extra);
 
                 _panelsService.OpenWithPayload<SkinRevealPanel, SkinRevealRequest>(request);
             }
@@ -307,7 +306,7 @@ namespace Features.Upgrade.UI.Presenters
 
             foreach (var target in _targets)
             {
-                _targetsData.Add(CreateTargetData(target));
+                _targetsData.Add(_skinCardDataFactory.Create(target));
             }
 
             Panel.SetTargets(_targetsData);
@@ -330,15 +329,9 @@ namespace Features.Upgrade.UI.Presenters
 
         private void RefreshChances()
         {
-            _chances.Clear();
+            var target = _targets[_targetIndex];
 
-            foreach (var target in _targets)
-            {
-                _chances.Add(_upgradeService.GetChance(_sources, target, _extra));
-            }
-
-            Panel.SetTargetChances(_chances);
-            Panel.SetTarget(_skinCardDataFactory.Create(_targets[_targetIndex]), _chances[_targetIndex]);
+            Panel.SetTarget(_skinCardDataFactory.Create(target), _upgradeService.GetChance(_sources, target, _extra));
         }
 
         private void ClearSelection()
@@ -385,15 +378,6 @@ namespace Features.Upgrade.UI.Presenters
         private SkinCardData CreateSourceCardData()
         {
             return _skinCardDataFactory.Create(_sources[0], _upgradeService.GetSourcesPrice(_sources));
-        }
-
-        private UpgradeTargetOption.Data CreateTargetData(Skin skin)
-        {
-            return new UpgradeTargetOption.Data()
-            {
-                Card = _skinCardDataFactory.Create(skin),
-                Chance = _upgradeService.GetChance(_sources, skin, _extra),
-            };
         }
 
         protected override void StopPresentingInternal()

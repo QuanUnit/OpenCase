@@ -110,6 +110,28 @@ namespace Shared.Editor.UI
             return angular * radial;
         }
 
+        public static float CardGlowAlpha(Vector2 point, Vector2 size, float inset, float cornerRadius, float rimThickness, float glowWidth, float glowStrength)
+        {
+            var halfSize = size * 0.5f;
+            var innerHalfSize = halfSize - Vector2.one * inset;
+            var distance = RoundedRectDistance(point - halfSize, innerHalfSize, cornerRadius);
+
+            if (distance < 0f)
+            {
+                return 0f;
+            }
+
+            var rim = Coverage(distance - rimThickness);
+            var glow = glowStrength * GlowFalloff(distance / glowWidth);
+
+            return Screen(rim, glow);
+        }
+
+        public static float SoftDotAlpha(float normalizedRadius, float coreRadius)
+        {
+            return 1f - SmootherStep(coreRadius, 1f, normalizedRadius);
+        }
+
         public static float ShockwaveAlpha(float distance, float ringRadius, float coreHalfWidth, float innerGlowWidth, float outerGlowWidth, float glowStrength)
         {
             var offset = distance - ringRadius;
