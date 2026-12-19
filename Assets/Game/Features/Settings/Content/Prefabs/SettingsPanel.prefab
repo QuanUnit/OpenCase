@@ -58,7 +58,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.85}
+  m_Color: {r: 0.015686275, g: 0.019607844, b: 0.03137255, a: 0.81960785}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -150,7 +150,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.043137256, g: 0.050980393, b: 0.07058824, a: 1}
+  m_fontColor: {r: 0.9411765, g: 0.28235295, b: 0.3529412, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -272,7 +272,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.16470589, g: 0.18431373, b: 0.23921569, a: 1}
+  m_Color: {r: 0.2, g: 0.22352941, b: 0.28235295, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -589,7 +589,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08235294, g: 0.09411765, b: 0.12941177, a: 1}
+  m_Color: {r: 0.07450981, g: 0.08627451, b: 0.11764706, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -804,7 +804,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.16470589, g: 0.18431373, b: 0.23921569, a: 1}
+  m_Color: {r: 0.2, g: 0.22352941, b: 0.28235295, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -990,8 +990,11 @@ MonoBehaviour:
   _ease: 6
   _useColorLerp: 1
   _colorTarget: {fileID: 3600049070372873056}
-  _normalColor: {r: 0.16470589, g: 0.18431373, b: 0.23921569, a: 1}
+  _normalColor: {r: 0.2, g: 0.22352941, b: 0.28235295, a: 1}
   _hoverColor: {r: 1, g: 0.5411765, b: 0.12156863, a: 0.6}
+  _disabledGroup: {fileID: 0}
+  _disabledAlpha: 0.4
+  _disabledTints: []
 --- !u!1 &3547423421735669528
 GameObject:
   m_ObjectHideFlags: 0
@@ -1189,7 +1192,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.3019608, b: 0.36862746, a: 1}
+  m_Color: {r: 0.9411765, g: 0.28235295, b: 0.3529412, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1429,7 +1432,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.3019608, b: 0.36862746, a: 1}
+  m_Color: {r: 0.18039216, g: 0.10980392, b: 0.14509805, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1539,7 +1542,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shared::Shared.UI.Effects.PopupAppear
   _backdrop: {fileID: 1685603151227503685}
   _card: {fileID: 4021404931582201642}
-  _backdropAlpha: 0.85
+  _backdropAlpha: 0.82
   _backdropDuration: 0.2
   _cardStartScale: 0.9
   _cardDuration: 0.3
@@ -1622,7 +1625,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.5411765, g: 0.5764706, b: 0.6509804, a: 1}
+  m_fontColor: {r: 0.54509807, g: 0.5764706, b: 0.64705884, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1827,8 +1830,11 @@ MonoBehaviour:
   _ease: 6
   _useColorLerp: 1
   _colorTarget: {fileID: 2041961255672621677}
-  _normalColor: {r: 0.16470589, g: 0.18431373, b: 0.23921569, a: 1}
+  _normalColor: {r: 0.2, g: 0.22352941, b: 0.28235295, a: 1}
   _hoverColor: {r: 1, g: 0.5411765, b: 0.12156863, a: 0.6}
+  _disabledGroup: {fileID: 0}
+  _disabledAlpha: 0.4
+  _disabledTints: []
 --- !u!1 &6346594728887459511
 GameObject:
   m_ObjectHideFlags: 0
@@ -1972,8 +1978,11 @@ MonoBehaviour:
   _ease: 6
   _useColorLerp: 1
   _colorTarget: {fileID: 7907738603252414307}
-  _normalColor: {r: 1, g: 0.3019608, b: 0.36862746, a: 1}
-  _hoverColor: {r: 1, g: 0.4764706, b: 0.5264706, a: 1}
+  _normalColor: {r: 0.18039216, g: 0.10980392, b: 0.14509805, a: 1}
+  _hoverColor: {r: 0.24705882, g: 0.1254902, b: 0.16470589, a: 1}
+  _disabledGroup: {fileID: 0}
+  _disabledAlpha: 0.4
+  _disabledTints: []
 --- !u!1 &6898691758774710073
 GameObject:
   m_ObjectHideFlags: 0
@@ -2032,7 +2041,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.85}
+  m_Color: {r: 0.015686275, g: 0.019607844, b: 0.03137255, a: 0.81960785}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2107,7 +2116,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08235294, g: 0.09411765, b: 0.12941177, a: 1}
+  m_Color: {r: 0.07450981, g: 0.08627451, b: 0.11764706, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2193,7 +2202,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shared::Shared.UI.Effects.PopupAppear
   _backdrop: {fileID: 2139812740693655723}
   _card: {fileID: 8857333826885166593}
-  _backdropAlpha: 0.85
+  _backdropAlpha: 0.82
   _backdropDuration: 0.2
   _cardStartScale: 0.9
   _cardDuration: 0.3
@@ -2342,8 +2351,11 @@ MonoBehaviour:
   _ease: 6
   _useColorLerp: 1
   _colorTarget: {fileID: 5485060755592673161}
-  _normalColor: {r: 1, g: 0.3019608, b: 0.36862746, a: 1}
-  _hoverColor: {r: 1, g: 0.4764706, b: 0.5264706, a: 1}
+  _normalColor: {r: 0.9411765, g: 0.28235295, b: 0.3529412, a: 1}
+  _hoverColor: {r: 0.9529412, g: 0.42745098, b: 0.48235294, a: 1}
+  _disabledGroup: {fileID: 0}
+  _disabledAlpha: 0.4
+  _disabledTints: []
 --- !u!1 &8937659530096249599
 GameObject:
   m_ObjectHideFlags: 0
@@ -2515,7 +2527,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.043137256, g: 0.050980393, b: 0.07058824, a: 1}
+  m_fontColor: {r: 0.101960786, g: 0.019607844, b: 0.03137255, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:

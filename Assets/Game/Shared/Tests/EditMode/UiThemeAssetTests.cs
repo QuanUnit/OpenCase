@@ -23,17 +23,23 @@ namespace Shared.Tests.EditMode
             Assert.IsTrue(_theme != null);
         }
 
-        [TestCase(UiColorToken.Background, "0B0D12FF")]
-        [TestCase(UiColorToken.Surface, "151821FF")]
-        [TestCase(UiColorToken.SurfaceRaised, "1D212CFF")]
-        [TestCase(UiColorToken.Stroke, "2A2F3DFF")]
+        [TestCase(UiColorToken.Background, "0A0C11FF")]
+        [TestCase(UiColorToken.Surface, "13161EFF")]
+        [TestCase(UiColorToken.SurfaceRaised, "1B1F2AFF")]
+        [TestCase(UiColorToken.Stroke, "252A36FF")]
         [TestCase(UiColorToken.TextPrimary, "F2F4F8FF")]
-        [TestCase(UiColorToken.TextMuted, "8A93A6FF")]
+        [TestCase(UiColorToken.TextMuted, "8B93A5FF")]
         [TestCase(UiColorToken.Accent, "FF8A1FFF")]
         [TestCase(UiColorToken.AccentLight, "FFB547FF")]
-        [TestCase(UiColorToken.Success, "3DDC84FF")]
-        [TestCase(UiColorToken.Danger, "FF4D5EFF")]
-        [TestCase(UiColorToken.Overlay, "000000D9")]
+        [TestCase(UiColorToken.Success, "33C47AFF")]
+        [TestCase(UiColorToken.Danger, "F0485AFF")]
+        [TestCase(UiColorToken.Overlay, "040508D1")]
+        [TestCase(UiColorToken.StrokeStrong, "333948FF")]
+        [TestCase(UiColorToken.TextFaint, "5B6273FF")]
+        [TestCase(UiColorToken.AccentInk, "140A02FF")]
+        [TestCase(UiColorToken.SuccessInk, "04170CFF")]
+        [TestCase(UiColorToken.DangerInk, "1A0508FF")]
+        [TestCase(UiColorToken.DisabledFill, "1B1F2AFF")]
         public void GetColor_Token_MatchesSpecHex(UiColorToken token, string expected)
         {
             var color = _theme.GetColor(token);

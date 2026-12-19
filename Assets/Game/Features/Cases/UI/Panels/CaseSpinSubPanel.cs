@@ -62,7 +62,7 @@ namespace Features.Cases.UI.Panels
         [SerializeField] private AsyncImage _caseIcon;
         [SerializeField] private ScalePunch _caseIconPunch;
         [SerializeField] private Image _caseHalo;
-        [SerializeField, Range(0f, 1f)] private float _caseHaloAlpha = 0.2f;
+        [SerializeField, Range(0f, 1f)] private float _caseHaloAlpha = 0.44f;
         [SerializeField] private Image _casePedestal;
         [SerializeField, Range(0f, 1f)] private float _casePedestalAlpha = 0.9f;
         [SerializeField] private Color _fallbackAccentColor = new Color32(0xBE, 0xC8, 0xD7, 0xFF);

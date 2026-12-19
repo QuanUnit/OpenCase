@@ -109,7 +109,7 @@ Shader "OpenCase/UI/RadialGradient"
             fixed4 frag(v2f IN) : SV_Target
             {
                 half4 color = IN.color;
-                color.a *= 1.0 - smoothstep(0.0, 1.0, length(IN.offset));
+                color.a *= saturate(1.0 - length(IN.offset));
 
                 #ifdef UNITY_UI_CLIP_RECT
                 half2 m = saturate((_ClipRect.zw - _ClipRect.xy - abs(IN.mask.xy)) * IN.mask.zw);

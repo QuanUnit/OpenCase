@@ -25,23 +25,23 @@ MonoBehaviour:
   _appearDuration: 0.26
   _appearStartScale: 0.86
   _revealAppearShare: 0.4
-  _mediumGlowAlpha: 0.5
-  _loudGlowAlpha: 0.75
+  _mediumGlowAlpha: 0.72
+  _loudGlowAlpha: 0.87
   _glowRiseDuration: 0.15
-  _mediumAfterglowAlpha: 0.12
-  _loudAfterglowAlpha: 0.2
+  _mediumAfterglowAlpha: 0.34
+  _loudAfterglowAlpha: 0.45
   _afterglowFadeDuration: 0.9
-  _beamAlpha: 0.12
+  _beamAlpha: 0.37
   _beamFadeDuration: 0.7
   _mediumRingScale: 2.2
   _loudRingScale: 3.4
   _mediumRingDuration: 0.65
   _loudRingDuration: 0.9
-  _raysAlpha: 0.15
+  _raysAlpha: 0.41
   _raysFadeDuration: 1.2
   _raysStartScale: 0.7
   _burstSparkCount: 90
-  _flashPeakAlpha: 0.05
+  _flashPeakAlpha: 0.23
   _priceCountDuration: 0.6
   _valueDelay: 0.25
   _valueRiseOffset: 10

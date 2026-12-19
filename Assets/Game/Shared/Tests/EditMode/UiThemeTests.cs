@@ -35,6 +35,12 @@ namespace Shared.Tests.EditMode
             Assert.AreEqual(_theme.Success, _theme.GetColor(UiColorToken.Success));
             Assert.AreEqual(_theme.Danger, _theme.GetColor(UiColorToken.Danger));
             Assert.AreEqual(_theme.Overlay, _theme.GetColor(UiColorToken.Overlay));
+            Assert.AreEqual(_theme.StrokeStrong, _theme.GetColor(UiColorToken.StrokeStrong));
+            Assert.AreEqual(_theme.TextFaint, _theme.GetColor(UiColorToken.TextFaint));
+            Assert.AreEqual(_theme.AccentInk, _theme.GetColor(UiColorToken.AccentInk));
+            Assert.AreEqual(_theme.SuccessInk, _theme.GetColor(UiColorToken.SuccessInk));
+            Assert.AreEqual(_theme.DangerInk, _theme.GetColor(UiColorToken.DangerInk));
+            Assert.AreEqual(_theme.DisabledFill, _theme.GetColor(UiColorToken.DisabledFill));
         }
 
         [Test]
@@ -50,8 +56,8 @@ namespace Shared.Tests.EditMode
         public void GetColor_Defaults_MatchSpecHex()
         {
             Assert.AreEqual("FF8A1FFF", ColorUtility.ToHtmlStringRGBA(_theme.GetColor(UiColorToken.Accent)));
-            Assert.AreEqual("0B0D12FF", ColorUtility.ToHtmlStringRGBA(_theme.GetColor(UiColorToken.Background)));
-            Assert.AreEqual("3DDC84FF", ColorUtility.ToHtmlStringRGBA(_theme.GetColor(UiColorToken.Success)));
+            Assert.AreEqual("0A0C11FF", ColorUtility.ToHtmlStringRGBA(_theme.GetColor(UiColorToken.Background)));
+            Assert.AreEqual("33C47AFF", ColorUtility.ToHtmlStringRGBA(_theme.GetColor(UiColorToken.Success)));
             Assert.AreEqual("00000059", ColorUtility.ToHtmlStringRGBA(_theme.GetColor(UiColorToken.Scrim)));
         }
 

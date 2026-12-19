@@ -12,7 +12,7 @@ namespace Features.OthersDrop.UI.Views
         [SerializeField] private AsyncImage _icon;
         [SerializeField] private Image _rarityStrip;
         [SerializeField] private Image _rarityGlow;
-        [SerializeField, Range(0f, 1f)] private float _rarityGlowAlpha = 0.11f;
+        [SerializeField, Range(0f, 1f)] private float _rarityGlowAlpha = 0.3f;
         [SerializeField] private TMP_Text _weaponName;
         [SerializeField] private TMP_Text _name;
         [SerializeField] private ScalePunch _appearPunch;

@@ -21,9 +21,9 @@ namespace Features.Skins.UI.Cards
         [SerializeField] private CanvasGroup _canvasGroup;
         [SerializeField] private Image _frame;
         [SerializeField] private Image _innerLight;
-        [SerializeField, Range(0f, 1f)] private float _innerLightAlpha = 0.18f;
+        [SerializeField, Range(0f, 1f)] private float _innerLightAlpha = 0.22f;
         [SerializeField] private Image _floor;
-        [SerializeField, Range(0f, 1f)] private float _floorAlpha = 0.6f;
+        [SerializeField, Range(0f, 1f)] private float _floorAlpha = 0.45f;
         [SerializeField] private PulseGlow _floorPulse;
         [SerializeField] private bool _animateFloor = true;
         [SerializeField] private ScalePunch _appearPunch;

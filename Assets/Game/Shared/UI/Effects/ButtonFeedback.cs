@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -19,12 +20,13 @@ namespace Shared.UI.Effects
         [Header("Color")]
         [SerializeField] private bool _useColorLerp;
         [SerializeField] private Graphic _colorTarget;
-        [SerializeField] private Color _normalColor = new Color32(0x15, 0x18, 0x21, 0xFF);
-        [SerializeField] private Color _hoverColor = new Color32(0x1D, 0x21, 0x2C, 0xFF);
+        [SerializeField] private Color _normalColor = new Color32(0x13, 0x16, 0x1E, 0xFF);
+        [SerializeField] private Color _hoverColor = new Color32(0x1B, 0x1F, 0x2A, 0xFF);
 
         [Header("Disabled")]
         [SerializeField] private CanvasGroup _disabledGroup;
         [SerializeField, Range(0f, 1f)] private float _disabledAlpha = 0.4f;
+        [SerializeField] private ButtonDisabledTint[] _disabledTints = Array.Empty<ButtonDisabledTint>();
 
         private bool _isHovered;
         private bool _isPressed;
@@ -35,6 +37,8 @@ namespace Shared.UI.Effects
         private Tween _scaleTween;
         private Tween _colorTween;
         private Tween _alphaTween;
+        private Color[] _enabledTintColors;
+        private bool _isTintedDisabled;
 
         private void OnEnable()
         {
@@ -44,6 +48,8 @@ namespace Shared.UI.Effects
             {
                 _disabledGroup.alpha = _wasInteractable == true ? 1f : _disabledAlpha;
             }
+
+            ApplyDisabledTints(_wasInteractable == false);
         }
 
         private void Update()
@@ -77,6 +83,7 @@ namespace Shared.UI.Effects
             _isHovered = false;
             _isPressed = false;
             _target.localScale = _restScale;
+            ApplyDisabledTints(false);
 
             if (_useColorLerp == true)
             {
@@ -152,8 +159,62 @@ namespace Shared.UI.Effects
             _colorTween = null;
 
             var isHighlighted = IsInteractable() == true && _isHovered == true;
+            var color = isHighlighted == true ? _hoverColor : _normalColor;
 
-            _colorTarget.color = isHighlighted == true ? _hoverColor : _normalColor;
+            if (_isTintedDisabled == true && IsTinted(_colorTarget) == true)
+            {
+                _enabledTintColors[GetTintIndex(_colorTarget)] = color;
+
+                return;
+            }
+
+            _colorTarget.color = color;
+        }
+
+        private void ApplyDisabledTints(bool isDisabled)
+        {
+            if (isDisabled == _isTintedDisabled)
+            {
+                return;
+            }
+
+            _isTintedDisabled = isDisabled;
+
+            if (isDisabled == true)
+            {
+                _enabledTintColors = new Color[_disabledTints.Length];
+
+                for (var i = 0; i < _disabledTints.Length; i++)
+                {
+                    _enabledTintColors[i] = _disabledTints[i].Graphic.color;
+                    _disabledTints[i].Graphic.color = _disabledTints[i].Color;
+                }
+
+                return;
+            }
+
+            for (var i = 0; i < _disabledTints.Length; i++)
+            {
+                _disabledTints[i].Graphic.color = _enabledTintColors[i];
+            }
+        }
+
+        private bool IsTinted(Graphic graphic)
+        {
+            return GetTintIndex(graphic) >= 0;
+        }
+
+        private int GetTintIndex(Graphic graphic)
+        {
+            for (var i = 0; i < _disabledTints.Length; i++)
+            {
+                if (_disabledTints[i].Graphic == graphic)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         private bool IsInteractable()
@@ -165,6 +226,8 @@ namespace Shared.UI.Effects
         {
             var isInteractable = IsInteractable();
             var scale = 1f;
+
+            ApplyDisabledTints(isInteractable == false);
 
             if (isInteractable == true && _isPressed == true)
             {
@@ -199,6 +262,13 @@ namespace Shared.UI.Effects
                 var color = isInteractable == true && _isHovered == true ? _hoverColor : _normalColor;
 
                 _colorTween?.Kill();
+                _colorTween = null;
+
+                if (isInteractable == false && IsTinted(_colorTarget) == true)
+                {
+                    return;
+                }
+
                 _colorTween = DOTween
                     .To(() => _colorTarget.color, value => _colorTarget.color = value, color, _duration)
                     .SetEase(_ease)

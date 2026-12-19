@@ -8,7 +8,7 @@ namespace Shared.UI.Effects
     public class ScreenFlash : MonoBehaviour
     {
         [SerializeField] private Graphic _graphic;
-        [SerializeField, Range(0f, 1f)] private float _peakAlpha = 0.025f;
+        [SerializeField, Range(0f, 1f)] private float _peakAlpha = 0.14f;
         [SerializeField] private float _duration = 0.4f;
         [SerializeField, Range(0f, 1f)] private float _riseShare = 0.25f;
         [SerializeField] private Ease _riseEase = Ease.OutQuad;

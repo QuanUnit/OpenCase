@@ -9,7 +9,7 @@ namespace Shared.UI.Effects
     {
         [SerializeField] private Graphic _backdrop;
         [SerializeField] private Transform _card;
-        [SerializeField, Range(0f, 1f)] private float _backdropAlpha = 0.85f;
+        [SerializeField, Range(0f, 1f)] private float _backdropAlpha = 0.82f;
         [SerializeField] private float _backdropDuration = 0.2f;
         [SerializeField] private float _cardStartScale = 0.9f;
         [SerializeField] private float _cardDuration = 0.3f;

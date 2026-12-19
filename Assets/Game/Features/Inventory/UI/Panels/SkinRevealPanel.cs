@@ -40,8 +40,8 @@ namespace Features.Inventory.UI.Panels
         [SerializeField] private ButtonFeedback _sellAllFeedback;
         [SerializeField] private GameObject _sellAllGradient;
         [SerializeField] private CanvasGroup _sellAllInputGroup;
-        [SerializeField] private Color _soldAllFillColor = new Color32(0x1D, 0x21, 0x2C, 0xFF);
-        [SerializeField] private Color _soldAllLabelColor = new Color32(0x8A, 0x93, 0xA6, 0xFF);
+        [SerializeField] private Color _soldAllFillColor = new Color32(0x1B, 0x1F, 0x2A, 0xFF);
+        [SerializeField] private Color _soldAllLabelColor = new Color32(0x8B, 0x93, 0xA5, 0xFF);
         [SerializeField] private Button _keepButton;
         [SerializeField] private string _sellAllFormat = "SELL ALL +{0}";
         [SerializeField] private string _soldAllFormat = "SOLD ALL +{0}";

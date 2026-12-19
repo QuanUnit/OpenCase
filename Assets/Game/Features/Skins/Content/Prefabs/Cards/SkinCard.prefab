@@ -358,10 +358,11 @@ MonoBehaviour:
   _ease: 6
   _useColorLerp: 0
   _colorTarget: {fileID: 2323347361596035923}
-  _normalColor: {r: 0.08235294, g: 0.09411765, b: 0.12941177, a: 1}
-  _hoverColor: {r: 0.11372549, g: 0.12941177, b: 0.17254902, a: 1}
+  _normalColor: {r: 0.07450981, g: 0.08627451, b: 0.11764706, a: 1}
+  _hoverColor: {r: 0.105882354, g: 0.12156863, b: 0.16470589, a: 1}
   _disabledGroup: {fileID: 0}
   _disabledAlpha: 0.4
+  _disabledTints: []
 --- !u!114 &4321156746551736696
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -398,14 +399,16 @@ MonoBehaviour:
   _canvasGroup: {fileID: 1278436840499988257}
   _frame: {fileID: 3812415312704077261}
   _innerLight: {fileID: 7784875155074454866}
-  _innerLightAlpha: 0.18
+  _innerLightAlpha: 0.22
   _floor: {fileID: 5187649853172248586}
-  _floorAlpha: 0.6
+  _floorAlpha: 0.45
   _floorPulse: {fileID: 2166317047893452678}
   _animateFloor: 1
   _appearPunch: {fileID: 0}
   _iconArea: {fileID: 8980576520695165056}
   _icon: {fileID: 2232454379137688791}
+  _hasFinish: 1
+  _hasBadges: 0
   _hasDetails: 1
   _finishStatTrak: {fileID: 8186885551840014171}
   _finishSouvenir: {fileID: 1734540404008390308}
@@ -620,7 +623,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08235294, g: 0.09411765, b: 0.12941177, a: 1}
+  m_Color: {r: 0.07450981, g: 0.08627451, b: 0.11764706, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -675,6 +678,7 @@ GameObject:
   - component: {fileID: 4715580002676600577}
   - component: {fileID: 8114350523184439356}
   - component: {fileID: 7784875155074454866}
+  - component: {fileID: 2539442074335885303}
   m_Layer: 5
   m_Name: InnerLight
   m_TagString: Untagged
@@ -696,7 +700,7 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2963200337781941754}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.45}
+  m_AnchorMin: {x: 0, y: 0.38}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
@@ -749,8 +753,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 4e3acd0feafdc4515bc6ee48341aab90, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 01474d99f9e994151b962c31211c50a6, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -759,6 +763,24 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2539442074335885303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1179320722704641060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e352acbb4cca446e8755f66926bd58e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Effects.UiGradient
+  _shape: 0
+  _startColor: {r: 1, g: 1, b: 1, a: 0}
+  _endColor: {r: 1, g: 1, b: 1, a: 1}
+  _angle: 90
+  _center: {x: 0.5, y: 0.5}
+  _radius: {x: 0.5, y: 0.5}
 --- !u!1 &1334504458720684776
 GameObject:
   m_ObjectHideFlags: 0
@@ -981,7 +1003,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.043137256, g: 0.050980393, b: 0.07058824, a: 1}
+  m_Color: {r: 0.039215688, g: 0.047058824, b: 0.06666667, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1717,6 +1739,7 @@ GameObject:
   - component: {fileID: 3120182901818996354}
   - component: {fileID: 5187649853172248586}
   - component: {fileID: 2166317047893452678}
+  - component: {fileID: 1643678407242184823}
   m_Layer: 5
   m_Name: Floor
   m_TagString: Untagged
@@ -1738,10 +1761,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8980576520695165056}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.12, y: 0}
-  m_AnchorMax: {x: 0.88, y: 0}
+  m_AnchorMin: {x: 0.18, y: 0}
+  m_AnchorMax: {x: 0.82, y: 0}
   m_AnchoredPosition: {x: 0, y: 24}
-  m_SizeDelta: {x: 0, y: 28}
+  m_SizeDelta: {x: 0, y: 22}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3120182901818996354
 CanvasRenderer:
@@ -1763,7 +1786,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 3603517b4656d41879d80b02a261f0d0, type: 2}
   m_Color: {r: 0.53333336, g: 0.2784314, b: 1, a: 0.7}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -1771,7 +1794,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 425213497775d468897d180b7a9889a3, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1794,11 +1817,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Shared::Shared.UI.Effects.PulseGlow
   _glow: {fileID: 5187649853172248586}
-  _minAlpha: 0.4
-  _maxAlpha: 0.8
+  _minAlpha: 0.3
+  _maxAlpha: 0.6
   _halfPeriod: 1.6
   _ease: 4
   _playOnEnable: 1
+--- !u!114 &1643678407242184823
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4338151881990744720}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e352acbb4cca446e8755f66926bd58e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Effects.UiGradient
+  _shape: 1
+  _startColor: {r: 1, g: 1, b: 1, a: 1}
+  _endColor: {r: 1, g: 1, b: 1, a: 0}
+  _angle: 0
+  _center: {x: 0.5, y: 0.5}
+  _radius: {x: 0.5, y: 0.5}
 --- !u!1 &4533451472399366476
 GameObject:
   m_ObjectHideFlags: 0
@@ -2196,7 +2237,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.101960786, g: 0.078431375, b: 0, a: 1}
+  m_fontColor: {r: 0.078431375, g: 0.039215688, b: 0.007843138, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2408,7 +2449,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.5411765, g: 0.5764706, b: 0.6509804, a: 1}
+  m_fontColor: {r: 0.54509807, g: 0.5764706, b: 0.64705884, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:

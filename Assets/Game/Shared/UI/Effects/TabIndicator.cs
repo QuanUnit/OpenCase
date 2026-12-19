@@ -17,7 +17,7 @@ namespace Shared.UI.Effects
         [SerializeField] private float _duration = 0.2f;
         [SerializeField] private Ease _ease = Ease.OutCubic;
         [SerializeField] private Color _activeColor = new Color32(0xF2, 0xF4, 0xF8, 0xFF);
-        [SerializeField] private Color _inactiveColor = new Color32(0x8A, 0x93, 0xA6, 0xFF);
+        [SerializeField] private Color _inactiveColor = new Color32(0x8B, 0x93, 0xA5, 0xFF);
 
         private int _selectedIndex = -1;
         private Tween _tween;

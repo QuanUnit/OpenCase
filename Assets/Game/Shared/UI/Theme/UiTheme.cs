@@ -11,12 +11,18 @@ namespace Shared.UI.Theme
         public Color Surface => _surface;
         public Color SurfaceRaised => _surfaceRaised;
         public Color Stroke => _stroke;
+        public Color StrokeStrong => _strokeStrong;
         public Color TextPrimary => _textPrimary;
         public Color TextMuted => _textMuted;
+        public Color TextFaint => _textFaint;
         public Color Accent => _accent;
         public Color AccentLight => _accentLight;
+        public Color AccentInk => _accentInk;
         public Color Success => _success;
+        public Color SuccessInk => _successInk;
         public Color Danger => _danger;
+        public Color DangerInk => _dangerInk;
+        public Color DisabledFill => _disabledFill;
         public Color Overlay => _overlay;
         public Color Scrim => _scrim;
         public Color StatTrak => _statTrak;
@@ -68,17 +74,23 @@ namespace Shared.UI.Theme
         public float ScreenFlashDuration => _screenFlashDuration;
 
         [Header("Colors")]
-        [SerializeField] private Color _background = new Color32(0x0B, 0x0D, 0x12, 0xFF);
-        [SerializeField] private Color _surface = new Color32(0x15, 0x18, 0x21, 0xFF);
-        [SerializeField] private Color _surfaceRaised = new Color32(0x1D, 0x21, 0x2C, 0xFF);
-        [SerializeField] private Color _stroke = new Color32(0x2A, 0x2F, 0x3D, 0xFF);
+        [SerializeField] private Color _background = new Color32(0x0A, 0x0C, 0x11, 0xFF);
+        [SerializeField] private Color _surface = new Color32(0x13, 0x16, 0x1E, 0xFF);
+        [SerializeField] private Color _surfaceRaised = new Color32(0x1B, 0x1F, 0x2A, 0xFF);
+        [SerializeField] private Color _stroke = new Color32(0x25, 0x2A, 0x36, 0xFF);
+        [SerializeField] private Color _strokeStrong = new Color32(0x33, 0x39, 0x48, 0xFF);
         [SerializeField] private Color _textPrimary = new Color32(0xF2, 0xF4, 0xF8, 0xFF);
-        [SerializeField] private Color _textMuted = new Color32(0x8A, 0x93, 0xA6, 0xFF);
+        [SerializeField] private Color _textMuted = new Color32(0x8B, 0x93, 0xA5, 0xFF);
+        [SerializeField] private Color _textFaint = new Color32(0x5B, 0x62, 0x73, 0xFF);
         [SerializeField] private Color _accent = new Color32(0xFF, 0x8A, 0x1F, 0xFF);
         [SerializeField] private Color _accentLight = new Color32(0xFF, 0xB5, 0x47, 0xFF);
-        [SerializeField] private Color _success = new Color32(0x3D, 0xDC, 0x84, 0xFF);
-        [SerializeField] private Color _danger = new Color32(0xFF, 0x4D, 0x5E, 0xFF);
-        [SerializeField] private Color _overlay = new Color(0f, 0f, 0f, 0.85f);
+        [SerializeField] private Color _accentInk = new Color32(0x14, 0x0A, 0x02, 0xFF);
+        [SerializeField] private Color _success = new Color32(0x33, 0xC4, 0x7A, 0xFF);
+        [SerializeField] private Color _successInk = new Color32(0x04, 0x17, 0x0C, 0xFF);
+        [SerializeField] private Color _danger = new Color32(0xF0, 0x48, 0x5A, 0xFF);
+        [SerializeField] private Color _dangerInk = new Color32(0x1A, 0x05, 0x08, 0xFF);
+        [SerializeField] private Color _disabledFill = new Color32(0x1B, 0x1F, 0x2A, 0xFF);
+        [SerializeField] private Color _overlay = new Color32(0x04, 0x05, 0x08, 0xD1);
         [SerializeField] private Color _scrim = new Color(0f, 0f, 0f, 0.35f);
         [SerializeField] private Color _statTrak = new Color32(0xCF, 0x6A, 0x32, 0xFF);
         [SerializeField] private Color _souvenir = new Color32(0xFF, 0xD7, 0x00, 0xFF);
@@ -130,7 +142,7 @@ namespace Shared.UI.Theme
         [SerializeField] private float _counterDuration = 0.4f;
         [SerializeField] private float _winPunchScale = 1.12f;
         [SerializeField] private float _winPunchDuration = 0.35f;
-        [SerializeField, Range(0f, 1f)] private float _screenFlashAlpha = 0.025f;
+        [SerializeField, Range(0f, 1f)] private float _screenFlashAlpha = 0.14f;
         [SerializeField] private float _screenFlashDuration = 0.4f;
 
         public Color GetColor(UiColorToken token)
@@ -161,6 +173,18 @@ namespace Shared.UI.Theme
                     return _overlay;
                 case UiColorToken.Scrim:
                     return _scrim;
+                case UiColorToken.StrokeStrong:
+                    return _strokeStrong;
+                case UiColorToken.TextFaint:
+                    return _textFaint;
+                case UiColorToken.AccentInk:
+                    return _accentInk;
+                case UiColorToken.SuccessInk:
+                    return _successInk;
+                case UiColorToken.DangerInk:
+                    return _dangerInk;
+                case UiColorToken.DisabledFill:
+                    return _disabledFill;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(token), token, null);
             }

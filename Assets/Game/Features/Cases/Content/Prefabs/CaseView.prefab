@@ -155,7 +155,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.16470589, g: 0.18431373, b: 0.23921569, a: 1}
+  m_Color: {r: 0.14509805, g: 0.16470589, b: 0.21176471, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -461,16 +461,16 @@ MonoBehaviour:
   _name: {fileID: 8310990799427976387}
   _price: {fileID: 7334744943511214039}
   _frame: {fileID: 7216542292507108600}
-  _frameColor: {r: 0.16470589, g: 0.18431373, b: 0.23921569, a: 1}
+  _frameColor: {r: 0.14509805, g: 0.16470589, b: 0.21176471, a: 1}
   _frameHoverAlpha: 0.7
   _fallbackAccentColor: {r: 0.74509805, g: 0.78431374, b: 0.84313726, a: 1}
   _bottomGlow: {fileID: 2903802460392894248}
-  _bottomGlowAlpha: 0.05
-  _bottomGlowHoverAlpha: 0.11
+  _bottomGlowAlpha: 0.16
+  _bottomGlowHoverAlpha: 0.16
   _pedestal: {fileID: 5779157468659609484}
   _pedestalAlpha: 0.9
   _pedestalHalo: {fileID: 4837233807004456944}
-  _pedestalHaloAlpha: 0.15
+  _pedestalHaloAlpha: 0
 --- !u!222 &3336750425738105941
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -574,10 +574,11 @@ MonoBehaviour:
   _ease: 6
   _useColorLerp: 0
   _colorTarget: {fileID: 0}
-  _normalColor: {r: 0.16470589, g: 0.18431373, b: 0.23921569, a: 1}
+  _normalColor: {r: 0.14509805, g: 0.16470589, b: 0.21176471, a: 1}
   _hoverColor: {r: 1, g: 0.5411765, b: 0.12156863, a: 0.6}
   _disabledGroup: {fileID: 0}
   _disabledAlpha: 0.4
+  _disabledTints: []
 --- !u!1 &4390181057510306643
 GameObject:
   m_ObjectHideFlags: 0
@@ -1002,7 +1003,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.082, g: 0.094, b: 0.129, a: 1}
+  m_Color: {r: 0.07450981, g: 0.08627451, b: 0.11764706, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1125,7 +1126,7 @@ MonoBehaviour:
   _endColor: {r: 1, g: 1, b: 1, a: 0}
   _angle: 90
   _center: {x: 0.5, y: 0}
-  _radius: {x: 1.5, y: 0.8}
+  _radius: {x: 0.7, y: 0.372}
 --- !u!1 &8461862065670549401
 GameObject:
   m_ObjectHideFlags: 0

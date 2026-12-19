@@ -22,16 +22,16 @@ namespace Features.Cases.UI.Panels
         [SerializeField] private TMP_Text _name;
         [SerializeField] private TextedCurrencyView _price;
         [SerializeField] private Image _frame;
-        [SerializeField] private Color _frameColor = new Color32(0x2A, 0x2F, 0x3D, 0xFF);
+        [SerializeField] private Color _frameColor = new Color32(0x25, 0x2A, 0x36, 0xFF);
         [SerializeField, Range(0f, 1f)] private float _frameHoverAlpha = 0.7f;
         [SerializeField] private Color _fallbackAccentColor = new Color32(0xBE, 0xC8, 0xD7, 0xFF);
         [SerializeField] private Image _bottomGlow;
-        [SerializeField, Range(0f, 1f)] private float _bottomGlowAlpha = 0.05f;
-        [SerializeField, Range(0f, 1f)] private float _bottomGlowHoverAlpha = 0.11f;
+        [SerializeField, Range(0f, 1f)] private float _bottomGlowAlpha = 0.16f;
+        [SerializeField, Range(0f, 1f)] private float _bottomGlowHoverAlpha = 0.16f;
         [SerializeField] private Image _pedestal;
         [SerializeField, Range(0f, 1f)] private float _pedestalAlpha = 0.9f;
         [SerializeField] private Image _pedestalHalo;
-        [SerializeField, Range(0f, 1f)] private float _pedestalHaloAlpha = 0.15f;
+        [SerializeField, Range(0f, 1f)] private float _pedestalHaloAlpha = 0f;
 
         private Color _accentColor;
         private bool _hasData;

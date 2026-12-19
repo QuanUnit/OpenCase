@@ -14,5 +14,11 @@ namespace Shared.UI.Theme
         Danger = 9,
         Overlay = 10,
         Scrim = 11,
+        StrokeStrong = 12,
+        TextFaint = 13,
+        AccentInk = 14,
+        SuccessInk = 15,
+        DangerInk = 16,
+        DisabledFill = 17,
     }
 }

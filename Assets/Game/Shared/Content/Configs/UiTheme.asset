@@ -12,17 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1531a185be3e4b07a7ef38340f208c6, type: 3}
   m_Name: UiTheme
   m_EditorClassIdentifier: Shared::Shared.UI.Theme.UiTheme
-  _background: {r: 0.043137256, g: 0.050980393, b: 0.07058824, a: 1}
-  _surface: {r: 0.08235294, g: 0.09411765, b: 0.12941177, a: 1}
-  _surfaceRaised: {r: 0.11372549, g: 0.12941177, b: 0.17254902, a: 1}
-  _stroke: {r: 0.16470589, g: 0.18431373, b: 0.23921569, a: 1}
+  _background: {r: 0.039215688, g: 0.047058824, b: 0.06666667, a: 1}
+  _surface: {r: 0.07450981, g: 0.08627451, b: 0.11764706, a: 1}
+  _surfaceRaised: {r: 0.105882354, g: 0.12156863, b: 0.16470589, a: 1}
+  _stroke: {r: 0.14509805, g: 0.16470589, b: 0.21176471, a: 1}
+  _strokeStrong: {r: 0.2, g: 0.22352941, b: 0.28235295, a: 1}
   _textPrimary: {r: 0.9490196, g: 0.95686275, b: 0.972549, a: 1}
-  _textMuted: {r: 0.5411765, g: 0.5764706, b: 0.6509804, a: 1}
+  _textMuted: {r: 0.54509807, g: 0.5764706, b: 0.64705884, a: 1}
+  _textFaint: {r: 0.35686275, g: 0.38431373, b: 0.4509804, a: 1}
   _accent: {r: 1, g: 0.5411765, b: 0.12156863, a: 1}
   _accentLight: {r: 1, g: 0.70980394, b: 0.2784314, a: 1}
-  _success: {r: 0.23921569, g: 0.8627451, b: 0.5176471, a: 1}
-  _danger: {r: 1, g: 0.3019608, b: 0.36862746, a: 1}
-  _overlay: {r: 0, g: 0, b: 0, a: 0.85}
+  _accentInk: {r: 0.078431375, g: 0.039215688, b: 0.007843138, a: 1}
+  _success: {r: 0.2, g: 0.76862746, b: 0.47843137, a: 1}
+  _successInk: {r: 0.015686275, g: 0.09019608, b: 0.047058824, a: 1}
+  _danger: {r: 0.9411765, g: 0.28235295, b: 0.3529412, a: 1}
+  _dangerInk: {r: 0.101960786, g: 0.019607844, b: 0.03137255, a: 1}
+  _disabledFill: {r: 0.105882354, g: 0.12156863, b: 0.16470589, a: 1}
+  _overlay: {r: 0.015686275, g: 0.019607844, b: 0.03137255, a: 0.81960785}
   _scrim: {r: 0, g: 0, b: 0, a: 0.35}
   _statTrak: {r: 0.8117647, g: 0.41568628, b: 0.19607843, a: 1}
   _souvenir: {r: 1, g: 0.84313726, b: 0, a: 1}
@@ -64,5 +70,5 @@ MonoBehaviour:
   _counterDuration: 0.4
   _winPunchScale: 1.12
   _winPunchDuration: 0.35
-  _screenFlashAlpha: 0.025
+  _screenFlashAlpha: 0.14
   _screenFlashDuration: 0.4

@@ -166,7 +166,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6366069398999238699, guid: a1a17ae2311a4422a860fb9df615b0cc, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 20
+      value: 16
       objectReference: {fileID: 0}
     - target: {fileID: 6366069398999238699, guid: a1a17ae2311a4422a860fb9df615b0cc, type: 3}
       propertyPath: m_AnchoredPosition.y

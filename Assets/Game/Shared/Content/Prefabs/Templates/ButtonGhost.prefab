@@ -62,7 +62,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.16470589, g: 0.18431373, b: 0.23921569, a: 1}
+  m_Color: {r: 0.2, g: 0.22352941, b: 0.28235295, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -260,10 +260,11 @@ MonoBehaviour:
   _ease: 6
   _useColorLerp: 1
   _colorTarget: {fileID: 8568938647341092342}
-  _normalColor: {r: 0.16470589, g: 0.18431373, b: 0.23921569, a: 1}
+  _normalColor: {r: 0.2, g: 0.22352941, b: 0.28235295, a: 1}
   _hoverColor: {r: 1, g: 0.5411765, b: 0.12156863, a: 0.6}
   _disabledGroup: {fileID: 9099054987824212526}
   _disabledAlpha: 0.4
+  _disabledTints: []
 --- !u!1 &4622656856563462443
 GameObject:
   m_ObjectHideFlags: 0

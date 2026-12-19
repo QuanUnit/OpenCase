@@ -319,7 +319,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.11372549, g: 0.12941177, b: 0.17254902, a: 1}
+  m_Color: {r: 0.105882354, g: 0.12156863, b: 0.16470589, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -442,7 +442,7 @@ MonoBehaviour:
   _label: {fileID: 4634799102087881905}
   _dot: {fileID: 4382220287535774311}
   _check: {fileID: 8156038519613356457}
-  _normalLabelColor: {r: 0.5411765, g: 0.5764706, b: 0.6509804, a: 1}
+  _normalLabelColor: {r: 0.54509807, g: 0.5764706, b: 0.64705884, a: 1}
   _checkedLabelColor: {r: 0.9490196, g: 0.95686275, b: 0.972549, a: 1}
 --- !u!1 &8156038519613356457
 GameObject:

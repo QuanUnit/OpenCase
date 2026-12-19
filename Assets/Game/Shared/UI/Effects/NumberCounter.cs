@@ -16,8 +16,8 @@ namespace Shared.UI.Effects
         [SerializeField] private float _duration = 0.4f;
         [SerializeField] private Ease _ease = Ease.OutCubic;
         [SerializeField] private bool _flash = true;
-        [SerializeField] private Color _increaseColor = new Color32(0x3D, 0xDC, 0x84, 0xFF);
-        [SerializeField] private Color _decreaseColor = new Color32(0xFF, 0x4D, 0x5E, 0xFF);
+        [SerializeField] private Color _increaseColor = new Color32(0x33, 0xC4, 0x7A, 0xFF);
+        [SerializeField] private Color _decreaseColor = new Color32(0xF0, 0x48, 0x5A, 0xFF);
         [SerializeField] private float _flashInDuration = 0.08f;
         [SerializeField] private float _flashOutDuration = 0.4f;
         [SerializeField] private float _changeTolerance = 0.0001f;

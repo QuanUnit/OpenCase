@@ -237,7 +237,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1267080123367062318, guid: a1a17ae2311a4422a860fb9df615b0cc, type: 3}
       propertyPath: _innerLightAlpha
-      value: 0.11
+      value: 0.29
       objectReference: {fileID: 0}
     - target: {fileID: 2525463138667805107, guid: a1a17ae2311a4422a860fb9df615b0cc, type: 3}
       propertyPath: m_fontSize
@@ -495,7 +495,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6865992667109193617}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3e352acbb4cca446e8755f66926bd58e, type: 3}
   m_Name: 

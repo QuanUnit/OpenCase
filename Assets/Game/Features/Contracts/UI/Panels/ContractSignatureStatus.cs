@@ -11,13 +11,13 @@ namespace Features.Contracts.UI.Panels
         [SerializeField] private GameObject _hint;
         [SerializeField] private RectTransform _inkFill;
         [SerializeField] private Image _inkFillImage;
-        [SerializeField] private Color _inkFillColor = new Color(1f, 0.541f, 0.122f);
-        [SerializeField] private Color _inkFillReadyColor = new Color(0.239f, 0.863f, 0.518f);
+        [SerializeField] private Color _inkFillColor = new Color32(0xFF, 0x8A, 0x1F, 0xFF);
+        [SerializeField] private Color _inkFillReadyColor = new Color32(0x33, 0xC4, 0x7A, 0xFF);
         [SerializeField] private TMP_Text _label;
         [SerializeField] private string _labelText = "SIGN TO CONFIRM";
         [SerializeField] private string _labelReadyText = "READY";
-        [SerializeField] private Color _labelColor = new Color(0.541f, 0.576f, 0.651f);
-        [SerializeField] private Color _labelReadyColor = new Color(0.239f, 0.863f, 0.518f);
+        [SerializeField] private Color _labelColor = new Color32(0x8B, 0x93, 0xA5, 0xFF);
+        [SerializeField] private Color _labelReadyColor = new Color32(0x33, 0xC4, 0x7A, 0xFF);
         [SerializeField] private CanvasGroup _stamp;
         [SerializeField] private float _stampStartScale = 1.8f;
         [SerializeField] private float _stampDuration = 0.25f;
