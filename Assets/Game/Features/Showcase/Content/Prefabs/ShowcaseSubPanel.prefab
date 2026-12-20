@@ -1257,7 +1257,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "3 / 4 SLOTS \xB7 TAP A CASE"
+  m_text: "3 / 4 SLOTS \xB7 TAP A SLOT"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22d6e047d70d24424871ac6a5d32af34, type: 2}
   m_sharedMaterial: {fileID: -1422067036439067368, guid: 22d6e047d70d24424871ac6a5d32af34, type: 2}
@@ -4631,7 +4631,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Features.Showcase::Features.Showcase.UI.Panels.ShowcasePickerPopup
   _skinPicker: {fileID: 3985715993469881325}
   _titleText: {fileID: 8934183841328943513}
-  _caseText: {fileID: 7430520764930081907}
+  _slotText: {fileID: 7430520764930081907}
   _slotView: {fileID: 1749435457601713957}
   _incomeText: {fileID: 400168608423189247}
   _confirmButton: {fileID: 1945327834903562046}
@@ -4640,8 +4640,8 @@ MonoBehaviour:
   _closeButton: {fileID: 796843377787967493}
   _swapTitleText: SWAP SKIN
   _placeTitleText: PLACE A SKIN
-  _filledCaseFormat: "CASE {0} \xB7 IN IT NOW"
-  _emptyCaseFormat: "CASE {0} \xB7 EMPTY"
+  _filledSlotFormat: "SLOT {0} \xB7 IN IT NOW"
+  _emptySlotFormat: "SLOT {0} \xB7 EMPTY"
   _swapButtonText: SWAP
   _placeButtonText: PLACE
   _incomeChangeFormat: "+{0} \u2192 +{1} / h"
@@ -5458,7 +5458,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Features.Showcase::Features.Showcase.UI.Panels.ShowcaseSubPanel
   _slotsCountText: {fileID: 1657669537915662412}
-  _slotsCountFormat: "{0} / {1} FILLED \xB7 {1} / {2} CASES"
+  _slotsCountFormat: "{0} / {1} FILLED \xB7 {1} / {2} SLOTS"
   _slotsScroll: {fileID: 7908216685571469932}
   _slotsRoot: {fileID: 472019860933658606}
   _slotsInactiveRoot: {fileID: 8877326783323195920}
@@ -8853,7 +8853,7 @@ GameObject:
   - component: {fileID: 7430520764930081907}
   - component: {fileID: 544761910754972708}
   m_Layer: 5
-  m_Name: Case
+  m_Name: Slot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8906,7 +8906,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "CASE 3 \xB7 IN IT NOW"
+  m_text: "SLOT 3 \xB7 IN IT NOW"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22d6e047d70d24424871ac6a5d32af34, type: 2}
   m_sharedMaterial: {fileID: -1422067036439067368, guid: 22d6e047d70d24424871ac6a5d32af34, type: 2}

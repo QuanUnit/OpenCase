@@ -19,7 +19,7 @@ namespace Features.Showcase.UI.Panels
 
         [SerializeField] private SkinPicker _skinPicker;
         [SerializeField] private TMP_Text _titleText;
-        [SerializeField] private TMP_Text _caseText;
+        [SerializeField] private TMP_Text _slotText;
         [SerializeField] private ShowcaseSlotView _slotView;
         [SerializeField] private TMP_Text _incomeText;
         [SerializeField] private Button _confirmButton;
@@ -28,8 +28,8 @@ namespace Features.Showcase.UI.Panels
         [SerializeField] private Button _closeButton;
         [SerializeField] private string _swapTitleText = "SWAP SKIN";
         [SerializeField] private string _placeTitleText = "PLACE A SKIN";
-        [SerializeField] private string _filledCaseFormat = "CASE {0} · IN IT NOW";
-        [SerializeField] private string _emptyCaseFormat = "CASE {0} · EMPTY";
+        [SerializeField] private string _filledSlotFormat = "SLOT {0} · IN IT NOW";
+        [SerializeField] private string _emptySlotFormat = "SLOT {0} · EMPTY";
         [SerializeField] private string _swapButtonText = "SWAP";
         [SerializeField] private string _placeButtonText = "PLACE";
         [SerializeField] private string _incomeChangeFormat = "+{0} → +{1} / h";
@@ -45,7 +45,7 @@ namespace Features.Showcase.UI.Panels
         public void ShowFilled(int slotNumber, SkinCardData data, float incomePerHour)
         {
             _titleText.text = _swapTitleText;
-            _caseText.text = string.Format(_filledCaseFormat, slotNumber);
+            _slotText.text = string.Format(_filledSlotFormat, slotNumber);
             _confirmButtonText.text = _swapButtonText;
             _removeButton.gameObject.SetActive(true);
 
@@ -59,7 +59,7 @@ namespace Features.Showcase.UI.Panels
         public void ShowEmpty(int slotNumber)
         {
             _titleText.text = _placeTitleText;
-            _caseText.text = string.Format(_emptyCaseFormat, slotNumber);
+            _slotText.text = string.Format(_emptySlotFormat, slotNumber);
             _confirmButtonText.text = _placeButtonText;
             _removeButton.gameObject.SetActive(false);
 

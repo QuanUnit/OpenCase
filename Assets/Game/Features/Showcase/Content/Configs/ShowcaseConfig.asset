@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab2fb7152d1ac47cb8534c4dee6bd267, type: 3}
   m_Name: ShowcaseConfig
   m_EditorClassIdentifier: Features.Showcase::Features.Showcase.Configs.ShowcaseConfig
-  _incomeRatePerHour: 0.01
+  _incomeRatePerHour: 0.03
   _accrualIntervalSeconds: 1
   _startSlotsCount: 2
   _slotPrices:

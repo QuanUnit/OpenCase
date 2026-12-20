@@ -719,7 +719,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "NEW CASE \xB7 7 / 20"
+  m_text: "NEW SLOT \xB7 7 / 20"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22d6e047d70d24424871ac6a5d32af34, type: 2}
   m_sharedMaterial: {fileID: -1422067036439067368, guid: 22d6e047d70d24424871ac6a5d32af34, type: 2}
@@ -1823,7 +1823,7 @@ MonoBehaviour:
   _buyRoot: {fileID: 3686829722852432379}
   _buyTitleText: {fileID: 107059118476302026}
   _buyPriceText: {fileID: 4486060708041295471}
-  _buyTitleFormat: "NEW CASE \xB7 {0} / {1}"
+  _buyTitleFormat: "NEW SLOT \xB7 {0} / {1}"
 --- !u!114 &786963991923674145
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2056,8 +2056,32 @@ PrefabInstance:
     m_TransformParent: {fileID: 6640324180618491720}
     m_Modifications:
     - target: {fileID: 3031129061179432170, guid: 91ddc714cb9234c4cbec4332e48065aa, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3031129061179432170, guid: 91ddc714cb9234c4cbec4332e48065aa, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3031129061179432170, guid: 91ddc714cb9234c4cbec4332e48065aa, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3031129061179432170, guid: 91ddc714cb9234c4cbec4332e48065aa, type: 3}
       propertyPath: m_SizeDelta.x
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3725678405754317621, guid: 91ddc714cb9234c4cbec4332e48065aa, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3725678405754317621, guid: 91ddc714cb9234c4cbec4332e48065aa, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3725678405754317621, guid: 91ddc714cb9234c4cbec4332e48065aa, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 3725678405754317621, guid: 91ddc714cb9234c4cbec4332e48065aa, type: 3}
       propertyPath: m_SizeDelta.x
@@ -2149,6 +2173,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6859825628518807281, guid: 91ddc714cb9234c4cbec4332e48065aa, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8008559114827255714, guid: 91ddc714cb9234c4cbec4332e48065aa, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

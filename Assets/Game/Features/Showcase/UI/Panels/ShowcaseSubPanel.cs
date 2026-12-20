@@ -29,7 +29,7 @@ namespace Features.Showcase.UI.Panels
 
         [Header("Header")]
         [SerializeField] private TMP_Text _slotsCountText;
-        [SerializeField] private string _slotsCountFormat = "{0} / {1} FILLED · {1} / {2} CASES";
+        [SerializeField] private string _slotsCountFormat = "{0} / {1} FILLED · {1} / {2} SLOTS";
 
         [Header("Slots")]
         [SerializeField] private ScrollRect _slotsScroll;

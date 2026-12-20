@@ -21,7 +21,7 @@ namespace Features.Showcase.Configs
         public string PickerIncomeFormat => _pickerIncomeFormat;
 
         [Header("Income")]
-        [SerializeField, Min(0f)] private float _incomeRatePerHour = 0.01f;
+        [SerializeField, Min(0f)] private float _incomeRatePerHour = 0.03f;
         [SerializeField, Min(0.1f)] private float _accrualIntervalSeconds = 1f;
 
         [Header("Slots")]

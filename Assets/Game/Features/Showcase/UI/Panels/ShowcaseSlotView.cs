@@ -30,7 +30,7 @@ namespace Features.Showcase.UI.Panels
         [SerializeField] private GameObject _buyRoot;
         [SerializeField] private TMP_Text _buyTitleText;
         [SerializeField] private TMP_Text _buyPriceText;
-        [SerializeField] private string _buyTitleFormat = "NEW CASE · {0} / {1}";
+        [SerializeField] private string _buyTitleFormat = "NEW SLOT · {0} / {1}";
 
         private void OnEnable()
         {
