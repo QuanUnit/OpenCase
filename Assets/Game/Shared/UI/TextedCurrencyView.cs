@@ -14,6 +14,11 @@ namespace Shared.UI
             _text.text = NumberCounterFormatter.FormatMoney(price);
         }
 
+        public void SetView(float price, string format)
+        {
+            _text.text = string.Format(format, NumberCounterFormatter.FormatMoney(price));
+        }
+
 #if UNITY_EDITOR
 
         private void OnValidate()

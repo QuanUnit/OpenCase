@@ -1,4 +1,5 @@
 using Features.Inventory.Services;
+using Features.Showcase.Services;
 using Features.Wallet.Configs;
 using Features.Wallet.Services;
 using QCore.StateMachine.States;
@@ -11,12 +12,14 @@ namespace Kernel.Flow.States
         private readonly SoftCurrencyWalletConfig _softCurrencyWalletConfig;
         private readonly IWallet<Money> _wallet;
         private readonly IInventoryService _inventoryService;
+        private readonly IShowcaseService _showcaseService;
 
-        public SettingPersistentWithoutSaveState(SoftCurrencyWalletConfig softCurrencyWalletConfig, IWallet<Money> wallet, IInventoryService inventoryService)
+        public SettingPersistentWithoutSaveState(SoftCurrencyWalletConfig softCurrencyWalletConfig, IWallet<Money> wallet, IInventoryService inventoryService, IShowcaseService showcaseService)
         {
             _softCurrencyWalletConfig = softCurrencyWalletConfig;
             _wallet = wallet;
             _inventoryService = inventoryService;
+            _showcaseService = showcaseService;
         }
 
         public override void Enter()
@@ -30,6 +33,7 @@ namespace Kernel.Flow.States
         {
             ResetBalance();
             ClearInventory();
+            _showcaseService.Reset();
         }
 
         private void ResetBalance()

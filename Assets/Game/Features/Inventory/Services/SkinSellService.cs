@@ -10,11 +10,13 @@ namespace Features.Inventory.Services
     {
         private readonly IInventoryService _inventoryService;
         private readonly IWallet<Money> _wallet;
+        private readonly ISkinLockService _skinLockService;
 
-        public SkinSellService(IInventoryService inventoryService, IWallet<Money> wallet)
+        public SkinSellService(IInventoryService inventoryService, IWallet<Money> wallet, ISkinLockService skinLockService)
         {
             _inventoryService = inventoryService;
             _wallet = wallet;
+            _skinLockService = skinLockService;
         }
 
         public Money GetSellPrice(Skin skin)
@@ -29,15 +31,17 @@ namespace Features.Inventory.Services
 
         public bool CanSell(Skin skin)
         {
-            return _inventoryService.TryGet(skin.Id, out _);
+            return _inventoryService.TryGet(skin.Id, out _) == true && _skinLockService.IsLocked(skin.Id) == false;
         }
 
         public Money Sell(Skin skin)
         {
-            if (_inventoryService.Remove(skin) == false)
+            if (CanSell(skin) == false)
             {
                 return default(Money);
             }
+
+            _inventoryService.Remove(skin);
 
             var amount = GetSellPrice(skin);
 
@@ -48,7 +52,8 @@ namespace Features.Inventory.Services
 
         public Money SellAll(IReadOnlyList<Skin> skins)
         {
-            var soldSkins = _inventoryService.RemoveRange(skins);
+            var sellableSkins = skins.Where(CanSell).ToList();
+            var soldSkins = _inventoryService.RemoveRange(sellableSkins);
 
             var amount = GetSellPrice(soldSkins);
 

@@ -12,6 +12,38 @@ namespace Shared.Editor.Tests.EditMode
         private static readonly Vector2 FrameSize = new Vector2(64f, 64f);
 
         [Test]
+        public void GlassGlareAlpha_InsideFirstBand_IsOne()
+        {
+            var result = UiSpritePainter.GlassGlareAlpha(new Vector2(0.1f, 1f), 0.5f, 0.04f, 0.16f, 0.34f, 0.4f, 0.5f, 0.01f);
+
+            Assert.AreEqual(1f, result, Tolerance);
+        }
+
+        [Test]
+        public void GlassGlareAlpha_BetweenBands_IsZero()
+        {
+            var result = UiSpritePainter.GlassGlareAlpha(new Vector2(0.25f, 1f), 0.5f, 0.04f, 0.16f, 0.34f, 0.4f, 0.5f, 0.01f);
+
+            Assert.AreEqual(0f, result, Tolerance);
+        }
+
+        [Test]
+        public void GlassGlareAlpha_InsideSecondBand_IsSecondStrength()
+        {
+            var result = UiSpritePainter.GlassGlareAlpha(new Vector2(0.37f, 1f), 0.5f, 0.04f, 0.16f, 0.34f, 0.4f, 0.5f, 0.01f);
+
+            Assert.AreEqual(0.5f, result, Tolerance);
+        }
+
+        [Test]
+        public void GlassGlareAlpha_LowerRowsShiftBandsLeft()
+        {
+            var result = UiSpritePainter.GlassGlareAlpha(new Vector2(0f, 0.5f), 0.5f, 0.04f, 0.16f, 0.34f, 0.4f, 0.5f, 0.01f);
+
+            Assert.AreEqual(0f, result, Tolerance);
+        }
+
+        [Test]
         public void RingAlpha_InsideThickness_IsOne()
         {
             var result = UiSpritePainter.RingAlpha(new Vector2(1.5f, 32f), FrameSize, 16f, 3f);

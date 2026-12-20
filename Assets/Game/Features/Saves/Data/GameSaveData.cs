@@ -8,5 +8,6 @@ namespace Features.Saves.Data
         public int Version;
         public WalletSaveData Wallet;
         public InventorySaveData Inventory;
+        public ShowcaseSaveData Showcase;
     }
 }

@@ -95,6 +95,20 @@ namespace Shared.Editor.UI
             return across * along * entry;
         }
 
+        public static float GlassGlareAlpha(Vector2 uv, float slope, float firstStart, float firstEnd, float secondStart, float secondEnd, float secondStrength, float softness)
+        {
+            var progress = uv.x + (1f - uv.y) * slope;
+            var first = BandAlpha(progress, firstStart, firstEnd, softness);
+            var second = BandAlpha(progress, secondStart, secondEnd, softness) * secondStrength;
+
+            return Mathf.Max(first, second);
+        }
+
+        private static float BandAlpha(float progress, float start, float end, float softness)
+        {
+            return SmootherStep(start - softness, start + softness, progress) * (1f - SmootherStep(end - softness, end + softness, progress));
+        }
+
         public static float RaysAlpha(Vector2 offset, float outerRadius, int rayCount, float rayFraction, float innerFadeStart, float outerFadeEnd, float edgeSoftnessDegrees)
         {
             var radius = offset.magnitude;

@@ -8,6 +8,7 @@
         "Features.Wallet",
         "Features.Inventory",
         "Features.Skins",
+        "Features.Showcase",
         "Zenject",
         "UniTask",
         "QCore.UI",

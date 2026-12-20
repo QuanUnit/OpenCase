@@ -29,13 +29,14 @@ namespace Features.Contracts.UI.Presenters
         private readonly ContractConfig _contractConfig;
         private readonly ISkinCardDataFactory _skinCardDataFactory;
         private readonly IUIPanelsService _panelsService;
+        private readonly ISkinLockService _skinLockService;
 
         private readonly List<Skin> _inputs = new List<Skin>();
         private bool _isExecuting;
         private CancellationTokenSource _executeCancellation;
         private SkinPickerController _skinPicker;
 
-        public ContractSubPanelPresenter(IContractService contractService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ContractConfig contractConfig, ISkinCardDataFactory skinCardDataFactory, IUIPanelsService panelsService)
+        public ContractSubPanelPresenter(IContractService contractService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ContractConfig contractConfig, ISkinCardDataFactory skinCardDataFactory, IUIPanelsService panelsService, ISkinLockService skinLockService)
         {
             _contractService = contractService;
             _inventoryService = inventoryService;
@@ -43,6 +44,7 @@ namespace Features.Contracts.UI.Presenters
             _contractConfig = contractConfig;
             _skinCardDataFactory = skinCardDataFactory;
             _panelsService = panelsService;
+            _skinLockService = skinLockService;
         }
 
         protected override void StartPresentingInternal()
@@ -61,6 +63,7 @@ namespace Features.Contracts.UI.Presenters
             Panel.SignatureCoverageChanged += SignatureCoverageChangeHandle;
 
             _inventoryService.Changed += InventoryChangeHandle;
+            _skinLockService.Changed += SkinLockChangeHandle;
 
             Panel.HideSignature();
             Panel.SetInputBlocked(false);
@@ -224,7 +227,9 @@ namespace Features.Contracts.UI.Presenters
 
         private void RefreshSkins()
         {
-            var skins = _inventoryService.AllSkins.Where(skin => _inputs.Exists(input => input.Id == skin.Id) == false);
+            var skins = _inventoryService.AllSkins
+                .Where(skin => _inputs.Exists(input => input.Id == skin.Id) == false)
+                .Where(skin => _skinLockService.IsLocked(skin.Id) == false);
 
             _skinPicker.SetSkins(skins);
         }
@@ -246,6 +251,19 @@ namespace Features.Contracts.UI.Presenters
             {
                 _inputs.RemoveAll(input => input.Id == skin.Id);
             }
+
+            Refresh();
+        }
+
+        private void SkinLockChangeHandle()
+        {
+            if (_isExecuting == true)
+            {
+                RefreshSkins();
+                return;
+            }
+
+            _inputs.RemoveAll(input => _skinLockService.IsLocked(input.Id) == true);
 
             Refresh();
         }
@@ -276,6 +294,7 @@ namespace Features.Contracts.UI.Presenters
             Panel.SignatureCoverageChanged -= SignatureCoverageChangeHandle;
 
             _inventoryService.Changed -= InventoryChangeHandle;
+            _skinLockService.Changed -= SkinLockChangeHandle;
 
             Panel.HideSignature();
             Panel.SetInputBlocked(false);

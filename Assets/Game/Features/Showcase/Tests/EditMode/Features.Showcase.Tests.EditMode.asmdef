@@ -1,0 +1,30 @@
+{
+    "name": "Features.Showcase.Tests.EditMode",
+    "rootNamespace": "Features.Showcase.Tests.EditMode",
+    "references": [
+        "Features.Showcase",
+        "Features.Inventory",
+        "Features.Wallet",
+        "Features.Skins",
+        "Shared",
+        "Shared.Tests.EditMode",
+        "QCore.Tools",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

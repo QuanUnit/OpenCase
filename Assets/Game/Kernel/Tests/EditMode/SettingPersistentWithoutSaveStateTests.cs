@@ -19,7 +19,7 @@ namespace Kernel.Tests.EditMode
             var config = new SoftCurrencyWalletConfigBuilder().WithDefaultValue(DefaultValue).Build();
             var wallet = new SoftCurrencyWallet();
             var inventory = new InventoryService();
-            var state = new SettingPersistentWithoutSaveState(config, wallet, inventory);
+            var state = new SettingPersistentWithoutSaveState(config, wallet, inventory, new FakeShowcaseService());
 
             state.Apply();
 
@@ -35,12 +35,26 @@ namespace Kernel.Tests.EditMode
             var inventory = new InventoryService();
             inventory.Add(CreateSkin());
             inventory.Add(CreateSkin());
-            var state = new SettingPersistentWithoutSaveState(config, wallet, inventory);
+            var state = new SettingPersistentWithoutSaveState(config, wallet, inventory, new FakeShowcaseService());
 
             state.Apply();
 
             Assert.AreEqual(MoneyMath.FromUnits(DefaultValue), wallet.Current);
             Assert.AreEqual(0, inventory.AllSkins.Count());
+        }
+
+        [Test]
+        public void Apply_ShowcaseHasState_ResetsShowcase()
+        {
+            var config = new SoftCurrencyWalletConfigBuilder().WithDefaultValue(DefaultValue).Build();
+            var wallet = new SoftCurrencyWallet();
+            var inventory = new InventoryService();
+            var showcase = new FakeShowcaseService();
+            var state = new SettingPersistentWithoutSaveState(config, wallet, inventory, showcase);
+
+            state.Apply();
+
+            Assert.AreEqual(1, showcase.ResetCalls);
         }
 
         private Skin CreateSkin()

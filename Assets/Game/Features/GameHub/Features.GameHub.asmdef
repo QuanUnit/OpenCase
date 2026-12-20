@@ -8,6 +8,7 @@
         "Features.Inventory",
         "Features.OthersDrop",
         "Features.Settings",
+        "Features.Showcase",
         "Features.Wallet",
         "Features.Upgrade",
         "Shared",

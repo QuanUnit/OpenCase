@@ -6,7 +6,10 @@
         "Features.Wallet",
         "Features.Inventory",
         "Features.Skins",
+        "Features.Showcase",
+        "Features.Showcase.Tests.EditMode",
         "Shared",
+        "Shared.Tests.EditMode",
         "UniTask",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
@@ -19,7 +22,8 @@
     "overrideReferences": true,
     "precompiledReferences": [
         "nunit.framework.dll",
-        "Newtonsoft.Json.dll"
+        "Newtonsoft.Json.dll",
+        "Zenject-usage.dll"
     ],
     "autoReferenced": false,
     "defineConstraints": [

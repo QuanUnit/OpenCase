@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Features.OthersDrop.UI.Panels;
 using Features.GameHub.UI.Panels;
 using Features.Settings.UI.Panels;
+using Features.Showcase.Services;
 using QCore.UISystem.Panels;
 using QCore.UISystem.Presenters;
 using QCore.UISystem.Services;
@@ -17,15 +18,17 @@ namespace Features.GameHub.UI.Presenters
         private readonly IUIPanelsService _panelsService;
         private readonly IWallet<Money> _wallet;
         private readonly ISaveCheckpoint _saveCheckpoint;
-        
+        private readonly IShowcaseService _showcaseService;
+
         private Dictionary<GameHubTab, Func<Panel>> _tabPanelGetters;
         private Panel _openedChildPanel;
 
-        public GameHubPanelPresenter(IUIPanelsService panelsService, IWallet<Money> wallet, ISaveCheckpoint saveCheckpoint)
+        public GameHubPanelPresenter(IUIPanelsService panelsService, IWallet<Money> wallet, ISaveCheckpoint saveCheckpoint, IShowcaseService showcaseService)
         {
             _panelsService = panelsService;
             _wallet = wallet;
             _saveCheckpoint = saveCheckpoint;
+            _showcaseService = showcaseService;
         }
         
         protected override void StartPresentingInternal()
@@ -37,14 +40,18 @@ namespace Features.GameHub.UI.Presenters
                 { GameHubTab.Earn, () => Panel.ClickerSubPanel },
                 { GameHubTab.Upgrade, () => Panel.UpgradeSubPanel },
                 { GameHubTab.Contracts, () => Panel.ContractSubPanel },
+                { GameHubTab.Showcase, () => Panel.ShowcaseSubPanel },
             };
 
             Panel.TabClicked += TabClickHandle;
             Panel.ProfileClicked += ProfileClickHandle;
 
             _wallet.Changed += WalletChangeHandle;
+            _showcaseService.BankChanged += ShowcaseBankChangeHandle;
+            _showcaseService.SlotsChanged += ShowcaseSlotsChangeHandle;
             
             Panel.SetSoftCurrency(_wallet.Current.ToUnits());
+            RefreshShowcaseBadge();
 
             _panelsService.Open(() => Panel.OthersDropBar);
 
@@ -54,6 +61,21 @@ namespace Features.GameHub.UI.Presenters
         private void WalletChangeHandle(IWallet<Money> sender, Money delta, Money current)
         {
             Panel.SetSoftCurrency(current.ToUnits());
+        }
+
+        private void ShowcaseBankChangeHandle()
+        {
+            RefreshShowcaseBadge();
+        }
+
+        private void ShowcaseSlotsChangeHandle()
+        {
+            RefreshShowcaseBadge();
+        }
+
+        private void RefreshShowcaseBadge()
+        {
+            Panel.SetShowcaseBadge(_showcaseService.IsBankBadgeVisible);
         }
 
         private void TabClickHandle(GameHubTab tab)
@@ -93,6 +115,8 @@ namespace Features.GameHub.UI.Presenters
             Panel.TabClicked -= TabClickHandle;
             Panel.ProfileClicked -= ProfileClickHandle;
             _wallet.Changed -= WalletChangeHandle;
+            _showcaseService.BankChanged -= ShowcaseBankChangeHandle;
+            _showcaseService.SlotsChanged -= ShowcaseSlotsChangeHandle;
 
             CloseActiveChildPanel();
             

@@ -6,6 +6,7 @@ using Features.Contracts.UI.Panels;
 using Features.Inventory.UI.Panels;
 using Features.OthersDrop.UI.Panels;
 using Features.Settings.UI.Panels;
+using Features.Showcase.UI.Panels;
 using Features.Upgrade.UI.Panels;
 using QCore.UISystem.Panels;
 using UnityEngine;
@@ -23,6 +24,7 @@ namespace Features.GameHub.UI.Panels
         public ClickerSubPanel ClickerSubPanel => _clickerSubPanel;
         public UpgradeSubPanel UpgradeSubPanel => _upgradeSubPanel;
         public ContractSubPanel ContractSubPanel => _contractSubPanel;
+        public ShowcaseSubPanel ShowcaseSubPanel => _showcaseSubPanel;
         public OthersDropBar OthersDropBar => _othersDropBar;
         public SettingsPanel SettingsPanel => _settingsPanel;
         
@@ -32,6 +34,8 @@ namespace Features.GameHub.UI.Panels
         [SerializeField] private Button _earnButton;
         [SerializeField] private Button _upgradeButton;
         [SerializeField] private Button _contractsButton;
+        [SerializeField] private Button _showcaseButton;
+        [SerializeField] private GameObject _showcaseBadge;
         [SerializeField] private Button _profileButton;
         [SerializeField] private TabIndicator _tabIndicator;
         
@@ -41,6 +45,7 @@ namespace Features.GameHub.UI.Panels
         [SerializeField] private ClickerSubPanel _clickerSubPanel;
         [SerializeField] private UpgradeSubPanel _upgradeSubPanel;
         [SerializeField] private ContractSubPanel _contractSubPanel;
+        [SerializeField] private ShowcaseSubPanel _showcaseSubPanel;
 
         [Header("Popups")]
         [SerializeField] private SettingsPanel _settingsPanel;
@@ -57,12 +62,18 @@ namespace Features.GameHub.UI.Panels
             _earnButton.onClick.AddListener(EarnButtonClickHandle);
             _upgradeButton.onClick.AddListener(UpgradeButtonClickHandle);
             _contractsButton.onClick.AddListener(ContractsButtonClickHandle);
+            _showcaseButton.onClick.AddListener(ShowcaseButtonClickHandle);
             _profileButton.onClick.AddListener(ProfileButtonClickHandle);
         }
 
         public void SetSoftCurrency(float value)
         {
             _softCurrencyCounter.SetValue(value);
+        }
+
+        public void SetShowcaseBadge(bool isVisible)
+        {
+            _showcaseBadge.SetActive(isVisible);
         }
 
         public void SetActiveTab(GameHubTab tab)
@@ -104,6 +115,11 @@ namespace Features.GameHub.UI.Panels
             TabClicked?.Invoke(GameHubTab.Contracts);
         }
 
+        private void ShowcaseButtonClickHandle()
+        {
+            TabClicked?.Invoke(GameHubTab.Showcase);
+        }
+
         private void ProfileButtonClickHandle()
         {
             ProfileClicked?.Invoke();
@@ -116,6 +132,7 @@ namespace Features.GameHub.UI.Panels
             _earnButton.onClick.RemoveListener(EarnButtonClickHandle);
             _upgradeButton.onClick.RemoveListener(UpgradeButtonClickHandle);
             _contractsButton.onClick.RemoveListener(ContractsButtonClickHandle);
+            _showcaseButton.onClick.RemoveListener(ShowcaseButtonClickHandle);
             _profileButton.onClick.RemoveListener(ProfileButtonClickHandle);
         }
     }

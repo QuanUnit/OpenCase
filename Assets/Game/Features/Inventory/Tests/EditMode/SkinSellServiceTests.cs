@@ -14,6 +14,7 @@ namespace Features.Inventory.Tests.EditMode
     {
         private InventoryService _inventory;
         private SoftCurrencyWallet _wallet;
+        private SkinLockService _skinLockService;
         private SkinSellService _service;
 
         [SetUp]
@@ -21,7 +22,14 @@ namespace Features.Inventory.Tests.EditMode
         {
             _inventory = new InventoryService();
             _wallet = new SoftCurrencyWallet();
-            _service = new SkinSellService(_inventory, _wallet);
+            _skinLockService = new SkinLockService(_inventory);
+            _service = new SkinSellService(_inventory, _wallet, _skinLockService);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _skinLockService.Dispose();
         }
 
         private Skin CreateSkin(float price)
@@ -226,6 +234,47 @@ namespace Features.Inventory.Tests.EditMode
             Assert.AreEqual(1000, changes[0].Removed.Count);
             Assert.AreEqual(MoneyMath.FromUnits(1000f), amount);
             Assert.AreEqual(0, _inventory.Count);
+        }
+
+        [Test]
+        public void CanSell_LockedSkin_ReturnsFalse()
+        {
+            var skin = AddSkin(1f);
+            _skinLockService.Lock(skin.Id);
+
+            var canSell = _service.CanSell(skin);
+
+            Assert.IsTrue(canSell == false);
+        }
+
+        [Test]
+        public void Sell_LockedSkin_ReturnsZeroAndKeepsSkinAndBalance()
+        {
+            var skin = AddSkin(5f);
+            _skinLockService.Lock(skin.Id);
+
+            var amount = _service.Sell(skin);
+
+            Assert.AreEqual(default(Money), amount);
+            Assert.AreEqual(default(Money), _wallet.Current);
+            Assert.IsTrue(_inventory.TryGet(skin.Id, out _) == true);
+        }
+
+        [Test]
+        public void SellAll_MixedLockedAndFree_SellsOnlyFreeAndPaysTheirSum()
+        {
+            var locked = AddSkin(10f);
+            var firstFree = AddSkin(2f);
+            var secondFree = AddSkin(3f);
+            _skinLockService.Lock(locked.Id);
+
+            var amount = _service.SellAll(new List<Skin>() { locked, firstFree, secondFree });
+
+            Assert.AreEqual(new Money(500), amount);
+            Assert.AreEqual(new Money(500), _wallet.Current);
+            Assert.IsTrue(_inventory.TryGet(locked.Id, out _) == true);
+            Assert.IsTrue(_inventory.TryGet(firstFree.Id, out _) == false);
+            Assert.IsTrue(_inventory.TryGet(secondFree.Id, out _) == false);
         }
     }
 }

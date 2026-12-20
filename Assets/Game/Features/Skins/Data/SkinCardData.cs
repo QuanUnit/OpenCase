@@ -20,6 +20,7 @@ namespace Features.Skins.Data
         public readonly Money Price;
         public readonly bool IsStatTrak;
         public readonly bool IsSouvenir;
+        public readonly string PriceFormat;
 
         public SkinFinish Finish => SkinFinishRules.Resolve(IsStatTrak, IsSouvenir);
 
@@ -37,7 +38,8 @@ namespace Features.Skins.Data
             bool hasPrice,
             Money price,
             bool isStatTrak,
-            bool isSouvenir)
+            bool isSouvenir,
+            string priceFormat = null)
         {
             Config = config;
             Icon = icon;
@@ -53,6 +55,12 @@ namespace Features.Skins.Data
             Price = price;
             IsStatTrak = isStatTrak;
             IsSouvenir = isSouvenir;
+            PriceFormat = priceFormat;
+        }
+
+        public SkinCardData WithPrice(Money price, string priceFormat)
+        {
+            return new SkinCardData(Config, Icon, WeaponName, Name, WearName, HasFloat, FloatValue, Rarity, RarityVisual, Loudness, true, price, IsStatTrak, IsSouvenir, priceFormat);
         }
     }
 }

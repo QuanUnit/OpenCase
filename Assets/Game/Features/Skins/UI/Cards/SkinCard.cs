@@ -99,10 +99,18 @@ namespace Features.Skins.UI.Cards
             _priceRoot.SetActive(data.HasPrice);
             _priceRow.SetActive(data.HasPrice);
 
-            if (data.HasPrice == true)
+            if (data.HasPrice == false)
+            {
+                return;
+            }
+
+            if (string.IsNullOrEmpty(data.PriceFormat) == true)
             {
                 _price.SetView(data.Price.ToUnits());
+                return;
             }
+
+            _price.SetView(data.Price.ToUnits(), data.PriceFormat);
         }
 
         public void SetPrice(float price)

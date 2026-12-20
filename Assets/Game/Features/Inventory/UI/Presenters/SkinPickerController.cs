@@ -22,6 +22,8 @@ namespace Features.Inventory.UI.Presenters
         private readonly List<SkinCardState> _pageStates = new List<SkinCardState>();
 
         private Func<Skin, SkinCardState> _stateGetter;
+        private Func<Skin, SkinCardData> _cardDataGetter;
+        private Func<Skin, SkinPickerEntry> _entryGetter;
 
         public SkinPickerController(SkinPicker view, ISkinCardDataFactory cardDataFactory)
         {
@@ -29,6 +31,19 @@ namespace Features.Inventory.UI.Presenters
             _cardDataFactory = cardDataFactory;
 
             Model = new SkinPickerModel();
+            _cardDataGetter = _cardDataFactory.Create;
+            _entryGetter = _cardDataFactory.CreateEntry;
+        }
+
+        public void SetEntryGetter(Func<Skin, SkinPickerEntry> entryGetter)
+        {
+            _entryGetter = entryGetter;
+            _entriesCache.Clear();
+        }
+
+        public void SetCardDataGetter(Func<Skin, SkinCardData> cardDataGetter)
+        {
+            _cardDataGetter = cardDataGetter;
         }
 
         public void Start(Func<Skin, SkinCardState> stateGetter)
@@ -61,7 +76,7 @@ namespace Features.Inventory.UI.Presenters
 
                 if (isCached == false)
                 {
-                    entry = _cardDataFactory.CreateEntry(skin);
+                    entry = _entryGetter.Invoke(skin);
                     _entriesCache.Add(skin.Id, entry);
                 }
 
@@ -111,7 +126,7 @@ namespace Features.Inventory.UI.Presenters
             foreach (var entry in Model.CurrentPage)
             {
                 _pageIds.Add(entry.Skin.Id);
-                _pageData.Add(_cardDataFactory.Create(entry.Skin));
+                _pageData.Add(_cardDataGetter.Invoke(entry.Skin));
                 _pageStates.Add(_stateGetter.Invoke(entry.Skin));
             }
 

@@ -5,6 +5,7 @@
         "Features.Wallet",
         "Features.Inventory",
         "Features.Skins",
+        "Features.Showcase",
         "Shared",
         "Zenject",
         "UniTask"

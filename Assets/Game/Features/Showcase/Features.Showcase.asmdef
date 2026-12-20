@@ -1,0 +1,27 @@
+{
+    "name": "Features.Showcase",
+    "rootNamespace": "Features.Showcase",
+    "references": [
+        "Features.Skins",
+        "Features.Inventory",
+        "Features.Wallet",
+        "Shared",
+        "QCore.Tools",
+        "QCore.UI",
+        "Zenject",
+        "UniTask",
+        "UniTask.DOTween",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.Addressables"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

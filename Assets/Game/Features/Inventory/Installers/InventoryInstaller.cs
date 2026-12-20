@@ -1,3 +1,4 @@
+using System;
 using Features.Inventory.Configs;
 using Features.Inventory.Services;
 using Features.Inventory.UI.Panels;
@@ -17,6 +18,7 @@ namespace Features.Inventory.Installers
             Container.BindInstance(_skinRevealConfig).AsSingle();
 
             Container.Bind<IInventoryService>().To<InventoryService>().AsSingle();
+            Container.Bind(typeof(ISkinLockService), typeof(IDisposable)).To<SkinLockService>().AsSingle();
             Container.Bind<ISkinSellService>().To<SkinSellService>().AsSingle();
             Container.Bind<ISkinCardDataFactory>().To<SkinCardDataFactory>().AsSingle();
             Container.Bind<ISkinRevealNotifier>().To<SkinRevealNotifier>().AsSingle();

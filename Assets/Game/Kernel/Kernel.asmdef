@@ -11,6 +11,7 @@
         "Features.GameHub",
         "Features.Saves",
         "Features.Settings",
+        "Features.Showcase",
         "Shared",
         "QCore.StateMachine",
         "QCore.UI",

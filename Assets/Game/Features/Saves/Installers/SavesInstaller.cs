@@ -23,6 +23,7 @@ namespace Features.Saves.Installers
 
             Container.Bind(typeof(ISaveReader), typeof(ISaveWriter), typeof(IDisposable)).To<WalletSave>().AsSingle();
             Container.Bind(typeof(ISaveReader), typeof(ISaveWriter), typeof(IDisposable)).To<InventorySave>().AsSingle();
+            Container.Bind(typeof(ISaveReader), typeof(ISaveWriter), typeof(IDisposable)).To<ShowcaseSave>().AsSingle();
 
             Container.Bind<ISaveService>().To<SaveService>().AsSingle();
             Container.Bind<ISaveClock>().To<RealtimeSaveClock>().AsSingle();

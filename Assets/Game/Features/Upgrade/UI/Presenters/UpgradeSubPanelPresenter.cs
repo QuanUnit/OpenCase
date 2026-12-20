@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Features.Inventory.Data;
@@ -29,6 +30,7 @@ namespace Features.Upgrade.UI.Presenters
         private readonly UpgradeConfig _upgradeConfig;
         private readonly ISkinCardDataFactory _skinCardDataFactory;
         private readonly IUIPanelsService _panelsService;
+        private readonly ISkinLockService _skinLockService;
         private readonly List<Skin> _sources = new List<Skin>();
         private readonly List<Skin> _targets = new List<Skin>();
         private readonly List<SkinCardData> _targetsData = new List<SkinCardData>();
@@ -41,7 +43,7 @@ namespace Features.Upgrade.UI.Presenters
         private CancellationTokenSource _rollCancellation;
         private SkinPickerController _skinPicker;
 
-        public UpgradeSubPanelPresenter(IUpgradeService upgradeService, IInventoryService inventoryService, IWallet<Money> wallet, UpgradeConfig upgradeConfig, ISkinCardDataFactory skinCardDataFactory, IUIPanelsService panelsService)
+        public UpgradeSubPanelPresenter(IUpgradeService upgradeService, IInventoryService inventoryService, IWallet<Money> wallet, UpgradeConfig upgradeConfig, ISkinCardDataFactory skinCardDataFactory, IUIPanelsService panelsService, ISkinLockService skinLockService)
         {
             _upgradeService = upgradeService;
             _inventoryService = inventoryService;
@@ -49,6 +51,7 @@ namespace Features.Upgrade.UI.Presenters
             _upgradeConfig = upgradeConfig;
             _skinCardDataFactory = skinCardDataFactory;
             _panelsService = panelsService;
+            _skinLockService = skinLockService;
         }
 
         protected override void StartPresentingInternal()
@@ -67,6 +70,7 @@ namespace Features.Upgrade.UI.Presenters
             Panel.ExtraChanged += ExtraChangeHandle;
 
             _inventoryService.Changed += InventoryChangeHandle;
+            _skinLockService.Changed += SkinLockChangeHandle;
             _wallet.Changed += WalletChangeHandle;
 
             Panel.SetMultipliers(_upgradeService.Multipliers);
@@ -350,7 +354,24 @@ namespace Features.Upgrade.UI.Presenters
 
         private void RefreshSkins()
         {
-            _skinPicker.SetSkins(_inventoryService.AllSkins);
+            _skinPicker.SetSkins(_inventoryService.AllSkins.Where(skin => _skinLockService.IsLocked(skin.Id) == false));
+        }
+
+        private void SkinLockChangeHandle()
+        {
+            if (_isRolling == true)
+            {
+                return;
+            }
+
+            RefreshSkins();
+
+            var removedCount = _sources.RemoveAll(source => _skinLockService.IsLocked(source.Id) == true);
+
+            if (removedCount > 0)
+            {
+                RefreshSources();
+            }
         }
 
         private void InventoryChangeHandle(InventoryChange change)
@@ -396,6 +417,7 @@ namespace Features.Upgrade.UI.Presenters
             Panel.ExtraChanged -= ExtraChangeHandle;
 
             _inventoryService.Changed -= InventoryChangeHandle;
+            _skinLockService.Changed -= SkinLockChangeHandle;
             _wallet.Changed -= WalletChangeHandle;
 
             Panel.SetInputBlocked(false);

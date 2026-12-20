@@ -7,5 +7,6 @@ namespace Features.GameHub.UI.Panels
         Earn = 2,
         Upgrade = 3,
         Contracts = 4,
+        Showcase = 5,
     }
 }

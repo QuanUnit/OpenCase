@@ -101,6 +101,16 @@ namespace Shared.Editor.UI
         private const float DashedOutlineDashLength = 8f;
         private const float DashedOutlineGapLength = 4f;
 
+        private const int GlassGlareWidth = 256;
+        private const int GlassGlareHeight = 128;
+        private const float GlassGlareSlope = 0.35f;
+        private const float GlassGlareFirstStart = 0.06f;
+        private const float GlassGlareFirstEnd = 0.2f;
+        private const float GlassGlareSecondStart = 0.38f;
+        private const float GlassGlareSecondEnd = 0.44f;
+        private const float GlassGlareSecondStrength = 0.5f;
+        private const float GlassGlareSoftness = 0.012f;
+
         [MenuItem("Tools/UI/Generate Sprites")]
         public static void GenerateMenu()
         {
@@ -230,6 +240,17 @@ namespace Shared.Editor.UI
                         SparkleCoreRadius,
                         SparkleHaloRadius,
                         SparkleHaloStrength)),
+
+                new SpriteDefinition("GlassGlare", GlassGlareWidth, GlassGlareHeight, 0f, TextureWrapMode.Clamp, SupersamplingSmooth,
+                    point => UiSpritePainter.GlassGlareAlpha(
+                        new Vector2(point.x / GlassGlareWidth, point.y / GlassGlareHeight),
+                        GlassGlareSlope,
+                        GlassGlareFirstStart,
+                        GlassGlareFirstEnd,
+                        GlassGlareSecondStart,
+                        GlassGlareSecondEnd,
+                        GlassGlareSecondStrength,
+                        GlassGlareSoftness)),
 
                 new SpriteDefinition("DashedOutline16", DashedOutlineSize, DashedOutlineSize, DashedOutlineBorder, TextureWrapMode.Clamp, SupersamplingSingle,
                     point => UiSpritePainter.DashedRingAlpha(
