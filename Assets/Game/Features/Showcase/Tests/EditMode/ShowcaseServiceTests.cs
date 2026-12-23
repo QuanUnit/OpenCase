@@ -56,6 +56,17 @@ namespace Features.Showcase.Tests.EditMode
             return new ShowcaseService(_config, _inventory, _skinLockService, _skinSellService, _skinsDatabase, _wallet, _clock);
         }
 
+        private void UseIncome(float factor, float priceExponent)
+        {
+            _service.SlotsChanged -= SlotsChangedHandle;
+            _service.Dispose();
+            UnityEngine.Object.DestroyImmediate(_config);
+
+            _config = new ShowcaseConfigBuilder().WithIncome(factor, priceExponent).Build();
+            _service = CreateService();
+            _service.SlotsChanged += SlotsChangedHandle;
+        }
+
         private void SlotsChangedHandle()
         {
             _slotsChangedCount++;
@@ -581,6 +592,23 @@ namespace Features.Showcase.Tests.EditMode
             Assert.IsTrue(_service.TryBuySlot() == false);
         }
 
+
+        [TestCase(100f, 100)]
+        [TestCase(10000f, 1000)]
+        public void GetIncomePerHour_HalfExponent_GrowsAsSquareRoot(float price, int expectedCents)
+        {
+            UseIncome(0.1f, 0.5f);
+
+            Assert.AreEqual(new Money(expectedCents), _service.GetIncomePerHour(CreateSkin(price)));
+        }
+
+        [Test]
+        public void GetIncomePerHour_FreeSkin_ReturnsZero()
+        {
+            UseIncome(0.06f, 0.7f);
+
+            Assert.AreEqual(default(Money), _service.GetIncomePerHour(CreateSkin(0f)));
+        }
 
         [Test]
         public void GetSlotIncomePerHour_ExpensiveSkin_NotCapped()

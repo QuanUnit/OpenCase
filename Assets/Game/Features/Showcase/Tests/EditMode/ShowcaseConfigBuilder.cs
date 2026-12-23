@@ -7,7 +7,8 @@ namespace Features.Showcase.Tests.EditMode
 {
     public class ShowcaseConfigBuilder
     {
-        private float _incomeRatePerHour = 0.01f;
+        private float _incomeFactor = 0.01f;
+        private float _incomePriceExponent = 1f;
         private int _startSlotsCount = 2;
         private List<float> _slotPrices = new List<float>() { 500f, 2500f, 10000f };
         private List<float> _bankCapacities = new List<float>() { 4f, 10f, 50f };
@@ -18,12 +19,21 @@ namespace Features.Showcase.Tests.EditMode
         private float _accrualIntervalSeconds = 1f;
         private float _bankBadgeShare = 0.5f;
 
+        public ShowcaseConfigBuilder WithIncome(float factor, float priceExponent)
+        {
+            _incomeFactor = factor;
+            _incomePriceExponent = priceExponent;
+
+            return this;
+        }
+
         public ShowcaseConfig Build()
         {
             var config = ScriptableObject.CreateInstance<ShowcaseConfig>();
             var serializedObject = new SerializedObject(config);
 
-            serializedObject.FindProperty("_incomeRatePerHour").floatValue = _incomeRatePerHour;
+            serializedObject.FindProperty("_incomeFactor").floatValue = _incomeFactor;
+            serializedObject.FindProperty("_incomePriceExponent").floatValue = _incomePriceExponent;
             serializedObject.FindProperty("_startSlotsCount").intValue = _startSlotsCount;
 
             var slotPrices = serializedObject.FindProperty("_slotPrices");

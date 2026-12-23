@@ -426,7 +426,8 @@ namespace Features.Showcase.Services
 
         private double GetIncomeCentsPerHour(Skin skin)
         {
-            var income = GetSellPrice(skin).Cents * ToDouble(_config.IncomeRatePerHour);
+            var price = (double)GetSellPrice(skin).Cents / MoneyMath.CentsPerUnit;
+            var income = Math.Pow(price, ToDouble(_config.IncomePriceExponent)) * MoneyMath.CentsPerUnit * ToDouble(_config.IncomeFactor);
 
             if (_skinsDatabaseService.GetSkinWear(skin) == Wear.FactoryNew)
             {

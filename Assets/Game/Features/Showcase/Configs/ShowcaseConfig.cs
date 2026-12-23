@@ -9,7 +9,8 @@ namespace Features.Showcase.Configs
     [CreateAssetMenu(menuName = "Configs/Showcase/" + nameof(ShowcaseConfig), fileName = nameof(ShowcaseConfig))]
     public class ShowcaseConfig : ScriptableObject
     {
-        public float IncomeRatePerHour => _incomeRatePerHour;
+        public float IncomeFactor => _incomeFactor;
+        public float IncomePriceExponent => _incomePriceExponent;
         public int StartSlotsCount => _startSlotsCount;
         public IReadOnlyList<Money> SlotPrices => _slotPrices.Select(MoneyMath.FromUnits).ToList();
         public IReadOnlyList<ShowcaseBankLevel> BankLevels => _bankLevels;
@@ -21,7 +22,8 @@ namespace Features.Showcase.Configs
         public string PickerIncomeFormat => _pickerIncomeFormat;
 
         [Header("Income")]
-        [SerializeField, Min(0f)] private float _incomeRatePerHour = 0.03f;
+        [SerializeField, Min(0f)] private float _incomeFactor = 0.06f;
+        [SerializeField, Range(0f, 1f)] private float _incomePriceExponent = 0.7f;
         [SerializeField, Min(0.1f)] private float _accrualIntervalSeconds = 1f;
 
         [Header("Slots")]
