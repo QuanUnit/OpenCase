@@ -39,9 +39,9 @@ namespace Features.Showcase.UI.Panels
             }
         }
 
-        public void SetLevel(int index, float capacity, float upgradeCost, ShowcaseBankLevelState state, bool canBuy)
+        public void SetLevel(int index, float capacity, float capacityGain, float upgradeCost, ShowcaseBankLevelState state, bool canBuy)
         {
-            _levels[index].Set(index + 1, capacity, upgradeCost, state, canBuy);
+            _levels[index].Set(index + 1, capacity, capacityGain, upgradeCost, state, canBuy);
         }
 
         public void Hide()

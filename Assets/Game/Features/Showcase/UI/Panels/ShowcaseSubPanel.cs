@@ -172,9 +172,9 @@ namespace Features.Showcase.UI.Panels
             _bankPopup.Show();
         }
 
-        public void SetBankLevel(int index, float capacity, float upgradeCost, ShowcaseBankLevelState state, bool canBuy)
+        public void SetBankLevel(int index, float capacity, float capacityGain, float upgradeCost, ShowcaseBankLevelState state, bool canBuy)
         {
-            _bankPopup.SetLevel(index, capacity, upgradeCost, state, canBuy);
+            _bankPopup.SetLevel(index, capacity, capacityGain, upgradeCost, state, canBuy);
         }
 
         public void SetBankLevelsCount(int count)

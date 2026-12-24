@@ -185,12 +185,14 @@ namespace Features.Showcase.UI.Presenters
             for (var index = 0; index < levels.Count; index++)
             {
                 var level = levels[index];
+                var previousCapacity = index > 0 ? levels[index - 1].Capacity : default(Money);
+                var capacityGain = level.Capacity - previousCapacity;
                 var levelNumber = index + 1;
                 var state = levelNumber <= currentLevel
                     ? ShowcaseBankLevelState.Owned
                     : levelNumber == currentLevel + 1 ? ShowcaseBankLevelState.Next : ShowcaseBankLevelState.Locked;
 
-                Panel.SetBankLevel(index, level.Capacity.ToUnits(), level.UpgradeCost.ToUnits(), state, _wallet.IsEnoughForSpend(level.UpgradeCost));
+                Panel.SetBankLevel(index, level.Capacity.ToUnits(), capacityGain.ToUnits(), level.UpgradeCost.ToUnits(), state, _wallet.IsEnoughForSpend(level.UpgradeCost));
             }
         }
 
