@@ -16,6 +16,7 @@ namespace Features.Inventory.UI.Panels
         public event Action<SkinRevealSlot> SellClicked;
 
         public SkinCard Card => _card;
+        public Vector2 BaseSize => _baseSize;
 
         [SerializeField] private SkinCard _card;
         [SerializeField] private ScalePunch _punch;
@@ -57,9 +58,7 @@ namespace Features.Inventory.UI.Panels
             _card.SetData(data);
             _card.SetDimmed(false);
 
-            _scaler.localScale = new Vector3(scale, scale, 1f);
-            _cardArea.preferredWidth = _baseSize.x * scale;
-            _cardArea.preferredHeight = _baseSize.y * scale;
+            SetScale(scale);
 
             StopAll();
             SetSellVisible(false);
@@ -67,6 +66,13 @@ namespace Features.Inventory.UI.Panels
             _sellFeedback.RestoreColors();
             _sellLabel.color = _sellTextColor;
             _sellLabel.text = string.Format(_sellFormat, NumberCounterFormatter.FormatMoney(data.Price.ToUnits()));
+        }
+
+        public void SetScale(float scale)
+        {
+            _scaler.localScale = new Vector3(scale, scale, 1f);
+            _cardArea.preferredWidth = _baseSize.x * scale;
+            _cardArea.preferredHeight = _baseSize.y * scale;
         }
 
         public void Clear()

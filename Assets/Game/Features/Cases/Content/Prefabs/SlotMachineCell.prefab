@@ -100,6 +100,7 @@ MonoBehaviour:
   _layoutElement: {fileID: 5015463948460378041}
   _scaleFitter: {fileID: 5572404524487474486}
   _slotMachine: {fileID: 8233777473115358490}
+  _compactDesignHeight: 232
 --- !u!1 &8390926406536895760
 GameObject:
   m_ObjectHideFlags: 0

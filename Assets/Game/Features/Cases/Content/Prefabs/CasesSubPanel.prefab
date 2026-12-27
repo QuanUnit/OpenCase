@@ -119,8 +119,9 @@ GameObject:
   m_Component:
   - component: {fileID: 4633066499614050469}
   - component: {fileID: 3119143895674393782}
-  - component: {fileID: 9151144520436047150}
   - component: {fileID: 6025835706795753470}
+  - component: {fileID: 3417319243976936182}
+  - component: {fileID: 6574393597125822054}
   m_Layer: 0
   m_Name: Content
   m_TagString: Untagged
@@ -161,7 +162,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_HorizontalFit: 0
   m_VerticalFit: 2
---- !u!114 &9151144520436047150
+--- !u!222 &6025835706795753470
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4563510666462242409}
+  m_CullTransparentMesh: 1
+--- !u!114 &3417319243976936182
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -170,9 +179,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 4563510666462242409}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
+  m_Script: {fileID: 11500000, guid: 62c11f6116cff47b8a8a999ce1b4ea69, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.AxisLayoutGroup
   m_Padding:
     m_Left: 32
     m_Right: 32
@@ -187,14 +196,45 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
---- !u!222 &6025835706795753470
-CanvasRenderer:
+  _axis: 1
+--- !u!114 &6574393597125822054
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4563510666462242409}
-  m_CullTransparentMesh: 1
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c069560f95347404d8121cf9bf7668e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.Orientation.OrientationAxisLayout
+  _landscape:
+    Axis: 1
+    PaddingLeft: 32
+    PaddingRight: 32
+    PaddingTop: 32
+    PaddingBottom: 32
+    Spacing: 24
+    ChildAlignment: 0
+    IsControllingWidth: 1
+    IsControllingHeight: 1
+    IsExpandingWidth: 0
+    IsExpandingHeight: 0
+    IsReversed: 0
+  _portrait:
+    Axis: 1
+    PaddingLeft: 26
+    PaddingRight: 26
+    PaddingTop: 26
+    PaddingBottom: 26
+    Spacing: 24
+    ChildAlignment: 0
+    IsControllingWidth: 1
+    IsControllingHeight: 1
+    IsExpandingWidth: 0
+    IsExpandingHeight: 0
+    IsReversed: 0
 --- !u!1 &4703220107629918784
 GameObject:
   m_ObjectHideFlags: 0

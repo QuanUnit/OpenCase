@@ -12,12 +12,16 @@ namespace Shared.UI.Layout
         [SerializeField] private RectTransform _target;
 
         private float _designHeight;
+        private float _maxScale = 1f;
 
         protected override void Awake()
         {
             base.Awake();
 
-            _designHeight = _target.rect.height;
+            if (_designHeight <= 0f)
+            {
+                _designHeight = _target.rect.height;
+            }
         }
 
         protected override void OnEnable()
@@ -34,6 +38,14 @@ namespace Shared.UI.Layout
             Fit();
         }
 
+        public void SetDesign(float designHeight, float maxScale)
+        {
+            _designHeight = designHeight;
+            _maxScale = maxScale;
+
+            Fit();
+        }
+
         private void Fit()
         {
             var rect = ((RectTransform)transform).rect;
@@ -43,7 +55,7 @@ namespace Shared.UI.Layout
                 return;
             }
 
-            var scale = Mathf.Min(1f, rect.height / _designHeight);
+            var scale = Mathf.Min(_maxScale, rect.height / _designHeight);
             var center = new Vector2(0.5f, 0.5f);
 
             _target.anchorMin = center;

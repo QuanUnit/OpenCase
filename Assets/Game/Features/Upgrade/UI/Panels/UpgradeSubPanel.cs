@@ -8,13 +8,14 @@ using Features.Inventory.UI.Panels;
 using Features.Skins.Data;
 using QCore.UISystem.Panels;
 using Shared.UI.Effects;
+using Shared.UI.Layout.Orientation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Features.Upgrade.UI.Panels
 {
-    public class UpgradeSubPanel : Panel
+    public class UpgradeSubPanel : Panel, IOrientationRefreshable
     {
         public event Action<int> MultiplierClicked;
         public event Action UpgradeClicked;
@@ -55,13 +56,27 @@ namespace Features.Upgrade.UI.Panels
         [SerializeField, Range(0f, 0.3f)] private float _lostFlashAlpha = 0.12f;
         [SerializeField] private ScreenFlash _screenFlash;
 
+        [Header("Portrait")]
+        [SerializeField] private PickerPortraitScroll _portraitScroll;
+        [SerializeField] private UpgradeButtonCaption _upgradeCaption;
+
         private Sequence _lostFadeSequence;
+        private bool _isPortrait;
 
         private readonly List<UpgradeMultiplierOption> _multiplierOptions = new List<UpgradeMultiplierOption>();
         private readonly List<UpgradeTargetOption> _targetOptions = new List<UpgradeTargetOption>();
 
         private void OnEnable()
         {
+            var orientationRoot = GetComponentInParent<OrientationRoot>(true);
+
+            if (orientationRoot != null)
+            {
+                _isPortrait = orientationRoot.Current == LayoutOrientation.Portrait;
+                RefreshTargetsRow();
+            }
+
+            _sourceCard.EmptyClicked += SourceEmptyClickHandle;
             _upgradeButton.onClick.AddListener(UpgradeButtonClickHandle);
             _refreshTargetsButton.onClick.AddListener(RefreshTargetsButtonClickHandle);
             _extraInput.ValueChanged += ExtraValueChangeHandle;
@@ -114,6 +129,7 @@ namespace Features.Upgrade.UI.Panels
             }
 
             _targetsEmptyState.SetActive(_targetOptions.Count == 0);
+            RefreshTargetsRow();
             _targetsScroll.horizontalNormalizedPosition = 0f;
         }
 
@@ -122,6 +138,7 @@ namespace Features.Upgrade.UI.Panels
             RemoveTargetOptions();
 
             _targetsEmptyState.SetActive(true);
+            RefreshTargetsRow();
         }
 
         public void SetSelectedTarget(int index)
@@ -163,12 +180,14 @@ namespace Features.Upgrade.UI.Panels
         {
             _targetCard.SetData(data);
             _chanceDial.SetChance(chance);
+            _upgradeCaption.SetChance(_chanceDial.ChanceText);
         }
 
         public void SetTargetEmpty()
         {
             _targetCard.SetEmpty();
             _chanceDial.SetEmpty();
+            _upgradeCaption.SetEmpty();
         }
 
         public void SetUpgradeInteractable(bool isInteractable)
@@ -185,6 +204,18 @@ namespace Features.Upgrade.UI.Panels
             {
                 SkinPicker.CloseDropdowns();
             }
+        }
+
+        public void ScrollToTop()
+        {
+            _portraitScroll.ScrollToTop();
+        }
+
+        public void RefreshLayout(LayoutOrientation orientation, bool isOrientationChanged)
+        {
+            _isPortrait = orientation == LayoutOrientation.Portrait;
+
+            RefreshTargetsRow();
         }
 
         public void ResetResult()
@@ -242,6 +273,18 @@ namespace Features.Upgrade.UI.Panels
             await _lostFadeSequence.ToUniTask(TweenCancelBehaviour.KillAndCancelAwait, cancellationToken);
         }
 
+        private void RefreshTargetsRow()
+        {
+            var isRefreshShown = _isPortrait == false || _targetOptions.Count > 0;
+
+            _refreshTargetsButton.gameObject.SetActive(isRefreshShown);
+
+            if (_refreshTargetsButton.transform.parent == _targetsRoot)
+            {
+                _refreshTargetsButton.transform.SetAsLastSibling();
+            }
+        }
+
         private float GetResultAlpha()
         {
             return _resultText.color.a;
@@ -297,6 +340,11 @@ namespace Features.Upgrade.UI.Panels
             MultiplierClicked?.Invoke(_multiplierOptions.IndexOf(sender));
         }
 
+        private void SourceEmptyClickHandle()
+        {
+            _portraitScroll.ScrollToPicker();
+        }
+
         private void UpgradeButtonClickHandle()
         {
             UpgradeClicked?.Invoke();
@@ -304,6 +352,7 @@ namespace Features.Upgrade.UI.Panels
 
         private void OnDisable()
         {
+            _sourceCard.EmptyClicked -= SourceEmptyClickHandle;
             _upgradeButton.onClick.RemoveListener(UpgradeButtonClickHandle);
             _refreshTargetsButton.onClick.RemoveListener(RefreshTargetsButtonClickHandle);
             _extraInput.ValueChanged -= ExtraValueChangeHandle;

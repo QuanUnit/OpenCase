@@ -263,6 +263,24 @@ namespace Features.Inventory.Tests.EditMode
             Assert.AreEqual(2, model.PageIndex);
         }
 
+        [TestCase(16, 9)]
+        [TestCase(9, 16)]
+        public void SetPageSize_RotationThereAndBack_KeepsFirstEntryVisible(int rotatedSize, int initialSize)
+        {
+            var model = CreateModel(CreateEntries(40), initialSize);
+            model.NextPage();
+            var first = model.CurrentPage[0].Skin;
+
+            model.SetPageSize(rotatedSize);
+
+            Assert.IsTrue(model.CurrentPage.Any(entry => entry.Skin == first) == true);
+
+            model.SetPageSize(initialSize);
+
+            Assert.AreEqual(1, model.PageIndex);
+            Assert.AreEqual(first, model.CurrentPage[0].Skin);
+        }
+
         [Test]
         public void SetPageSize_Zero_TreatedAsOne()
         {

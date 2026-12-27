@@ -73,6 +73,7 @@ GameObject:
   - component: {fileID: 8233385091184373918}
   - component: {fileID: 4804953729590016621}
   - component: {fileID: 8223615332862977545}
+  - component: {fileID: 5618240142503224727}
   m_Layer: 0
   m_Name: UpgradeMultiplierOption
   m_TagString: Untagged
@@ -244,6 +245,28 @@ MonoBehaviour:
   _label: {fileID: 364812813012189386}
   _labelFormat: x{0:0.##}
   _theme: {fileID: 11400000, guid: 5645b7167b7a34f90a339d1adc64799e, type: 2}
+--- !u!114 &5618240142503224727
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3467254249745571374}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a635177c0187b4b2c882d2ac84cbbbde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.Orientation.OrientationLayoutElement
+  _landscape:
+    MinSize: {x: 84, y: 64}
+    PreferredSize: {x: 84, y: 64}
+    FlexibleSize: {x: -1, y: -1}
+    IsIgnored: 0
+  _portrait:
+    MinSize: {x: 0, y: 77}
+    PreferredSize: {x: 0, y: 77}
+    FlexibleSize: {x: 1, y: -1}
+    IsIgnored: 0
 --- !u!1 &8238427383459878124
 GameObject:
   m_ObjectHideFlags: 0

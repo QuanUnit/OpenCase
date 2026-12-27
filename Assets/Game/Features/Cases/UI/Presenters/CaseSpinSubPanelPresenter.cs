@@ -39,12 +39,16 @@ namespace Features.Cases.UI.Presenters
         private readonly ISkinsUIContextDataService _skinsUIContextDataService;
 
         private readonly List<SkinSlot> _revealedSlots = new List<SkinSlot>();
+        private readonly List<SlotRevealSize> _revealSizes = new List<SlotRevealSize>();
         private readonly List<ContentHandle<Sprite>> _iconHandles = new List<ContentHandle<Sprite>>();
 
         private CaseConfig _caseConfig;
         private SkinRevealSession _session;
+        private IReadOnlyList<HorizontalSlotMachine> _slotMachines;
+        private ReelsPhase _reelsPhase;
         private bool _isPresenting;
         private bool _isSpinning;
+        private bool _isReelsResizePending;
         private int _spinRunId;
         private int _count;
 
@@ -71,6 +75,7 @@ namespace Features.Cases.UI.Presenters
             Panel.BackClicked += BackClickHandle;
             Panel.CountSelected += CountSelectHandle;
             Panel.SellAllClicked += SellAllClickHandle;
+            Panel.LayoutRefreshed += LayoutRefreshHandle;
             _wallet.Changed += WalletChangeHandle;
 
             _isPresenting = true;
@@ -144,7 +149,7 @@ namespace Features.Cases.UI.Presenters
 
             Panel.SetSelectedCount(_count);
             Panel.SetSpinPrice(_caseOpeningService.GetTotalPrice(_caseConfig.Id, _count).ToUnits());
-            Panel.PrepareSlotMachines(_count, _caseSpinConfig.GetSpinScale(_count), DefineSecondarySlotData, ConfigureSlot);
+            _slotMachines = Panel.PrepareSlotMachines(_count, DefineSecondarySlotData, ConfigureSlot);
 
             RefreshAffordability();
         }
@@ -204,6 +209,7 @@ namespace Features.Cases.UI.Presenters
             _isSpinning = true;
             _spinRunId++;
             ClearReveal();
+            _reelsPhase = ReelsPhase.Clearing;
             Panel.SetSpinState(true);
             Panel.ScrollToSlotMachines();
 
@@ -226,24 +232,26 @@ namespace Features.Cases.UI.Presenters
                     }
                 }
 
-                var slotMachines = Panel.PrepareSlotMachines(count, _caseSpinConfig.GetSpinScale(count), DefineSecondarySlotData, ConfigureSlot);
-                var spins = new List<UniTask>(slotMachines.Count);
+                _slotMachines = Panel.PrepareSlotMachines(count, DefineSecondarySlotData, ConfigureSlot);
+                _reelsPhase = ReelsPhase.Spinning;
+
+                var spins = new List<UniTask>(_slotMachines.Count);
 
                 Panel.ShowSlotMachines();
                 Panel.PlayCaseIconPunch();
 
-                for (var index = 0; index < slotMachines.Count; index++)
+                for (var index = 0; index < _slotMachines.Count; index++)
                 {
                     var extraData = new HorizontalSlotMachine.ExtraData(index * _caseSpinConfig.SpinStagger);
 
-                    spins.Add(slotMachines[index].Spin(winSlots[index], DefineSecondarySlotData, ConfigureSlot, extraData));
+                    spins.Add(_slotMachines[index].Spin(winSlots[index], DefineSecondarySlotData, ConfigureSlot, extraData));
                 }
 
                 await UniTask.WhenAll(spins);
 
                 if (IsCurrentRun(spinRunId) == true)
                 {
-                    await RevealWinners(slotMachines, skins, spinRunId);
+                    await RevealWinners(skins, spinRunId);
                 }
             }
             catch (Exception exception) when (exception is OperationCanceledException == false)
@@ -261,7 +269,7 @@ namespace Features.Cases.UI.Presenters
             }
         }
 
-        private async UniTask RevealWinners(IReadOnlyList<HorizontalSlotMachine> slotMachines, IReadOnlyList<Skin> skins, int spinRunId)
+        private async UniTask RevealWinners(IReadOnlyList<Skin> skins, int spinRunId)
         {
             await UniTask.Delay(TimeSpan.FromSeconds(_caseSpinConfig.RevealDelay), true);
 
@@ -273,17 +281,25 @@ namespace Features.Cases.UI.Presenters
             _skinRevealNotifier.Notify(skins);
 
             var sellPrices = new List<Money>(skins.Count);
-            var revealSizes = new List<SlotRevealSize>(skins.Count);
 
             foreach (var skin in skins)
             {
                 sellPrices.Add(_skinSellService.GetSellPrice(skin));
             }
 
-            foreach (var slotMachine in slotMachines)
+            if (_isReelsResizePending == true)
             {
-                revealSizes.Add(slotMachine.RevealWinSlot());
+                CompleteSpins();
             }
+
+            var revealMode = Panel.GetRevealMode(_slotMachines.Count);
+
+            foreach (var slotMachine in _slotMachines)
+            {
+                _revealSizes.Add(slotMachine.RevealWinSlot(revealMode));
+            }
+
+            _reelsPhase = ReelsPhase.Revealed;
 
             await UniTask.Delay(TimeSpan.FromSeconds(_caseSpinConfig.DetailsDelay), true);
 
@@ -296,12 +312,12 @@ namespace Features.Cases.UI.Presenters
 
             var cards = new List<SkinCardData>(skins.Count);
 
-            for (var index = 0; index < slotMachines.Count; index++)
+            for (var index = 0; index < _slotMachines.Count; index++)
             {
-                var slot = (SkinSlot)slotMachines[index].WinSlot;
+                var slot = (SkinSlot)_slotMachines[index].WinSlot;
                 var card = _skinCardDataFactory.Create(skins[index], sellPrices[index]);
 
-                slot.ShowDetails(card, sellPrices[index], _skinsUIContextDataService.GetRarityTitle(card.Rarity), revealSizes[index]);
+                slot.ShowDetails(card, sellPrices[index], _skinsUIContextDataService.GetRarityTitle(card.Rarity), _revealSizes[index]);
                 slot.PlayLoudness(card.Loudness);
                 slot.SellClicked += SlotSellClickHandle;
 
@@ -313,6 +329,71 @@ namespace Features.Cases.UI.Presenters
             RefreshSellAll();
 
             await UniTask.Delay(TimeSpan.FromSeconds(_caseSpinConfig.InputUnlockDelay), true);
+        }
+
+        private void LayoutRefreshHandle(bool isOrientationChanged)
+        {
+            switch (_reelsPhase)
+            {
+                case ReelsPhase.Idle:
+                    RelayoutIdleReels();
+                    return;
+                case ReelsPhase.Spinning when isOrientationChanged == false:
+                    _isReelsResizePending = true;
+                    return;
+                case ReelsPhase.Spinning:
+                    CompleteSpins();
+                    break;
+                case ReelsPhase.Clearing:
+                    Panel.RefreshSlotMachinesSize();
+                    break;
+                case ReelsPhase.Revealed:
+                    RelayoutRevealedReels();
+                    break;
+            }
+
+            if (isOrientationChanged == true)
+            {
+                Panel.ScrollToSlotMachines();
+            }
+        }
+
+        private void RelayoutIdleReels()
+        {
+            _slotMachines = Panel.PrepareSlotMachines(_count, DefineSecondarySlotData, ConfigureSlot);
+
+            foreach (var slotMachine in _slotMachines)
+            {
+                slotMachine.RelayoutIdle();
+            }
+        }
+
+        private void CompleteSpins()
+        {
+            _isReelsResizePending = false;
+            Panel.RefreshSlotMachinesSize();
+
+            foreach (var slotMachine in _slotMachines)
+            {
+                slotMachine.CompleteSpin();
+            }
+        }
+
+        private void RelayoutRevealedReels()
+        {
+            Panel.RefreshSlotMachinesSize();
+
+            var revealMode = Panel.GetRevealMode(_slotMachines.Count);
+
+            for (var index = 0; index < _slotMachines.Count; index++)
+            {
+                _revealSizes[index] = _slotMachines[index].RelayoutRevealed(revealMode);
+            }
+
+            for (var index = 0; index < _revealedSlots.Count; index++)
+            {
+                _revealedSlots[index].ApplyRevealSize(_revealSizes[index]);
+            }
         }
 
         private void PlayBestEffects(IReadOnlyList<SkinCardData> cards)
@@ -400,7 +481,10 @@ namespace Features.Cases.UI.Presenters
             }
 
             _revealedSlots.Clear();
+            _revealSizes.Clear();
             _session = null;
+            _reelsPhase = ReelsPhase.Idle;
+            _isReelsResizePending = false;
 
             Panel.SetSellAll(false, default(Money));
         }
@@ -440,6 +524,7 @@ namespace Features.Cases.UI.Presenters
             Panel.BackClicked -= BackClickHandle;
             Panel.CountSelected -= CountSelectHandle;
             Panel.SellAllClicked -= SellAllClickHandle;
+            Panel.LayoutRefreshed -= LayoutRefreshHandle;
             _wallet.Changed -= WalletChangeHandle;
 
             _isPresenting = false;
@@ -450,6 +535,14 @@ namespace Features.Cases.UI.Presenters
             ReleaseCaseIcons();
 
             Panel.StopSlotMachines();
+        }
+
+        private enum ReelsPhase
+        {
+            Idle,
+            Clearing,
+            Spinning,
+            Revealed
         }
     }
 }

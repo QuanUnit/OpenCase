@@ -23,6 +23,8 @@ namespace Features.Upgrade.UI.Panels
 
         private Tween _rollTween;
 
+        public string ChanceText => _chanceText.text;
+
         public void SetChance(float chance)
         {
             _successZone.fillAmount = chance;

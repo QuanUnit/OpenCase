@@ -9,6 +9,7 @@
         "Shared",
         "Shared.Tests.EditMode",
         "QCore.Tools",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

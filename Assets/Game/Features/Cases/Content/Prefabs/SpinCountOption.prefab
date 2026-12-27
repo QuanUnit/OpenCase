@@ -152,6 +152,7 @@ GameObject:
   - component: {fileID: 6608856699314519523}
   - component: {fileID: 4697880142231410615}
   - component: {fileID: 3694767720374252804}
+  - component: {fileID: 6372871824005454499}
   m_Layer: 0
   m_Name: SpinCountOption
   m_TagString: Untagged
@@ -323,6 +324,28 @@ MonoBehaviour:
   _text: {fileID: 6731643919949126869}
   _textFormat: x{0}
   _theme: {fileID: 11400000, guid: 5645b7167b7a34f90a339d1adc64799e, type: 2}
+--- !u!114 &6372871824005454499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2733094964522422759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a635177c0187b4b2c882d2ac84cbbbde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.Orientation.OrientationLayoutElement
+  _landscape:
+    MinSize: {x: 72, y: 64}
+    PreferredSize: {x: 72, y: 64}
+    FlexibleSize: {x: -1, y: -1}
+    IsIgnored: 0
+  _portrait:
+    MinSize: {x: 0, y: 76}
+    PreferredSize: {x: 72, y: 76}
+    FlexibleSize: {x: 1, y: -1}
+    IsIgnored: 0
 --- !u!1 &3194936026492315249
 GameObject:
   m_ObjectHideFlags: 0

@@ -2182,8 +2182,40 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7436155550034995342, guid: 91ddc714cb9234c4cbec4332e48065aa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1302420765714000830}
   m_SourcePrefab: {fileID: 100100000, guid: 91ddc714cb9234c4cbec4332e48065aa, type: 3}
+--- !u!1 &2106169477066328772 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7436155550034995342, guid: 91ddc714cb9234c4cbec4332e48065aa, type: 3}
+  m_PrefabInstance: {fileID: 8793302367126528586}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1302420765714000830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106169477066328772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8fce3bfe43c64447a17e814067bf999, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.Orientation.OrientationRect
+  _landscape:
+    _anchorMin: {x: 0.07, y: 0.13}
+    _anchorMax: {x: 0.93, y: 0.91}
+    _pivot: {x: 0.5, y: 0.5}
+    _anchoredPosition: {x: 0, y: 0}
+    _sizeDelta: {x: 0, y: 0}
+  _portrait:
+    _anchorMin: {x: 0.15, y: 0.13}
+    _anchorMax: {x: 0.85, y: 0.91}
+    _pivot: {x: 0.5, y: 0.5}
+    _anchoredPosition: {x: 0, y: 0}
+    _sizeDelta: {x: 0, y: 0}
 --- !u!114 &2632540107357684433 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6809650093691216027, guid: 91ddc714cb9234c4cbec4332e48065aa, type: 3}

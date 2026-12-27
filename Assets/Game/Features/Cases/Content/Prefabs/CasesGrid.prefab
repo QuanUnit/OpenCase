@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 603685984993316494}
   - component: {fileID: 8365918594782490313}
   - component: {fileID: 4049053341238869073}
+  - component: {fileID: 7077659439788809281}
+  - component: {fileID: 979759533044832900}
   m_Layer: 0
   m_Name: CasesGrid
   m_TagString: Untagged
@@ -96,10 +98,60 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
-  m_MinWidth: -1
+  m_MinWidth: 0
   m_MinHeight: -1
   m_PreferredWidth: -1
   m_PreferredHeight: -1
   m_FlexibleWidth: 1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &7077659439788809281
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 781506907274268003}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81570eccb3654481dbb3ed5f9862079c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.GridColumnsFitter
+  _columnsCount: 0
+  _minCellWidth: 270
+--- !u!114 &979759533044832900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 781506907274268003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fd969d0217ed4dc4aab13b0c3b51355, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.Orientation.OrientationGrid
+  _landscape:
+    CellSize: {x: 300, y: 300}
+    Spacing: {x: 24, y: 24}
+    PaddingLeft: 0
+    PaddingRight: 0
+    PaddingTop: 0
+    PaddingBottom: 0
+    Constraint: 0
+    ConstraintCount: 4
+    ColumnsCount: 0
+    MinCellWidth: 270
+    IsColumnsFitterEnabled: 0
+  _portrait:
+    CellSize: {x: 270, y: 304}
+    Spacing: {x: 18, y: 18}
+    PaddingLeft: 0
+    PaddingRight: 0
+    PaddingTop: 0
+    PaddingBottom: 0
+    Constraint: 1
+    ConstraintCount: 2
+    ColumnsCount: 0
+    MinCellWidth: 270
+    IsColumnsFitterEnabled: 1

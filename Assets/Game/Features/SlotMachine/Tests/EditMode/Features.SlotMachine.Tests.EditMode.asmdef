@@ -3,6 +3,11 @@
     "rootNamespace": "Features.SlotMachine.Tests.EditMode",
     "references": [
         "Features.SlotMachine",
+        "Features.Skins",
+        "Shared",
+        "UniTask",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

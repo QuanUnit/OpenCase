@@ -37,6 +37,7 @@ namespace Features.SlotMachine.UI
         [Header("Info")]
         [SerializeField] private RectTransform _info;
         [SerializeField] private RectTransform _infoContent;
+        [SerializeField] private SkinSlotInfoLayout _infoLayout;
         [SerializeField] private List<CanvasGroup> _infoRows = new List<CanvasGroup>();
         [SerializeField] private float _infoLeftPadding = 6f;
         [SerializeField] private float _infoAppearOffset = 10f;
@@ -108,8 +109,7 @@ namespace Features.SlotMachine.UI
             _name.text = data.Name;
             RestoreSell();
 
-            _info.offsetMin = new Vector2(revealSize.MediaWidth + _infoLeftPadding, _info.offsetMin.y);
-            ApplyInfoTextScale(revealSize);
+            ApplyRevealSize(revealSize);
             _infoContent.anchoredPosition = new Vector2(-_infoAppearOffset, _infoContent.anchoredPosition.y);
 
             foreach (var row in _infoRows)
@@ -148,6 +148,18 @@ namespace Features.SlotMachine.UI
                 .SetLink(gameObject);
         }
 
+        public void ApplyRevealSize(SlotRevealSize revealSize)
+        {
+            _info.offsetMin = new Vector2(revealSize.MediaWidth + _infoLeftPadding, _info.offsetMin.y);
+
+            var rootCanvas = _info.GetComponentInParent<Canvas>().rootCanvas;
+            var effectiveScale = transform.lossyScale.x / rootCanvas.transform.lossyScale.x;
+            var textScale = Mathf.Max(effectiveScale, _slotMachineConfig.MinInfoTextScale);
+
+            ApplyInfoTextScale(revealSize, textScale / effectiveScale);
+            _infoLayout.Apply(revealSize.Mode, textScale);
+        }
+
         public void PlayLoudness(SkinCardLoudness loudness)
         {
             if (loudness == SkinCardLoudness.Quiet)
@@ -176,9 +188,18 @@ namespace Features.SlotMachine.UI
             FadeTo(_soldAlpha, _fadeDuration);
         }
 
-        public override void SetDimmed(bool isDimmed)
+        public override void SetDimmed(bool isDimmed, bool isImmediate)
         {
             var targetAlpha = isDimmed == true ? _slotMachineConfig.DimmedAlpha : 1f;
+
+            if (isImmediate == true)
+            {
+                _alphaTween?.Kill();
+                _alphaTween = null;
+                _canvasGroup.alpha = targetAlpha;
+
+                return;
+            }
 
             FadeTo(targetAlpha, _slotMachineConfig.RevealDuration);
         }
@@ -205,6 +226,12 @@ namespace Features.SlotMachine.UI
             _finishGroup.gameObject.SetActive(false);
             _infoContent.localScale = Vector3.one;
             _infoContent.sizeDelta = Vector2.zero;
+
+            if (_infoLayout.Mode != SlotRevealMode.Landscape)
+            {
+                _infoLayout.Apply(SlotRevealMode.Landscape, 1f);
+            }
+
             RestoreSell();
         }
 
@@ -216,12 +243,8 @@ namespace Features.SlotMachine.UI
             _sellLabel.text = _sellText;
         }
 
-        private void ApplyInfoTextScale(SlotRevealSize revealSize)
+        private void ApplyInfoTextScale(SlotRevealSize revealSize, float compensation)
         {
-            var rootCanvas = _info.GetComponentInParent<Canvas>().rootCanvas;
-            var effectiveScale = transform.lossyScale.x / rootCanvas.transform.lossyScale.x;
-            var compensation = Mathf.Max(effectiveScale, _slotMachineConfig.MinInfoTextScale) / effectiveScale;
-
             var infoWidth = revealSize.Size.x - _info.offsetMin.x + _info.offsetMax.x;
             var infoHeight = revealSize.Size.y - _info.offsetMin.y + _info.offsetMax.y;
             var shrink = 1f / compensation - 1f;

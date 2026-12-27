@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Features.Inventory.Data;
 using Features.Skins.Data;
+using Shared.UI.Layout.Orientation;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -36,6 +37,7 @@ namespace Features.Inventory.Configs
         public string ValueArrow => _valueArrow;
 
         [SerializeField] private List<float> _cardScalesByCount = new List<float> { 1.15f, 1f, 1f, 0.9f, 0.85f };
+        [SerializeField, Min(0f)] private float _portraitCardScale = 1.3f;
         [SerializeField] private float _startDelay = 0.25f;
         [SerializeField] private float _cascadeStep = 0.16f;
         [SerializeField] private float _chromeFadeDuration = 0.3f;
@@ -81,8 +83,13 @@ namespace Features.Inventory.Configs
         [SerializeField] private string _lossFormat = "-{0}";
         [SerializeField] private string _valueArrow = " → ";
 
-        public float GetCardScale(int count)
+        public float GetCardScale(int count, LayoutOrientation orientation)
         {
+            if (orientation == LayoutOrientation.Portrait)
+            {
+                return _portraitCardScale;
+            }
+
             var index = Mathf.Clamp(count - 1, 0, _cardScalesByCount.Count - 1);
 
             return _cardScalesByCount[index];

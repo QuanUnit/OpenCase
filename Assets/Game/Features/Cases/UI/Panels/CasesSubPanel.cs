@@ -24,6 +24,7 @@ namespace Features.Cases.UI.Panels
 
         private readonly Dictionary<CaseId, CaseView> _createdCasesMap = new Dictionary<CaseId, CaseView>();
         private readonly List<CaseId> _builtCaseIds = new List<CaseId>();
+        private readonly List<GameObject> _createdObjects = new List<GameObject>();
 
         public void CreateCasesViews(IEnumerable<KeyValue<CasesCategory, List<CaseConfig>>> casesData, Func<CaseConfig, ContentImageSource> iconSourceFactory)
         {
@@ -41,8 +42,11 @@ namespace Features.Cases.UI.Panels
             {
                 var category = pair.Key;
 
-                CrateCategoryTitle(category, _viewport);
+                var title = CrateCategoryTitle(category, _viewport);
                 var casesGrid = Instantiate(_casesGridPrefab, _viewport);
+
+                _createdObjects.Add(title.gameObject);
+                _createdObjects.Add(casesGrid);
                 
                 foreach (var caseConfig in pair.Value)
                 {
@@ -77,18 +81,19 @@ namespace Features.Cases.UI.Panels
 
         public void ClearCasesViews()
         {
-            if (_createdCasesMap.Count == 0) return;
+            if (_createdObjects.Count == 0) return;
             
             foreach (var caseView in _createdCasesMap.Values)
             {
                 caseView.OpenClicked -= CaseOpenClickHandle;
             }
             
-            foreach (Transform child in _viewport)
+            foreach (var createdObject in _createdObjects)
             {
-                Destroy(child.gameObject);
+                Destroy(createdObject);
             }
             
+            _createdObjects.Clear();
             _createdCasesMap.Clear();
             _builtCaseIds.Clear();
         }

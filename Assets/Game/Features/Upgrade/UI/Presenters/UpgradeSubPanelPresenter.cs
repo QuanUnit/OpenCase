@@ -215,6 +215,8 @@ namespace Features.Upgrade.UI.Presenters
                 return;
             }
 
+            Panel.ScrollToTop();
+
             Roll(offer, result == UpgradeResult.Success, _rollCancellation.Token).Forget();
         }
 

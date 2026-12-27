@@ -35,6 +35,7 @@ namespace Features.Inventory.UI.Presenters
             _skinPicker = new SkinPickerController(Panel.SkinPicker, _skinCardDataFactory);
             _skinPicker.SkinClicked += SkinClickHandle;
             _skinPicker.Start(GetCardState);
+            _skinPicker.Model.Changed += PickerModelChangeHandle;
 
             Panel.SellClicked += SellClickHandle;
             Panel.StartSelectingClicked += StartSelectingClickHandle;
@@ -138,6 +139,21 @@ namespace Features.Inventory.UI.Presenters
         {
             Panel.SetSellButtonPrice(_skinSellService.GetSellPrice(_selectedSkinsBuffer.Skins.ToList()).ToUnits());
             _skinPicker.RefreshStates();
+            RefreshAllSelected();
+        }
+
+        private void RefreshAllSelected()
+        {
+            var selectableSkins = _skinPicker.Model.Filtered
+                .Select(entry => entry.Skin)
+                .Where(skin => _skinLockService.IsLocked(skin.Id) == false);
+
+            Panel.SetAllSelected(_selectedSkinsBuffer.ContainsAll(selectableSkins));
+        }
+
+        private void PickerModelChangeHandle()
+        {
+            RefreshAllSelected();
         }
 
         private void InventoryChangeHandle(InventoryChange change)
@@ -176,6 +192,7 @@ namespace Features.Inventory.UI.Presenters
         protected override void StopPresentingInternal()
         {
             _skinPicker.SkinClicked -= SkinClickHandle;
+            _skinPicker.Model.Changed -= PickerModelChangeHandle;
             _skinPicker.Stop();
 
             Panel.SellClicked -= SellClickHandle;

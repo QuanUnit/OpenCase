@@ -13,9 +13,18 @@ namespace Shared.UI.Layout
         public event Action<int> CapacityChanged;
 
         public int Capacity { get; private set; } = 1;
+        public float MinCellWidth => _minCellWidth;
+
+        [SerializeField, Min(0f)] private float _minCellWidth;
 
         private GridLayoutGroup _grid;
         private bool _isDirty;
+
+        public void Configure(float minCellWidth)
+        {
+            _minCellWidth = minCellWidth;
+            _isDirty = true;
+        }
 
         protected override void Awake()
         {
@@ -55,11 +64,17 @@ namespace Shared.UI.Layout
             var rect = ((RectTransform)transform).rect;
             var padding = _grid.padding;
 
-            var columns = GridCapacity.CountFitting(rect.width, _grid.cellSize.x, _grid.spacing.x, padding.left, padding.right);
+            var minimumWidth = _minCellWidth > 0f ? _minCellWidth : _grid.cellSize.x;
+            var columns = GridCapacity.CountFitting(rect.width, minimumWidth, _grid.spacing.x, padding.left, padding.right);
             var rows = GridCapacity.CountFitting(rect.height, _grid.cellSize.y, _grid.spacing.y, padding.top, padding.bottom);
 
             _grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             _grid.constraintCount = columns;
+
+            if (_minCellWidth > 0f)
+            {
+                StretchCells(rect.width, columns);
+            }
 
             var capacity = columns * rows;
 
@@ -70,6 +85,19 @@ namespace Shared.UI.Layout
 
             Capacity = capacity;
             CapacityChanged?.Invoke(Capacity);
+        }
+
+        private void StretchCells(float width, int columns)
+        {
+            var padding = _grid.padding;
+            var cellWidth = GridCapacity.GetCellSize(width, columns, _grid.spacing.x, padding.left, padding.right);
+
+            if (cellWidth <= 0f)
+            {
+                return;
+            }
+
+            _grid.cellSize = new Vector2(cellWidth, _grid.cellSize.y);
         }
     }
 }

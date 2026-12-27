@@ -89,6 +89,37 @@ namespace Features.Inventory.Tests.EditMode
             Assert.IsTrue(buffer.Contains(selected) == true);
             Assert.IsTrue(buffer.Contains(other) == false);
         }
-    }
 
+        [Test]
+        public void ContainsAll_NoSkins_ReturnsFalse()
+        {
+            var buffer = new SelectedSkinsBuffer();
+            buffer.AddSelected(CreateSkin(5f));
+
+            Assert.IsFalse(buffer.ContainsAll(new Skin[0]));
+        }
+
+        [Test]
+        public void ContainsAll_EverySkinSelected_ReturnsTrue()
+        {
+            var buffer = new SelectedSkinsBuffer();
+            var first = CreateSkin(5f);
+            var second = CreateSkin(7.5f);
+            buffer.AddSelected(first);
+            buffer.AddSelected(second);
+            buffer.AddSelected(CreateSkin(3f));
+
+            Assert.IsTrue(buffer.ContainsAll(new[] { first, second }));
+        }
+
+        [Test]
+        public void ContainsAll_OneSkinMissing_ReturnsFalse()
+        {
+            var buffer = new SelectedSkinsBuffer();
+            var first = CreateSkin(5f);
+            buffer.AddSelected(first);
+
+            Assert.IsFalse(buffer.ContainsAll(new[] { first, CreateSkin(7.5f) }));
+        }
+    }
 }

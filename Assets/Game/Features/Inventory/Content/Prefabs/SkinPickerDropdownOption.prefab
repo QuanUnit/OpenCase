@@ -269,6 +269,7 @@ GameObject:
   - component: {fileID: 2326602881105730485}
   - component: {fileID: 5239865042043602428}
   - component: {fileID: 819505106671812064}
+  - component: {fileID: 8373650162665254366}
   m_Layer: 0
   m_Name: SkinPickerDropdownOption
   m_TagString: Untagged
@@ -444,6 +445,28 @@ MonoBehaviour:
   _check: {fileID: 8156038519613356457}
   _normalLabelColor: {r: 0.54509807, g: 0.5764706, b: 0.64705884, a: 1}
   _checkedLabelColor: {r: 0.9490196, g: 0.95686275, b: 0.972549, a: 1}
+--- !u!114 &8373650162665254366
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7244378968372334754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a635177c0187b4b2c882d2ac84cbbbde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.Orientation.OrientationLayoutElement
+  _landscape:
+    MinSize: {x: -1, y: 64}
+    PreferredSize: {x: -1, y: 64}
+    FlexibleSize: {x: -1, y: -1}
+    IsIgnored: 0
+  _portrait:
+    MinSize: {x: -1, y: 74}
+    PreferredSize: {x: -1, y: 74}
+    FlexibleSize: {x: -1, y: -1}
+    IsIgnored: 0
 --- !u!1 &8156038519613356457
 GameObject:
   m_ObjectHideFlags: 0

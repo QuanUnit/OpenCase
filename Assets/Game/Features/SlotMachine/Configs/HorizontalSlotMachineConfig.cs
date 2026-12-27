@@ -15,6 +15,7 @@ namespace Features.SlotMachine.Configs
         public Ease SettleEase => _settleEase;
         public float RevealGrowScale => _revealGrowScale;
         public float RevealInfoWidth => _revealInfoWidth;
+        public float RevealMargin => _revealMargin;
         public float RevealDuration => _revealDuration;
         public Ease RevealEase => _revealEase;
         public float DimmedAlpha => _dimmedAlpha;
@@ -28,6 +29,7 @@ namespace Features.SlotMachine.Configs
         [SerializeField] private Ease _settleEase = Ease.InOutQuad;
         [SerializeField, Min(1f)] private float _revealGrowScale = 1.18f;
         [SerializeField, Min(0f)] private float _revealInfoWidth = 340f;
+        [SerializeField, Min(0f)] private float _revealMargin = 8f;
         [SerializeField, Min(0f)] private float _revealDuration = 0.5f;
         [SerializeField] private Ease _revealEase = Ease.OutQuart;
         [SerializeField, Range(0f, 1f)] private float _dimmedAlpha = 0.3f;

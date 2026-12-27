@@ -9,7 +9,7 @@ namespace Features.SlotMachine.UI
 
         [SerializeField] private LayoutElement _layoutElement;
 
-        public abstract void SetDimmed(bool isDimmed);
+        public abstract void SetDimmed(bool isDimmed, bool isImmediate);
 
         public abstract void ResetState();
     }

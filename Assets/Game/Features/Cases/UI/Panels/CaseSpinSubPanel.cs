@@ -4,6 +4,7 @@ using DG.Tweening;
 using Features.Cases.Configs;
 using Features.Cases.Data;
 using QCore.UISystem.Panels;
+using Features.SlotMachine.Data;
 using Features.SlotMachine.UI;
 using Features.Skins.Data;
 using Shared.ContentLoading;
@@ -12,6 +13,7 @@ using Shared.Tools.Colors;
 using Shared.Tools.UI;
 using Shared.UI;
 using Shared.UI.Effects;
+using Shared.UI.Layout.Orientation;
 using Shared.UI.Theme;
 using TMPro;
 using UnityEngine;
@@ -19,17 +21,19 @@ using UnityEngine.UI;
 
 namespace Features.Cases.UI.Panels
 {
-    public class CaseSpinSubPanel : Panel
+    public class CaseSpinSubPanel : Panel, IOrientationRefreshable
     {
         public event Action SpinClicked;
         public event Action BackClicked;
         public event Action<int> CountSelected;
         public event Action SellAllClicked;
+        public event Action<bool> LayoutRefreshed;
 
         [Header("Slot machines")]
         [SerializeField] private SlotMachineCellView _slotMachineCellPrefab;
         [SerializeField] private RectTransform _slotMachinesStack;
         [SerializeField] private CanvasGroup _slotMachinesGroup;
+        [SerializeField, Min(0f)] private float _portraitReelsBottomGap = 13f;
 
         [Header("Count selector")]
         [SerializeField] private SpinCountOptionView _countOptionPrefab;
@@ -84,7 +88,7 @@ namespace Features.Cases.UI.Panels
         [SerializeField] private CaseSpinConfig _caseSpinConfig;
         [SerializeField] private UiTheme _theme;
 
-        private readonly List<LayoutElement> _slotMachineCells = new List<LayoutElement>();
+        private readonly List<SlotMachineCellView> _slotMachineCells = new List<SlotMachineCellView>();
         private readonly List<HorizontalSlotMachine> _slotMachines = new List<HorizontalSlotMachine>();
         private readonly List<HorizontalSlotMachine> _activeSlotMachines = new List<HorizontalSlotMachine>();
         private readonly List<CaseContentItemView> _caseContentItems = new List<CaseContentItemView>();
@@ -92,11 +96,14 @@ namespace Features.Cases.UI.Panels
 
         private readonly Vector3[] _corners = new Vector3[4];
 
+        private DefineSecondarySlotAction _defineSecondarySlotAction;
+        private ConfigureSlotAction _configureSlotAction;
         private Tween _scrollTween;
         private Tween _slotMachinesFadeTween;
         private Color _sellAllLabelColor;
         private bool _isSpinning;
         private bool _isAffordable = true;
+        private bool _isReelsLayoutPending;
 
         protected override void Awake()
         {
@@ -263,7 +270,7 @@ namespace Features.Cases.UI.Panels
             }
         }
 
-        public IReadOnlyList<HorizontalSlotMachine> PrepareSlotMachines(int count, float spinScale, DefineSecondarySlotAction defineSecondarySlotAction, ConfigureSlotAction configureSlotAction)
+        public IReadOnlyList<HorizontalSlotMachine> PrepareSlotMachines(int count, DefineSecondarySlotAction defineSecondarySlotAction, ConfigureSlotAction configureSlotAction)
         {
             while (_slotMachines.Count < count)
             {
@@ -274,16 +281,12 @@ namespace Features.Cases.UI.Panels
 
             _activeSlotMachines.Clear();
 
-            var cellHeight = _slotMachineCellPrefab.DesignHeight * spinScale;
-
             for (var index = 0; index < _slotMachines.Count; index++)
             {
                 var slotMachine = _slotMachines[index];
                 var cell = _slotMachineCells[index];
                 var isActive = index < count;
 
-                cell.minHeight = cellHeight;
-                cell.preferredHeight = cellHeight;
                 cell.gameObject.SetActive(isActive);
 
                 if (isActive == true)
@@ -296,17 +299,41 @@ namespace Features.Cases.UI.Panels
                 }
             }
 
-            LayoutRebuilder.ForceRebuildLayoutImmediate(_slotMachinesStack);
+            _defineSecondarySlotAction = defineSecondarySlotAction;
+            _configureSlotAction = configureSlotAction;
+            _isReelsLayoutPending = gameObject.activeInHierarchy == false;
 
-            foreach (var slotMachine in _activeSlotMachines)
+            if (_isReelsLayoutPending == false)
             {
-                if (isCountChanged == true || slotMachine.IsIdle == false)
-                {
-                    slotMachine.FillIdle(defineSecondarySlotAction, configureSlotAction);
-                }
+                LayoutReels(isCountChanged);
             }
 
             return _activeSlotMachines;
+        }
+
+        public void RefreshSlotMachinesSize()
+        {
+            ApplyCellHeights(_activeSlotMachines.Count);
+        }
+
+        public SlotRevealMode GetRevealMode(int count)
+        {
+            if (IsPortrait() == false)
+            {
+                return SlotRevealMode.Landscape;
+            }
+
+            return count == 1 ? SlotRevealMode.PortraitSingle : SlotRevealMode.PortraitRow;
+        }
+
+        public void RefreshLayout(LayoutOrientation orientation, bool isOrientationChanged)
+        {
+            if (_isReelsLayoutPending == true)
+            {
+                return;
+            }
+
+            LayoutRefreshed?.Invoke(isOrientationChanged);
         }
 
         public void PrewarmSlotMachines(int count)
@@ -324,6 +351,8 @@ namespace Features.Cases.UI.Panels
 
         public void StopSlotMachines()
         {
+            _isReelsLayoutPending = false;
+
             foreach (var slotMachine in _slotMachines)
             {
                 slotMachine.StopSpinAndClear();
@@ -375,8 +404,69 @@ namespace Features.Cases.UI.Panels
 
             cell.name = $"{_slotMachineCellPrefab.name} ({_slotMachines.Count})";
 
-            _slotMachineCells.Add(cell.LayoutElement);
+            _slotMachineCells.Add(cell);
             _slotMachines.Add(slotMachine);
+        }
+
+        private void LayoutReels(bool isRefillRequired)
+        {
+            ApplyCellHeights(_activeSlotMachines.Count);
+
+            foreach (var slotMachine in _activeSlotMachines)
+            {
+                if (isRefillRequired == true || slotMachine.IsIdle == false)
+                {
+                    slotMachine.FillIdle(_defineSecondarySlotAction, _configureSlotAction);
+                }
+            }
+        }
+
+        private void ApplyCellHeights(int count)
+        {
+            var designHeight = _slotMachineCellPrefab.DesignHeight;
+            var cellHeight = designHeight * _caseSpinConfig.GetSpinScale(count);
+            var maxScale = 1f;
+
+            if (IsPortrait() == true)
+            {
+                designHeight = count == 1 ? designHeight : _slotMachineCellPrefab.CompactDesignHeight;
+                cellHeight = GetPortraitCellHeight(count, designHeight);
+                maxScale = cellHeight / designHeight;
+            }
+
+            foreach (var cell in _slotMachineCells)
+            {
+                cell.LayoutElement.minHeight = cellHeight;
+                cell.LayoutElement.preferredHeight = cellHeight;
+                cell.ScaleFitter.SetDesign(designHeight, maxScale);
+            }
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_scrollContent);
+        }
+
+        private bool IsPortrait()
+        {
+            var orientationRoot = GetComponentInParent<OrientationRoot>(true);
+
+            return orientationRoot != null && orientationRoot.Current == LayoutOrientation.Portrait;
+        }
+
+        private float GetPortraitCellHeight(int count, float designHeight)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_scrollContent);
+
+            _slotMachinesStack.GetWorldCorners(_corners);
+
+            var stackTop = _scrollContent.InverseTransformPoint(_corners[1]).y;
+            var headerHeight = _scrollContent.rect.yMax - stackTop;
+            var availableHeight = _scrollRect.viewport.rect.height - headerHeight - _actionsBar.rect.height - _portraitReelsBottomGap;
+            var spacing = _slotMachinesStack.GetComponent<HorizontalOrVerticalLayoutGroup>().spacing;
+            var cellToSlotRatio = designHeight / _slotMachines[0].SlotDesignHeight;
+
+            var slotHeight = ReelHeightMath.GetSlotHeight(count, availableHeight, _caseSpinConfig.GetPortraitSlotHeight(count),
+                _caseSpinConfig.PortraitMinSlotHeight, spacing, cellToSlotRatio);
+
+            return slotHeight * cellToSlotRatio;
         }
 
         private void RefreshCountOptionsInteractable()
@@ -435,6 +525,17 @@ namespace Features.Cases.UI.Panels
         private void SpinClickHandle()
         {
             SpinClicked?.Invoke();
+        }
+
+        private void LateUpdate()
+        {
+            if (_isReelsLayoutPending == false)
+            {
+                return;
+            }
+
+            _isReelsLayoutPending = false;
+            LayoutReels(true);
         }
 
         private void OnDisable()

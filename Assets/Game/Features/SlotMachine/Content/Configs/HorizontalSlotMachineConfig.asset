@@ -55,6 +55,7 @@ MonoBehaviour:
   _settleEase: 7
   _revealGrowScale: 1.18
   _revealInfoWidth: 340
+  _revealMargin: 8
   _revealDuration: 0.5
   _revealEase: 12
   _dimmedAlpha: 0.3

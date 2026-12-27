@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Shared.Tools.UI;
+using Shared.UI.Layout.Orientation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,8 +15,10 @@ namespace Shared.Editor.UI
     public static class SlicedImagesValidator
     {
         private const float ReferencePixelsPerUnit = 100f;
-        private const float PreviewCanvasWidth = 1920f;
-        private const float PreviewCanvasHeight = 1080f;
+        private const float LandscapeCanvasWidth = 1920f;
+        private const float LandscapeCanvasHeight = 1080f;
+        private const float PortraitCanvasWidth = 720f;
+        private const float PortraitCanvasHeight = 1560f;
         private const string PrefabsSearchRoot = "Assets/Game";
 
         [MenuItem("Tools/UI/Validate Sliced Images")]
@@ -24,17 +28,20 @@ namespace Shared.Editor.UI
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .ToList();
 
-            var violations = FindViolations(prefabPaths);
-
-            foreach (var violation in violations)
+            foreach (var orientation in Enum.GetValues(typeof(LayoutOrientation)).Cast<LayoutOrientation>())
             {
-                Debug.LogWarning(violation);
-            }
+                var violations = FindViolations(prefabPaths, orientation);
 
-            Debug.Log("Sliced images validation: " + violations.Count + " violation(s) in " + prefabPaths.Count + " prefab(s)");
+                foreach (var violation in violations)
+                {
+                    Debug.LogWarning(orientation + ": " + violation);
+                }
+
+                Debug.Log("Sliced images validation (" + orientation + "): " + violations.Count + " violation(s) in " + prefabPaths.Count + " prefab(s)");
+            }
         }
 
-        public static IReadOnlyList<string> FindViolations(IEnumerable<string> prefabPaths)
+        public static IReadOnlyList<string> FindViolations(IEnumerable<string> prefabPaths, LayoutOrientation orientation)
         {
             var violations = new List<string>();
             var scene = EditorSceneManager.NewPreviewScene();
@@ -43,7 +50,7 @@ namespace Shared.Editor.UI
             {
                 foreach (var prefabPath in prefabPaths)
                 {
-                    CollectViolations(prefabPath, scene, violations);
+                    CollectViolations(prefabPath, scene, orientation, violations);
                 }
             }
             finally
@@ -54,7 +61,7 @@ namespace Shared.Editor.UI
             return violations;
         }
 
-        private static void CollectViolations(string prefabPath, Scene scene, List<string> violations)
+        private static void CollectViolations(string prefabPath, Scene scene, LayoutOrientation orientation, List<string> violations)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
 
@@ -73,7 +80,7 @@ namespace Shared.Editor.UI
                 canvasRect.anchorMin = Vector2.zero;
                 canvasRect.anchorMax = Vector2.zero;
                 canvasRect.pivot = new Vector2(0.5f, 0.5f);
-                canvasRect.sizeDelta = new Vector2(PreviewCanvasWidth, PreviewCanvasHeight);
+                canvasRect.sizeDelta = GetPreviewCanvasSize(orientation);
 
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, canvasRect);
 
@@ -82,15 +89,23 @@ namespace Shared.Editor.UI
                     child.gameObject.SetActive(true);
                 }
 
+                var images = instance.GetComponentsInChildren<Image>(true)
+                    .Where(image => PrefabUtility.GetNearestPrefabInstanceRoot(image.gameObject) == instance)
+                    .ToList();
+
+                if (orientation == LayoutOrientation.Portrait)
+                {
+                    ApplyOrientation(instance, canvasRect, orientation);
+                }
+
                 Canvas.ForceUpdateCanvases();
                 LayoutRebuilder.ForceRebuildLayoutImmediate(canvasRect);
 
                 var runtimeSizedRects = CollectRuntimeSizedRects(instance);
-                var images = instance.GetComponentsInChildren<Image>(true);
 
                 foreach (var image in images)
                 {
-                    if (PrefabUtility.GetNearestPrefabInstanceRoot(image.gameObject) != instance)
+                    if (orientation == LayoutOrientation.Portrait && image.gameObject.activeInHierarchy == false)
                     {
                         continue;
                     }
@@ -110,7 +125,33 @@ namespace Shared.Editor.UI
             }
             finally
             {
-                Object.DestroyImmediate(canvasObject);
+                UnityEngine.Object.DestroyImmediate(canvasObject);
+            }
+        }
+
+        private static Vector2 GetPreviewCanvasSize(LayoutOrientation orientation)
+        {
+            if (orientation == LayoutOrientation.Portrait)
+            {
+                return new Vector2(PortraitCanvasWidth, PortraitCanvasHeight);
+            }
+
+            return new Vector2(LandscapeCanvasWidth, LandscapeCanvasHeight);
+        }
+
+        private static void ApplyOrientation(GameObject instance, RectTransform canvasRect, LayoutOrientation orientation)
+        {
+            PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+
+            if (instance.TryGetComponent(out Canvas canvas) == true)
+            {
+                canvas.renderMode = RenderMode.WorldSpace;
+                ((RectTransform)instance.transform).sizeDelta = canvasRect.sizeDelta;
+            }
+
+            foreach (var adapter in instance.GetComponentsInChildren<OrientationAdapter>(true))
+            {
+                adapter.Apply(orientation);
             }
         }
 

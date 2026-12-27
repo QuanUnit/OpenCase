@@ -21,6 +21,13 @@ MonoBehaviour:
   - 0.8
   - 0.68
   - 0.58
+  _portraitSlotHeightsByCount:
+  - 277
+  - 251
+  - 222
+  - 188
+  - 161
+  _portraitMinSlotHeight: 118
   _scrollMargin: 24
   _revealDelay: 0.15
   _detailsDelay: 0.4

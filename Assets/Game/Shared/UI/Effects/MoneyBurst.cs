@@ -11,6 +11,24 @@ namespace Shared.UI.Effects
     [DisallowMultipleComponent]
     public class MoneyBurst : MonoBehaviour
     {
+        public float SpawnRadius
+        {
+            get => _spawnRadius;
+            set => _spawnRadius = value;
+        }
+
+        public float SpreadAngle
+        {
+            get => _spreadAngle;
+            set => _spreadAngle = value;
+        }
+
+        public Vector2 SpeedRange
+        {
+            get => _speedRange;
+            set => _speedRange = value;
+        }
+
         [SerializeField] private Image _template;
         [SerializeField] private RectTransform _container;
         [SerializeField] private MoneyBurstVariant[] _variants = Array.Empty<MoneyBurstVariant>();

@@ -5,13 +5,14 @@ using Features.Skins.Data;
 using Features.Skins.UI.Cards;
 using Shared.Tools.Pooling;
 using Shared.UI.Layout;
+using Shared.UI.Layout.Orientation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Features.Inventory.UI.Panels
 {
-    public class SkinPicker : MonoBehaviour
+    public class SkinPicker : MonoBehaviour, IOrientationRefreshable
     {
         public event Action<SkinInstanceId> SkinClicked;
         public event Action<SkinPickerSortField> SortFieldSelected;
@@ -122,11 +123,30 @@ namespace Features.Inventory.UI.Panels
             }
         }
 
+        public void RefreshLayout(LayoutOrientation orientation, bool isOrientationChanged)
+        {
+            if (isOrientationChanged == false)
+            {
+                RepositionDropdowns();
+
+                return;
+            }
+
+            CloseDropdowns();
+        }
+
         public void CloseDropdowns()
         {
             _sortDropdown.Close();
             _rarityDropdown.Close();
             _typeDropdown.Close();
+        }
+
+        private void RepositionDropdowns()
+        {
+            _sortDropdown.Reposition();
+            _rarityDropdown.Reposition();
+            _typeDropdown.Reposition();
         }
 
         private void ReleaseLastCard()

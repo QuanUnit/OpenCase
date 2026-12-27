@@ -7,7 +7,9 @@ using Features.Skins.Data;
 using QCore.UISystem.Panels;
 using Shared.Economy;
 using Shared.Tools.Pooling;
+using Shared.Tools.UI;
 using Shared.UI.Effects;
+using Shared.UI.Layout.Orientation;
 using Shared.UI.Theme;
 using TMPro;
 using UnityEngine;
@@ -15,13 +17,15 @@ using UnityEngine.UI;
 
 namespace Features.Inventory.UI.Panels
 {
-    public class SkinRevealPanel : Panel
+    public class SkinRevealPanel : Panel, IOrientationRefreshable
     {
         public event Action<int> SellClicked;
         public event Action SellAllClicked;
         public event Action KeepClicked;
         public event Action BestRevealed;
 
+        [SerializeField] private OrientationRoot _orientationRoot;
+        [SerializeField] private RectTransform _content;
         [SerializeField] private SkinRevealSlot _slotPrefab;
         [SerializeField] private RectTransform _slotsRoot;
         [SerializeField] private Transform _inactiveRoot;
@@ -68,6 +72,7 @@ namespace Features.Inventory.UI.Panels
         private SkinRevealConfig _config;
         private Color _sellAllLabelColor;
         private bool _isSingle;
+        private int _bestIndex;
         private SkinRevealValue _value;
         private SkinRevealValueFormatter _formatter;
 
@@ -86,6 +91,16 @@ namespace Features.Inventory.UI.Panels
             _keepButton.onClick.AddListener(KeepClickHandle);
         }
 
+        private void LateUpdate()
+        {
+            if (_slots.Count == 0)
+            {
+                return;
+            }
+
+            FollowBestCard();
+        }
+
         private void OnDisable()
         {
             _sellAllButton.onClick.RemoveListener(SellAllClickHandle);
@@ -98,6 +113,7 @@ namespace Features.Inventory.UI.Panels
         {
             _config = config;
             _isSingle = cards.Count == 1;
+            _bestIndex = bestIndex;
             _value = value;
             _formatter = formatter;
 
@@ -114,7 +130,7 @@ namespace Features.Inventory.UI.Panels
             ApplyActionsRise(0f);
             SetValueLine();
 
-            var scale = config.GetCardScale(cards.Count);
+            var scale = config.GetCardScale(cards.Count, _orientationRoot.Current);
 
             for (var index = 0; index < cards.Count; index++)
             {
@@ -125,10 +141,20 @@ namespace Features.Inventory.UI.Panels
                 _slots.Add(slot);
             }
 
-            LayoutRebuilder.ForceRebuildLayoutImmediate(_slotsRoot);
-            Canvas.ForceUpdateCanvases();
+            ApplyCardScale();
 
             PlayReveal(cards[bestIndex], bestIndex, titleColor);
+        }
+
+        public void RefreshLayout(LayoutOrientation orientation, bool isOrientationChanged)
+        {
+            if (_slots.Count == 0)
+            {
+                return;
+            }
+
+            ApplyCardScale();
+            FollowBestCard();
         }
 
         public void SetSellAll(bool isVisible, float amount)
@@ -164,9 +190,48 @@ namespace Features.Inventory.UI.Panels
             }
         }
 
+        private void ApplyCardScale()
+        {
+            var orientation = _orientationRoot.Current;
+            var scale = _config.GetCardScale(_slots.Count, orientation);
+
+            SetCardScale(scale);
+            _titleTracking.Refit();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_content);
+
+            if (orientation == LayoutOrientation.Portrait)
+            {
+                var baseSize = _slots[0].BaseSize;
+                var overflow = new Vector2(
+                    LayoutUtility.GetPreferredWidth(_slotsRoot) - _slotsRoot.rect.width,
+                    LayoutUtility.GetPreferredHeight(_content) - _content.rect.height);
+
+                SetCardScale(ScaleFitMath.Fit(scale, new Vector2(baseSize.x * _slots.Count, baseSize.y), overflow));
+            }
+
+            Canvas.ForceUpdateCanvases();
+        }
+
+        private void SetCardScale(float scale)
+        {
+            foreach (var slot in _slots)
+            {
+                slot.SetScale(scale);
+            }
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_content);
+        }
+
+        private void FollowBestCard()
+        {
+            var cardRect = GetCardRect(_slots[_bestIndex]);
+
+            _effectsRoot.position = cardRect.TransformPoint(cardRect.rect.center);
+        }
+
         private void PlayReveal(SkinCardData best, int bestIndex, Color rarityColor)
         {
-            PositionEffects(_slots[bestIndex], rarityColor);
+            PositionEffects(rarityColor);
             _slots[bestIndex].Card.SetPrice(0f);
 
             _sequence?.Kill();
@@ -326,11 +391,9 @@ namespace Features.Inventory.UI.Panels
             _fadeTweens.Add(tween);
         }
 
-        private void PositionEffects(SkinRevealSlot slot, Color rarityColor)
+        private void PositionEffects(Color rarityColor)
         {
-            var cardRect = GetCardRect(slot);
-
-            _effectsRoot.position = cardRect.TransformPoint(cardRect.rect.center);
+            FollowBestCard();
 
             var beamColor = rarityColor;
             beamColor.a = 0f;

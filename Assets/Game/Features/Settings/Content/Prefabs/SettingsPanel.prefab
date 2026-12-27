@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3699843928306073309}
   - component: {fileID: 2891895771692479568}
   - component: {fileID: 1685603151227503685}
+  - component: {fileID: 3619026562825475245}
   m_Layer: 5
   m_Name: bg
   m_TagString: Untagged
@@ -75,6 +76,30 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &3619026562825475245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275439553064753349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8fce3bfe43c64447a17e814067bf999, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.Orientation.OrientationRect
+  _landscape:
+    _anchorMin: {x: 0, y: 0}
+    _anchorMax: {x: 1, y: 1}
+    _pivot: {x: 0.5, y: 0.5}
+    _anchoredPosition: {x: 0, y: 0}
+    _sizeDelta: {x: 0, y: 0}
+  _portrait:
+    _anchorMin: {x: 0, y: 0}
+    _anchorMax: {x: 1, y: 1}
+    _pivot: {x: 0.5, y: 0.5}
+    _anchoredPosition: {x: 0, y: 0}
+    _sizeDelta: {x: 400, y: 400}
 --- !u!1 &788078592113509532
 GameObject:
   m_ObjectHideFlags: 0
@@ -461,6 +486,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4021404931582201642}
+  - component: {fileID: 2144443829446460600}
   m_Layer: 5
   m_Name: body
   m_TagString: Untagged
@@ -492,6 +518,30 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 640, y: 272}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2144443829446460600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2104436777835514971}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8fce3bfe43c64447a17e814067bf999, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.Orientation.OrientationRect
+  _landscape:
+    _anchorMin: {x: 0.5, y: 0.5}
+    _anchorMax: {x: 0.5, y: 0.5}
+    _pivot: {x: 0.5, y: 0.5}
+    _anchoredPosition: {x: 0, y: 0}
+    _sizeDelta: {x: 640, y: 272}
+  _portrait:
+    _anchorMin: {x: 0.5, y: 0.5}
+    _anchorMax: {x: 0.5, y: 0.5}
+    _pivot: {x: 0.5, y: 0.5}
+    _anchoredPosition: {x: 0, y: 0}
+    _sizeDelta: {x: 640, y: 320}
 --- !u!1 &2116968583815229508
 GameObject:
   m_ObjectHideFlags: 0
@@ -501,6 +551,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8857333826885166593}
+  - component: {fileID: 8148600519444005700}
   m_Layer: 5
   m_Name: body
   m_TagString: Untagged
@@ -531,6 +582,30 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 560, y: 264}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8148600519444005700
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2116968583815229508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8fce3bfe43c64447a17e814067bf999, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.Orientation.OrientationRect
+  _landscape:
+    _anchorMin: {x: 0.5, y: 0.5}
+    _anchorMax: {x: 0.5, y: 0.5}
+    _pivot: {x: 0.5, y: 0.5}
+    _anchoredPosition: {x: 0, y: 0}
+    _sizeDelta: {x: 560, y: 264}
+  _portrait:
+    _anchorMin: {x: 0.5, y: 0.5}
+    _anchorMax: {x: 0.5, y: 0.5}
+    _pivot: {x: 0.5, y: 0.5}
+    _anchoredPosition: {x: 0, y: 0}
+    _sizeDelta: {x: 640, y: 352}
 --- !u!1 &2507420958188434309
 GameObject:
   m_ObjectHideFlags: 0
@@ -860,6 +935,7 @@ GameObject:
   - component: {fileID: 2130593178312011283}
   - component: {fileID: 28450004214941421}
   - component: {fileID: 6703991160920144181}
+  - component: {fileID: 1374007050466445604}
   m_Layer: 0
   m_Name: CloseButton
   m_TagString: Untagged
@@ -995,6 +1071,30 @@ MonoBehaviour:
   _disabledGroup: {fileID: 0}
   _disabledAlpha: 0.4
   _disabledTints: []
+--- !u!114 &1374007050466445604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3520517274490148751}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8fce3bfe43c64447a17e814067bf999, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.Orientation.OrientationRect
+  _landscape:
+    _anchorMin: {x: 0, y: 0}
+    _anchorMax: {x: 1, y: 0}
+    _pivot: {x: 0.5, y: 0}
+    _anchoredPosition: {x: 0, y: 32}
+    _sizeDelta: {x: -64, y: 56}
+  _portrait:
+    _anchorMin: {x: 0, y: 0}
+    _anchorMax: {x: 1, y: 0}
+    _pivot: {x: 0.5, y: 0}
+    _anchoredPosition: {x: 0, y: 32}
+    _sizeDelta: {x: -64, y: 96}
 --- !u!1 &3547423421735669528
 GameObject:
   m_ObjectHideFlags: 0
@@ -1700,6 +1800,7 @@ GameObject:
   - component: {fileID: 3060358953345616512}
   - component: {fileID: 3100610555459460860}
   - component: {fileID: 3947575736297949540}
+  - component: {fileID: 7981831702053734381}
   m_Layer: 0
   m_Name: CancelButton
   m_TagString: Untagged
@@ -1835,6 +1936,30 @@ MonoBehaviour:
   _disabledGroup: {fileID: 0}
   _disabledAlpha: 0.4
   _disabledTints: []
+--- !u!114 &7981831702053734381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6066964419659010912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8fce3bfe43c64447a17e814067bf999, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.Orientation.OrientationRect
+  _landscape:
+    _anchorMin: {x: 0, y: 0}
+    _anchorMax: {x: 0, y: 0}
+    _pivot: {x: 0, y: 0}
+    _anchoredPosition: {x: 32, y: 32}
+    _sizeDelta: {x: 272, y: 56}
+  _portrait:
+    _anchorMin: {x: 0, y: 0}
+    _anchorMax: {x: 0, y: 0}
+    _pivot: {x: 0, y: 0}
+    _anchoredPosition: {x: 32, y: 32}
+    _sizeDelta: {x: 272, y: 96}
 --- !u!1 &6346594728887459511
 GameObject:
   m_ObjectHideFlags: 0
@@ -1848,6 +1973,7 @@ GameObject:
   - component: {fileID: 3005522419049473473}
   - component: {fileID: 5213720000903077836}
   - component: {fileID: 2561019336941431961}
+  - component: {fileID: 3850242857830908797}
   m_Layer: 0
   m_Name: ClearSaveButton
   m_TagString: Untagged
@@ -1983,6 +2109,30 @@ MonoBehaviour:
   _disabledGroup: {fileID: 0}
   _disabledAlpha: 0.4
   _disabledTints: []
+--- !u!114 &3850242857830908797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6346594728887459511}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8fce3bfe43c64447a17e814067bf999, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.Orientation.OrientationRect
+  _landscape:
+    _anchorMin: {x: 0, y: 1}
+    _anchorMax: {x: 1, y: 1}
+    _pivot: {x: 0.5, y: 1}
+    _anchoredPosition: {x: 0, y: -104}
+    _sizeDelta: {x: -64, y: 56}
+  _portrait:
+    _anchorMin: {x: 0, y: 1}
+    _anchorMax: {x: 1, y: 1}
+    _pivot: {x: 0.5, y: 1}
+    _anchoredPosition: {x: 0, y: -104}
+    _sizeDelta: {x: -64, y: 96}
 --- !u!1 &6898691758774710073
 GameObject:
   m_ObjectHideFlags: 0
@@ -1994,6 +2144,7 @@ GameObject:
   - component: {fileID: 2067275422957025308}
   - component: {fileID: 7037244412062940201}
   - component: {fileID: 2139812740693655723}
+  - component: {fileID: 8071261590745770395}
   m_Layer: 5
   m_Name: bg
   m_TagString: Untagged
@@ -2058,6 +2209,30 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8071261590745770395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6898691758774710073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8fce3bfe43c64447a17e814067bf999, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.Orientation.OrientationRect
+  _landscape:
+    _anchorMin: {x: 0, y: 0}
+    _anchorMax: {x: 1, y: 1}
+    _pivot: {x: 0.5, y: 0.5}
+    _anchoredPosition: {x: 0, y: 0}
+    _sizeDelta: {x: 0, y: 0}
+  _portrait:
+    _anchorMin: {x: 0, y: 0}
+    _anchorMax: {x: 1, y: 1}
+    _pivot: {x: 0.5, y: 0.5}
+    _anchoredPosition: {x: 0, y: 0}
+    _sizeDelta: {x: 400, y: 400}
 --- !u!1 &7074407306612567591
 GameObject:
   m_ObjectHideFlags: 0
@@ -2221,6 +2396,7 @@ GameObject:
   - component: {fileID: 6318374937842787192}
   - component: {fileID: 4433143452087155111}
   - component: {fileID: 8072423024476274403}
+  - component: {fileID: 3482584794845603933}
   m_Layer: 0
   m_Name: ConfirmButton
   m_TagString: Untagged
@@ -2356,6 +2532,30 @@ MonoBehaviour:
   _disabledGroup: {fileID: 0}
   _disabledAlpha: 0.4
   _disabledTints: []
+--- !u!114 &3482584794845603933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8479361608949285762}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8fce3bfe43c64447a17e814067bf999, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shared::Shared.UI.Layout.Orientation.OrientationRect
+  _landscape:
+    _anchorMin: {x: 1, y: 0}
+    _anchorMax: {x: 1, y: 0}
+    _pivot: {x: 1, y: 0}
+    _anchoredPosition: {x: -32, y: 32}
+    _sizeDelta: {x: 272, y: 56}
+  _portrait:
+    _anchorMin: {x: 1, y: 0}
+    _anchorMax: {x: 1, y: 0}
+    _pivot: {x: 1, y: 0}
+    _anchoredPosition: {x: -32, y: 32}
+    _sizeDelta: {x: 272, y: 96}
 --- !u!1 &8937659530096249599
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using Features.Skins.Data;
 using Features.Skins.UI.Cards;
@@ -9,7 +10,10 @@ namespace Features.Upgrade.UI.Panels
 {
     public class UpgradeSkinCard : MonoBehaviour
     {
+        public event Action EmptyClicked;
+
         [SerializeField] private SkinCard _card;
+        [SerializeField] private Button _emptyButton;
         [SerializeField] private GameObject _placeholder;
         [SerializeField] private RectTransform _shaker;
         [SerializeField] private CanvasGroup _canvasGroup;
@@ -28,6 +32,14 @@ namespace Features.Upgrade.UI.Panels
         [SerializeField] private Ease _fadeEase = Ease.InQuad;
 
         private Sequence _sequence;
+
+        private void OnEnable()
+        {
+            if (_emptyButton != null)
+            {
+                _emptyButton.onClick.AddListener(EmptyButtonClickHandle);
+            }
+        }
 
         public void SetData(SkinCardData data)
         {
@@ -127,8 +139,18 @@ namespace Features.Upgrade.UI.Panels
             _card.SetDimmed(false);
         }
 
+        private void EmptyButtonClickHandle()
+        {
+            EmptyClicked?.Invoke();
+        }
+
         private void OnDisable()
         {
+            if (_emptyButton != null)
+            {
+                _emptyButton.onClick.RemoveListener(EmptyButtonClickHandle);
+            }
+
             ResetState();
         }
     }

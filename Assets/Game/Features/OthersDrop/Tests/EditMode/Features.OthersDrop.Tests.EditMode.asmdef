@@ -8,6 +8,7 @@
         "Shared",
         "Shared.Tests.EditMode",
         "QCore.Tools",
+        "QCore.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

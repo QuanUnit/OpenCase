@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Shared.UI.Layout.Orientation;
 using Shared.UI.Theme;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,12 +7,13 @@ using UnityEngine.UI;
 namespace Shared.UI.Effects
 {
     [DisallowMultipleComponent]
-    public class SelectionKnob : MonoBehaviour
+    public class SelectionKnob : MonoBehaviour, IOrientationRefreshable
     {
         [SerializeField] private RectTransform _knob;
         [SerializeField] private RectTransform _container;
         [SerializeField] private UiTheme _theme;
         [SerializeField] private Ease _ease = Ease.OutCubic;
+        [SerializeField] private bool _isMatchingOptionSize;
 
         private RectTransform _selected;
         private Tween _tween;
@@ -52,13 +54,37 @@ namespace Shared.UI.Effects
                 .SetLink(gameObject);
         }
 
+        public void RefreshLayout(LayoutOrientation orientation, bool isOrientationChanged)
+        {
+            if (_selected == null)
+            {
+                return;
+            }
+
+            _tween?.Kill();
+            _tween = null;
+            ApplyPosition(GetTargetX());
+            _isPlaced = true;
+        }
+
         private float GetTargetX()
         {
             LayoutRebuilder.ForceRebuildLayoutImmediate(_container);
+            MatchOptionSize();
 
             var center = _container.InverseTransformPoint(_selected.TransformPoint(_selected.rect.center));
 
             return center.x - _container.rect.center.x;
+        }
+
+        private void MatchOptionSize()
+        {
+            if (_isMatchingOptionSize == false)
+            {
+                return;
+            }
+
+            _knob.sizeDelta = _selected.rect.size;
         }
 
         private void ApplyPosition(float positionX)

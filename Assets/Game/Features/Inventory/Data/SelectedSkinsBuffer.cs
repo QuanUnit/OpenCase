@@ -24,6 +24,23 @@ namespace Features.Inventory.Data
             return _skins.Contains(skin);
         }
 
+        public bool ContainsAll(IEnumerable<Skin> skins)
+        {
+            var hasSkins = false;
+
+            foreach (var skin in skins)
+            {
+                if (_skins.Contains(skin) == false)
+                {
+                    return false;
+                }
+
+                hasSkins = true;
+            }
+
+            return hasSkins;
+        }
+
         public void Clear()
         {
             _skins.Clear();

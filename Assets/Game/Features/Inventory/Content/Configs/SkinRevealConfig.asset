@@ -18,6 +18,7 @@ MonoBehaviour:
   - 1
   - 0.9
   - 0.85
+  _portraitCardScale: 1.3
   _startDelay: 0.25
   _cascadeStep: 0.16
   _chromeFadeDuration: 0.3

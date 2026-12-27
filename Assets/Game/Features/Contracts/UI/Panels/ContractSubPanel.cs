@@ -58,6 +58,10 @@ namespace Features.Contracts.UI.Panels
         [SerializeField] private TextedCurrencyView _signatureInputsValue;
         [SerializeField] private TMP_Text _signatureOutcomePrice;
         [SerializeField] private ContractOutcomeTeaser _outcomeTeaser;
+        [SerializeField] private Button _signatureCloseButton;
+
+        [Header("Portrait")]
+        [SerializeField] private PickerPortraitScroll _portraitScroll;
 
         private readonly List<ContractOutcomeView> _outcomeViews = new List<ContractOutcomeView>();
         private ComponentPool<ContractOutcomeView> _outcomesPool;
@@ -68,12 +72,14 @@ namespace Features.Contracts.UI.Panels
             for (var index = 0; index < _slots.Length; index++)
             {
                 _slots[index].Clicked += SlotClickHandle;
+                _slots[index].EmptyClicked += SlotEmptyClickHandle;
             }
 
             _signButton.onClick.AddListener(SignButtonClickHandle);
             _signatureClearButton.onClick.AddListener(SignatureClearButtonClickHandle);
             _signatureConfirmButton.onClick.AddListener(SignatureConfirmButtonClickHandle);
             _signatureCancelButton.onClick.AddListener(SignatureCancelButtonClickHandle);
+            _signatureCloseButton.onClick.AddListener(SignatureCancelButtonClickHandle);
             _signaturePad.CoverageChanged += SignatureCoverageChangeHandle;
         }
 
@@ -152,7 +158,7 @@ namespace Features.Contracts.UI.Panels
 
             if (isChanged == true)
             {
-                _outcomesScroll.verticalNormalizedPosition = 1f;
+                ResetOutcomesScroll();
                 SetOutcomeTeaser(outcomes);
             }
 
@@ -207,7 +213,18 @@ namespace Features.Contracts.UI.Panels
         {
             _signatureClearButton.interactable = isInteractable;
             _signatureCancelButton.interactable = isInteractable;
+            _signatureCloseButton.interactable = isInteractable;
             _signatureConfirmButton.interactable = isInteractable;
+        }
+
+        private void ResetOutcomesScroll()
+        {
+            if (_outcomesScroll.isActiveAndEnabled == false)
+            {
+                return;
+            }
+
+            _outcomesScroll.verticalNormalizedPosition = 1f;
         }
 
         private void SetOutcomeTeaser(IReadOnlyList<ContractOutcomeView.Data> outcomes)
@@ -228,6 +245,11 @@ namespace Features.Contracts.UI.Panels
         private void SlotClickHandle(ContractSlotView sender)
         {
             SlotClicked?.Invoke(Array.IndexOf(_slots, sender));
+        }
+
+        private void SlotEmptyClickHandle()
+        {
+            _portraitScroll.ScrollToPicker();
         }
 
         private void SignButtonClickHandle()
@@ -260,12 +282,14 @@ namespace Features.Contracts.UI.Panels
             foreach (var slot in _slots)
             {
                 slot.Clicked -= SlotClickHandle;
+                slot.EmptyClicked -= SlotEmptyClickHandle;
             }
 
             _signButton.onClick.RemoveListener(SignButtonClickHandle);
             _signatureClearButton.onClick.RemoveListener(SignatureClearButtonClickHandle);
             _signatureConfirmButton.onClick.RemoveListener(SignatureConfirmButtonClickHandle);
             _signatureCancelButton.onClick.RemoveListener(SignatureCancelButtonClickHandle);
+            _signatureCloseButton.onClick.RemoveListener(SignatureCancelButtonClickHandle);
             _signaturePad.CoverageChanged -= SignatureCoverageChangeHandle;
         }
     }

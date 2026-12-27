@@ -1,11 +1,12 @@
 using System;
 using DG.Tweening;
+using Shared.UI.Layout.Orientation;
 using UnityEngine;
 
 namespace Shared.UI.Effects
 {
     [DisallowMultipleComponent]
-    public class TabIndicator : MonoBehaviour
+    public class TabIndicator : MonoBehaviour, IOrientationRefreshable
     {
         public int SelectedIndex => _selectedIndex;
 
@@ -14,13 +15,18 @@ namespace Shared.UI.Effects
         [SerializeField] private int _initialIndex;
         [SerializeField] private bool _matchWidth = true;
         [SerializeField] private float _widthPadding;
+        [SerializeField] private float _portraitWidthPadding;
         [SerializeField] private float _duration = 0.2f;
         [SerializeField] private Ease _ease = Ease.OutCubic;
         [SerializeField] private Color _activeColor = new Color32(0xF2, 0xF4, 0xF8, 0xFF);
+        [SerializeField] private Color _portraitActiveColor = new Color32(0xFF, 0x8A, 0x1F, 0xFF);
         [SerializeField] private Color _inactiveColor = new Color32(0x8B, 0x93, 0xA5, 0xFF);
 
         private int _selectedIndex = -1;
         private Tween _tween;
+        private LayoutOrientation _orientation;
+
+        private bool IsPortrait => _orientation == LayoutOrientation.Portrait;
 
         private void Start()
         {
@@ -32,6 +38,13 @@ namespace Shared.UI.Effects
 
         private void OnEnable()
         {
+            var root = GetComponentInParent<OrientationRoot>(true);
+
+            if (root != null)
+            {
+                _orientation = root.Current;
+            }
+
             if (_selectedIndex >= 0)
             {
                 SelectImmediately(_selectedIndex);
@@ -76,6 +89,18 @@ namespace Shared.UI.Effects
             Move(_tabs[index].Rect, _indicator.localPosition.x, _indicator.rect.width, 1f);
         }
 
+        public void RefreshLayout(LayoutOrientation orientation, bool isOrientationChanged)
+        {
+            _orientation = orientation;
+
+            if (_selectedIndex < 0)
+            {
+                return;
+            }
+
+            SelectImmediately(_selectedIndex);
+        }
+
         private int IndexOf(RectTransform tab)
         {
             for (var index = 0; index < _tabs.Length; index++)
@@ -99,16 +124,19 @@ namespace Shared.UI.Effects
 
             if (_matchWidth == true)
             {
-                var targetWidth = target.rect.width + _widthPadding;
+                var widthPadding = IsPortrait == true ? _portraitWidthPadding : _widthPadding;
+                var targetWidth = target.rect.width + widthPadding;
                 _indicator.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.LerpUnclamped(startWidth, targetWidth, progress));
             }
         }
 
         private void ApplyColors()
         {
+            var activeColor = IsPortrait == true ? _portraitActiveColor : _activeColor;
+
             for (var index = 0; index < _tabs.Length; index++)
             {
-                var color = index == _selectedIndex ? _activeColor : _inactiveColor;
+                var color = index == _selectedIndex ? activeColor : _inactiveColor;
 
                 foreach (var graphic in _tabs[index].Graphics)
                 {
