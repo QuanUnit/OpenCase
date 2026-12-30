@@ -33,3 +33,4 @@ MonoBehaviour:
   _detailsDelay: 0.4
   _inputUnlockDelay: 0.45
   _respinFadeDuration: 0.15
+  _freeEndLockDuration: 0.6

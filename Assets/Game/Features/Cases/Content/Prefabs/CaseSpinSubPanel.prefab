@@ -2502,10 +2502,12 @@ MonoBehaviour:
     FontSize: 30
     MinFontSize: 0
     Alignment: 514
+    WrappingMode: 0
   _portrait:
     FontSize: 44
     MinFontSize: 0
     Alignment: 514
+    WrappingMode: 0
 --- !u!1 &4761664796933540126
 GameObject:
   m_ObjectHideFlags: 0
@@ -4390,10 +4392,12 @@ MonoBehaviour:
     FontSize: 48
     MinFontSize: 0
     Alignment: 513
+    WrappingMode: 0
   _portrait:
     FontSize: 37
     MinFontSize: 22
     Alignment: 513
+    WrappingMode: 0
 --- !u!1 &6178123781943469580
 GameObject:
   m_ObjectHideFlags: 0
@@ -5319,6 +5323,10 @@ MonoBehaviour:
   _countKnob: {fileID: 2136521506674120065}
   _spinButton: {fileID: 3272249805079279464}
   _spinPrice: {fileID: 6025485304195595213}
+  _spinPriceSeparator: {fileID: 2479659671175576991}
+  _spinLabel: {fileID: 5726626389511189039}
+  _spinText: OPEN
+  _spinFreeText: OPEN FREE
   _spinButtonShine: {fileID: 6360296761571749468}
   _sellAllButton: {fileID: 2727221318892243406}
   _sellAllLabel: {fileID: 1455586162906738017}
@@ -5331,6 +5339,7 @@ MonoBehaviour:
   _caseName: {fileID: 6185685147189326496}
   _caseItemsCountText: {fileID: 6991676122014738265}
   _caseItemsCountFormat: '{0} ITEMS'
+  _caseItemsAndFreeOpensFormat: "{0} \xB7 {1}"
   _caseIcon: {fileID: 3871766583911641608}
   _caseIconPunch: {fileID: 4744834467216771160}
   _caseHalo: {fileID: 1866484113121918012}
@@ -5705,6 +5714,7 @@ MonoBehaviour:
         _pivot: {x: 0.5, y: 1}
         _anchoredPosition: {x: 0, y: -884}
         _sizeDelta: {x: 400, y: 76}
+  _portraitObjects: []
 --- !u!114 &3723098426495261014
 MonoBehaviour:
   m_ObjectHideFlags: 0

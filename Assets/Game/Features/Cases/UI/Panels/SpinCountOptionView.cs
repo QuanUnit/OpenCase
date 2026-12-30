@@ -18,6 +18,7 @@ namespace Features.Cases.UI.Panels
         [SerializeField] private UiTheme _theme;
 
         private bool _isSelected;
+        private bool _isLimited;
 
         private void OnEnable()
         {
@@ -37,6 +38,13 @@ namespace Features.Cases.UI.Panels
             Refresh();
         }
 
+        public void SetLimited(bool isLimited)
+        {
+            _isLimited = isLimited;
+
+            Refresh();
+        }
+
         public void SetInteractable(bool isInteractable)
         {
             _button.interactable = isInteractable;
@@ -46,7 +54,17 @@ namespace Features.Cases.UI.Panels
 
         private void Refresh()
         {
-            _text.color = _theme.GetColor(_isSelected == true ? UiColorToken.Background : UiColorToken.TextMuted);
+            _text.color = _theme.GetColor(GetColorToken());
+        }
+
+        private UiColorToken GetColorToken()
+        {
+            if (_isSelected == true)
+            {
+                return UiColorToken.Background;
+            }
+
+            return _isLimited == true ? UiColorToken.TextFaint : UiColorToken.TextMuted;
         }
 
         private void ClickHandle()

@@ -14,21 +14,35 @@ namespace Features.Cases.UI.Presenters
         private readonly IUIPanelsService _panelsService;
         private readonly ICasesDatabaseService _casesDatabaseService;
         private readonly IContentLoader _contentLoader;
+        private readonly IFreeCaseOpeningsService _freeCaseOpeningsService;
         
         private Panel _openedChildPanel;
 
-        public CasesSubPanelPresenter(IUIPanelsService panelsService, ICasesDatabaseService casesDatabaseService, IContentLoader contentLoader)
+        public CasesSubPanelPresenter(IUIPanelsService panelsService, ICasesDatabaseService casesDatabaseService, IContentLoader contentLoader, IFreeCaseOpeningsService freeCaseOpeningsService)
         {
             _panelsService = panelsService;
             _casesDatabaseService = casesDatabaseService;
             _contentLoader = contentLoader;
+            _freeCaseOpeningsService = freeCaseOpeningsService;
         }
         
         protected override void StartPresentingInternal()
         {
             Panel.CaseOpenClicked += CaseOpenClickHandle;
+            _freeCaseOpeningsService.Changed += FreeOpeningsChangeHandle;
             
             Panel.CreateCasesViews(_casesDatabaseService.AllCases, CreateIconSource);
+            RefreshFreeCases();
+        }
+
+        private void FreeOpeningsChangeHandle()
+        {
+            RefreshFreeCases();
+        }
+
+        private void RefreshFreeCases()
+        {
+            Panel.SetFreeCases(_freeCaseOpeningsService.Items, _casesDatabaseService.GetCaseById, CreateIconSource);
         }
 
         private ContentImageSource CreateIconSource(CaseConfig caseConfig)
@@ -50,6 +64,7 @@ namespace Features.Cases.UI.Presenters
             }
             
             Panel.CaseOpenClicked -= CaseOpenClickHandle;
+            _freeCaseOpeningsService.Changed -= FreeOpeningsChangeHandle;
         }
     }
 }

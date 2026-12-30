@@ -45,6 +45,18 @@ namespace Features.Cases.Tests.EditMode
             LogAssert.NoUnexpectedReceived();
         }
 
+        [Test]
+        public void RequestOpenCase_RaisesCaseOpenClicked()
+        {
+            var panel = CreatePanel(CreateGameObject("Content").transform);
+            var openedId = default(CaseId);
+            panel.CaseOpenClicked += caseId => openedId = caseId;
+
+            panel.RequestOpenCase(new CaseId("Case_A"));
+
+            Assert.That(openedId, Is.EqualTo(new CaseId("Case_A")));
+        }
+
         private CasesSubPanel CreatePanel(Transform content)
         {
             var panelObject = CreateGameObject("CasesSubPanel");

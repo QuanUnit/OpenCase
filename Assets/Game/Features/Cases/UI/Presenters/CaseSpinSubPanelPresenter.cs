@@ -18,6 +18,7 @@ using QCore.UISystem.Presenters;
 using QCore.UISystem.Services;
 using Shared.ContentLoading;
 using Shared.Economy;
+using Shared.Lifecycle;
 using Shared.Tools.Random;
 using UnityEngine;
 
@@ -37,6 +38,8 @@ namespace Features.Cases.UI.Presenters
         private readonly ISkinSellService _skinSellService;
         private readonly ISkinRevealNotifier _skinRevealNotifier;
         private readonly ISkinsUIContextDataService _skinsUIContextDataService;
+        private readonly IRevealGate _revealGate;
+        private readonly IFreeCaseOpeningsService _freeCaseOpeningsService;
 
         private readonly List<SkinSlot> _revealedSlots = new List<SkinSlot>();
         private readonly List<SlotRevealSize> _revealSizes = new List<SlotRevealSize>();
@@ -46,13 +49,15 @@ namespace Features.Cases.UI.Presenters
         private SkinRevealSession _session;
         private IReadOnlyList<HorizontalSlotMachine> _slotMachines;
         private ReelsPhase _reelsPhase;
+        private IDisposable _revealHold;
         private bool _isPresenting;
         private bool _isSpinning;
         private bool _isReelsResizePending;
         private int _spinRunId;
-        private int _count;
+        private int _selectedCount;
+        private CaseSpinOffer _offer;
 
-        public CaseSpinSubPanelPresenter(ICasesDatabaseService casesDatabaseService, IUIPanelsService panelsService, ISkinsDatabaseService skinsDatabaseService, ISkinCardDataFactory skinCardDataFactory, IWallet<Money> wallet, ICaseOpeningService caseOpeningService, IRandomSource random, CaseSpinConfig caseSpinConfig, IContentLoader contentLoader, ISkinSellService skinSellService, ISkinRevealNotifier skinRevealNotifier, ISkinsUIContextDataService skinsUIContextDataService)
+        public CaseSpinSubPanelPresenter(ICasesDatabaseService casesDatabaseService, IUIPanelsService panelsService, ISkinsDatabaseService skinsDatabaseService, ISkinCardDataFactory skinCardDataFactory, IWallet<Money> wallet, ICaseOpeningService caseOpeningService, IRandomSource random, CaseSpinConfig caseSpinConfig, IContentLoader contentLoader, ISkinSellService skinSellService, ISkinRevealNotifier skinRevealNotifier, ISkinsUIContextDataService skinsUIContextDataService, IRevealGate revealGate, IFreeCaseOpeningsService freeCaseOpeningsService)
         {
             _casesDatabaseService = casesDatabaseService;
             _panelsService = panelsService;
@@ -66,7 +71,9 @@ namespace Features.Cases.UI.Presenters
             _skinSellService = skinSellService;
             _skinRevealNotifier = skinRevealNotifier;
             _skinsUIContextDataService = skinsUIContextDataService;
-            _count = caseSpinConfig.MinCount;
+            _revealGate = revealGate;
+            _freeCaseOpeningsService = freeCaseOpeningsService;
+            _selectedCount = caseSpinConfig.MinCount;
         }
 
         protected override void StartPresentingInternal()
@@ -77,6 +84,7 @@ namespace Features.Cases.UI.Presenters
             Panel.SellAllClicked += SellAllClickHandle;
             Panel.LayoutRefreshed += LayoutRefreshHandle;
             _wallet.Changed += WalletChangeHandle;
+            _freeCaseOpeningsService.Changed += FreeOpeningsChangeHandle;
 
             _isPresenting = true;
             _isSpinning = false;
@@ -92,7 +100,7 @@ namespace Features.Cases.UI.Presenters
             Panel.PrewarmSlotMachines(_caseSpinConfig.MaxCount);
             Panel.SetSpinState(false);
 
-            ApplyCount(_count);
+            ApplyCount(_selectedCount);
         }
 
         public void SetPayload(CaseId payload)
@@ -143,25 +151,45 @@ namespace Features.Cases.UI.Presenters
 
         private void ApplyCount(int count)
         {
-            _count = Mathf.Clamp(count, _caseSpinConfig.MinCount, _caseSpinConfig.MaxCount);
+            _selectedCount = count;
 
             ClearReveal();
+            RefreshOffer();
 
-            Panel.SetSelectedCount(_count);
-            Panel.SetSpinPrice(_caseOpeningService.GetTotalPrice(_caseConfig.Id, _count).ToUnits());
-            _slotMachines = Panel.PrepareSlotMachines(_count, DefineSecondarySlotData, ConfigureSlot);
-
-            RefreshAffordability();
+            _slotMachines = Panel.PrepareSlotMachines(_offer.Count, DefineSecondarySlotData, ConfigureSlot);
         }
 
-        private void RefreshAffordability()
+        private void RefreshOffer()
         {
+            var freeCount = _freeCaseOpeningsService.GetCount(_caseConfig.Id);
+
+            _offer = CaseSpinOffers.Create(freeCount, _selectedCount, _caseSpinConfig.MinCount, _caseSpinConfig.MaxCount);
+
+            Panel.SetCountLimit(_offer.MaxCount);
+            Panel.SetSelectedCount(_offer.Count);
+            Panel.SetSpinPrice(_caseOpeningService.GetTotalPrice(_caseConfig.Id, _offer.Count).ToUnits());
+            Panel.SetFreeOpens(freeCount);
             Panel.SetSpinAffordable(CanSpinCase());
+        }
+
+        private void RefreshOfferWhenIdle()
+        {
+            if (_isSpinning == true)
+            {
+                return;
+            }
+
+            RefreshOffer();
+
+            if (_reelsPhase == ReelsPhase.Idle && _slotMachines.Count != _offer.Count)
+            {
+                _slotMachines = Panel.PrepareSlotMachines(_offer.Count, DefineSecondarySlotData, ConfigureSlot);
+            }
         }
 
         private void CountSelectHandle(int count)
         {
-            if (_isSpinning == true || count == _count)
+            if (_isSpinning == true || count == _offer.Count || count > _offer.MaxCount)
             {
                 return;
             }
@@ -171,7 +199,12 @@ namespace Features.Cases.UI.Presenters
 
         private void WalletChangeHandle(IWallet<Money> sender, Money delta, Money current)
         {
-            RefreshAffordability();
+            RefreshOfferWhenIdle();
+        }
+
+        private void FreeOpeningsChangeHandle()
+        {
+            RefreshOfferWhenIdle();
         }
 
         private void BackClickHandle()
@@ -180,6 +213,7 @@ namespace Features.Cases.UI.Presenters
             _spinRunId++;
             ClearReveal();
             Panel.StopSlotMachines();
+            _revealHold?.Dispose();
 
             _panelsService.Close(Panel.GetType());
         }
@@ -191,11 +225,19 @@ namespace Features.Cases.UI.Presenters
                 return;
             }
 
-            var count = _count;
+            var count = _offer.Count;
+            var isFree = _offer.IsFree;
             var isRevealed = _session != null;
 
-            if (_caseOpeningService.TryOpen(_caseConfig.Id, count, out var skins) == false)
+            _isSpinning = true;
+            _revealHold = _revealGate.Hold();
+
+            if (TryOpen(count, isFree, out var skins) == false)
             {
+                _isSpinning = false;
+                _revealHold.Dispose();
+                RefreshOffer();
+
                 return;
             }
 
@@ -206,17 +248,26 @@ namespace Features.Cases.UI.Presenters
                 winSlots.Add(new SlotData(skin.ConfigId));
             }
 
-            _isSpinning = true;
             _spinRunId++;
             ClearReveal();
             _reelsPhase = ReelsPhase.Clearing;
             Panel.SetSpinState(true);
             Panel.ScrollToSlotMachines();
 
-            RunSpins(count, winSlots, skins, isRevealed, _spinRunId).Forget();
+            RunSpins(count, winSlots, skins, isRevealed, isFree, _spinRunId, _revealHold).Forget();
         }
 
-        private async UniTaskVoid RunSpins(int count, IReadOnlyList<SlotData> winSlots, IReadOnlyList<Skin> skins, bool isRevealed, int spinRunId)
+        private bool TryOpen(int count, bool isFree, out IReadOnlyList<Skin> skins)
+        {
+            if (isFree == true)
+            {
+                return _caseOpeningService.TryOpenFree(_caseConfig.Id, count, out skins);
+            }
+
+            return _caseOpeningService.TryOpen(_caseConfig.Id, count, out skins);
+        }
+
+        private async UniTaskVoid RunSpins(int count, IReadOnlyList<SlotData> winSlots, IReadOnlyList<Skin> skins, bool isRevealed, bool isFree, int spinRunId, IDisposable revealHold)
         {
             try
             {
@@ -253,6 +304,11 @@ namespace Features.Cases.UI.Presenters
                 {
                     await RevealWinners(skins, spinRunId);
                 }
+
+                if (IsCurrentRun(spinRunId) == true && isFree == true)
+                {
+                    await LockAfterLastFreeOpening();
+                }
             }
             catch (Exception exception) when (exception is OperationCanceledException == false)
             {
@@ -260,13 +316,27 @@ namespace Features.Cases.UI.Presenters
             }
             finally
             {
+                revealHold.Dispose();
+
                 if (IsCurrentRun(spinRunId) == true)
                 {
                     _isSpinning = false;
                     Panel.SetSpinState(false);
-                    RefreshAffordability();
+                    RefreshOffer();
                 }
             }
+        }
+
+        private async UniTask LockAfterLastFreeOpening()
+        {
+            RefreshOffer();
+
+            if (_offer.IsFree == true)
+            {
+                return;
+            }
+
+            await UniTask.Delay(TimeSpan.FromSeconds(_caseSpinConfig.FreeEndLockDuration), true);
         }
 
         private async UniTask RevealWinners(IReadOnlyList<Skin> skins, int spinRunId)
@@ -360,7 +430,7 @@ namespace Features.Cases.UI.Presenters
 
         private void RelayoutIdleReels()
         {
-            _slotMachines = Panel.PrepareSlotMachines(_count, DefineSecondarySlotData, ConfigureSlot);
+            _slotMachines = Panel.PrepareSlotMachines(_offer.Count, DefineSecondarySlotData, ConfigureSlot);
 
             foreach (var slotMachine in _slotMachines)
             {
@@ -501,7 +571,7 @@ namespace Features.Cases.UI.Presenters
                 return false;
             }
 
-            return _caseOpeningService.CanOpen(_caseConfig.Id, _count);
+            return _offer.IsFree == true || _caseOpeningService.CanOpen(_caseConfig.Id, _offer.Count);
         }
 
         private SlotData DefineSecondarySlotData()
@@ -526,6 +596,7 @@ namespace Features.Cases.UI.Presenters
             Panel.SellAllClicked -= SellAllClickHandle;
             Panel.LayoutRefreshed -= LayoutRefreshHandle;
             _wallet.Changed -= WalletChangeHandle;
+            _freeCaseOpeningsService.Changed -= FreeOpeningsChangeHandle;
 
             _isPresenting = false;
             _isSpinning = false;
@@ -535,6 +606,7 @@ namespace Features.Cases.UI.Presenters
             ReleaseCaseIcons();
 
             Panel.StopSlotMachines();
+            _revealHold?.Dispose();
         }
 
         private enum ReelsPhase

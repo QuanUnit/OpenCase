@@ -17,6 +17,7 @@ using Features.Wallet.Services;
 using QCore.UISystem.Presenters;
 using QCore.UISystem.Services;
 using Shared.Economy;
+using Shared.Lifecycle;
 
 namespace Features.Upgrade.UI.Presenters
 {
@@ -31,6 +32,7 @@ namespace Features.Upgrade.UI.Presenters
         private readonly ISkinCardDataFactory _skinCardDataFactory;
         private readonly IUIPanelsService _panelsService;
         private readonly ISkinLockService _skinLockService;
+        private readonly IRevealGate _revealGate;
         private readonly List<Skin> _sources = new List<Skin>();
         private readonly List<Skin> _targets = new List<Skin>();
         private readonly List<SkinCardData> _targetsData = new List<SkinCardData>();
@@ -40,10 +42,11 @@ namespace Features.Upgrade.UI.Presenters
         private int _targetIndex = NoSelection;
         private Money _extra;
         private bool _isRolling;
+        private IDisposable _revealHold;
         private CancellationTokenSource _rollCancellation;
         private SkinPickerController _skinPicker;
 
-        public UpgradeSubPanelPresenter(IUpgradeService upgradeService, IInventoryService inventoryService, IWallet<Money> wallet, UpgradeConfig upgradeConfig, ISkinCardDataFactory skinCardDataFactory, IUIPanelsService panelsService, ISkinLockService skinLockService)
+        public UpgradeSubPanelPresenter(IUpgradeService upgradeService, IInventoryService inventoryService, IWallet<Money> wallet, UpgradeConfig upgradeConfig, ISkinCardDataFactory skinCardDataFactory, IUIPanelsService panelsService, ISkinLockService skinLockService, IRevealGate revealGate)
         {
             _upgradeService = upgradeService;
             _inventoryService = inventoryService;
@@ -52,6 +55,7 @@ namespace Features.Upgrade.UI.Presenters
             _skinCardDataFactory = skinCardDataFactory;
             _panelsService = panelsService;
             _skinLockService = skinLockService;
+            _revealGate = revealGate;
         }
 
         protected override void StartPresentingInternal()
@@ -203,6 +207,7 @@ namespace Features.Upgrade.UI.Presenters
             }
 
             _isRolling = true;
+            _revealHold = _revealGate.Hold();
 
             var offer = _upgradeService.CreateOffer(_sources, _targets[_targetIndex], _extra);
             var result = _upgradeService.Upgrade(offer);
@@ -210,6 +215,7 @@ namespace Features.Upgrade.UI.Presenters
             if (result == UpgradeResult.Rejected)
             {
                 _isRolling = false;
+                _revealHold.Dispose();
 
                 RefreshExtraAndChances();
                 return;
@@ -217,61 +223,68 @@ namespace Features.Upgrade.UI.Presenters
 
             Panel.ScrollToTop();
 
-            Roll(offer, result == UpgradeResult.Success, _rollCancellation.Token).Forget();
+            Roll(offer, result == UpgradeResult.Success, _revealHold, _rollCancellation.Token).Forget();
         }
 
-        private async UniTaskVoid Roll(UpgradeOffer offer, bool isSuccess, CancellationToken cancellationToken)
+        private async UniTaskVoid Roll(UpgradeOffer offer, bool isSuccess, IDisposable revealHold, CancellationToken cancellationToken)
         {
-            Panel.SetInputBlocked(true);
-
-            var isCanceled = await Panel
-                .PlayRoll(offer.Chance, isSuccess, _upgradeConfig.RollTurns, _upgradeConfig.RollDuration, cancellationToken)
-                .SuppressCancellationThrow();
-
-            if (isCanceled == true || Panel.gameObject.activeInHierarchy == false)
+            try
             {
-                return;
-            }
+                Panel.SetInputBlocked(true);
 
-            Panel.PlayResult(isSuccess, _skinCardDataFactory.Create(offer.Target));
+                var isCanceled = await Panel
+                    .PlayRoll(offer.Chance, isSuccess, _upgradeConfig.RollTurns, _upgradeConfig.RollDuration, cancellationToken)
+                    .SuppressCancellationThrow();
 
-            var holdDuration = isSuccess == true ? _upgradeConfig.WinHoldDuration : _upgradeConfig.ResultHoldDuration;
+                if (isCanceled == true || Panel.gameObject.activeInHierarchy == false)
+                {
+                    return;
+                }
 
-            isCanceled = await UniTask
-                .Delay(TimeSpan.FromSeconds(holdDuration), DelayType.UnscaledDeltaTime, PlayerLoopTiming.Update, cancellationToken)
-                .SuppressCancellationThrow();
+                Panel.PlayResult(isSuccess, _skinCardDataFactory.Create(offer.Target));
 
-            if (isCanceled == true)
-            {
-                return;
-            }
+                var holdDuration = isSuccess == true ? _upgradeConfig.WinHoldDuration : _upgradeConfig.ResultHoldDuration;
 
-            if (isSuccess == false)
-            {
-                isCanceled = await Panel
-                    .PlayLostFadeOut(_upgradeConfig.LostFadeDuration, cancellationToken)
+                isCanceled = await UniTask
+                    .Delay(TimeSpan.FromSeconds(holdDuration), DelayType.UnscaledDeltaTime, PlayerLoopTiming.Update, cancellationToken)
                     .SuppressCancellationThrow();
 
                 if (isCanceled == true)
                 {
                     return;
                 }
+
+                if (isSuccess == false)
+                {
+                    isCanceled = await Panel
+                        .PlayLostFadeOut(_upgradeConfig.LostFadeDuration, cancellationToken)
+                        .SuppressCancellationThrow();
+
+                    if (isCanceled == true)
+                    {
+                        return;
+                    }
+                }
+
+                _isRolling = false;
+
+                RefreshSkins();
+                ClearSelection();
+                Panel.ResetResult();
+                Panel.SetInputBlocked(false);
+
+                if (isSuccess == true)
+                {
+                    _skinPicker.CloseDropdowns();
+
+                    var request = new SkinRevealRequest(new[] { offer.Target }, SkinRevealKind.Upgrade, offer.Sources, offer.Extra);
+
+                    _panelsService.OpenWithPayload<SkinRevealPanel, SkinRevealRequest>(request);
+                }
             }
-
-            _isRolling = false;
-
-            RefreshSkins();
-            ClearSelection();
-            Panel.ResetResult();
-            Panel.SetInputBlocked(false);
-
-            if (isSuccess == true)
+            finally
             {
-                _skinPicker.CloseDropdowns();
-
-                var request = new SkinRevealRequest(new[] { offer.Target }, SkinRevealKind.Upgrade, offer.Sources, offer.Extra);
-
-                _panelsService.OpenWithPayload<SkinRevealPanel, SkinRevealRequest>(request);
+                revealHold.Dispose();
             }
         }
 
@@ -408,6 +421,7 @@ namespace Features.Upgrade.UI.Presenters
             _rollCancellation.Cancel();
             _rollCancellation.Dispose();
             _isRolling = false;
+            _revealHold?.Dispose();
 
             _skinPicker.SkinClicked -= SkinClickHandle;
             _skinPicker.Stop();

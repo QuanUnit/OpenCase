@@ -19,6 +19,7 @@ namespace Kernel.Installers
             Container.Bind<IProgressResetter>().To<ProgressResetter>().AsSingle();
             Container.Bind<IRandomSource>().To<UnityRandomSource>().AsSingle();
             Container.Bind<IStakeNotifier>().To<StakeNotifier>().AsSingle();
+            Container.Bind<IRevealGate>().To<RevealGate>().AsSingle();
             Container.Bind<IWallClock>().To<SystemWallClock>().AsSingle();
             Container.Bind<IContentAssetSource>().To<AddressablesContentAssetSource>().AsSingle();
             Container.Bind<IContentSizeEstimator>().To<TextureContentSizeEstimator>().AsSingle();

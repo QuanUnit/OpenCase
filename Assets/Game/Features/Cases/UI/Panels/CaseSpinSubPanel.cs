@@ -45,6 +45,10 @@ namespace Features.Cases.UI.Panels
         [Header("Spin button")]
         [SerializeField] private Button _spinButton;
         [SerializeField] private TextedCurrencyView _spinPrice;
+        [SerializeField] private GameObject _spinPriceSeparator;
+        [SerializeField] private TMP_Text _spinLabel;
+        [SerializeField] private string _spinText = "OPEN";
+        [SerializeField] private string _spinFreeText = "OPEN FREE";
         [SerializeField] private Behaviour _spinButtonShine;
 
         [Header("Sell all")]
@@ -63,6 +67,7 @@ namespace Features.Cases.UI.Panels
         [SerializeField] private TMP_Text _caseName;
         [SerializeField] private TMP_Text _caseItemsCountText;
         [SerializeField] private string _caseItemsCountFormat = "{0} ITEMS";
+        [SerializeField] private string _caseItemsAndFreeOpensFormat = "{0} · {1}";
         [SerializeField] private AsyncImage _caseIcon;
         [SerializeField] private ScalePunch _caseIconPunch;
         [SerializeField] private Image _caseHalo;
@@ -103,6 +108,8 @@ namespace Features.Cases.UI.Panels
         private Color _sellAllLabelColor;
         private bool _isSpinning;
         private bool _isAffordable = true;
+        private int _countLimit = int.MaxValue;
+        private int _caseItemsCount;
         private bool _isReelsLayoutPending;
 
         protected override void Awake()
@@ -126,7 +133,7 @@ namespace Features.Cases.UI.Panels
             var color = CaseAccentColors.Resolve(accentColor, _fallbackAccentColor);
 
             _caseName.text = caseName;
-            _caseItemsCountText.text = string.Format(_caseItemsCountFormat, itemsCount);
+            _caseItemsCount = itemsCount;
             _caseIcon.Bind(icon);
             _caseHalo.color = color.WithAlpha(_caseHaloAlpha);
             _casePedestal.color = color.WithAlpha(_casePedestalAlpha);
@@ -200,6 +207,26 @@ namespace Features.Cases.UI.Panels
         public void SetSpinPrice(float price)
         {
             _spinPrice.SetView(price);
+        }
+
+        public void SetFreeOpens(int freeCount)
+        {
+            var isFree = freeCount > 0;
+
+            _spinLabel.text = isFree == true ? _spinFreeText : _spinText;
+            _spinPriceSeparator.SetActive(isFree == false);
+            _spinPrice.gameObject.SetActive(isFree == false);
+
+            var itemsText = string.Format(_caseItemsCountFormat, _caseItemsCount);
+
+            _caseItemsCountText.text = isFree == true ? string.Format(_caseItemsAndFreeOpensFormat, itemsText, FreeOpeningsFormatter.Format(freeCount)) : itemsText;
+        }
+
+        public void SetCountLimit(int maxCount)
+        {
+            _countLimit = maxCount;
+
+            RefreshCountOptionsInteractable();
         }
 
         public void SetCaseContents(IReadOnlyList<SkinCardData> items)
@@ -467,7 +494,8 @@ namespace Features.Cases.UI.Panels
         {
             foreach (var countOption in _countOptions)
             {
-                countOption.SetInteractable(_isSpinning == false);
+                countOption.SetLimited(countOption.Count > _countLimit);
+                countOption.SetInteractable(_isSpinning == false && countOption.Count <= _countLimit);
             }
 
             _countSelectorGroup.alpha = _isSpinning == true ? _countSelectorDisabledAlpha : 1f;

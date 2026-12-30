@@ -21,10 +21,26 @@ namespace Features.Cases.UI.Panels
         [SerializeField] private GameObject _casesGridPrefab;
 
         [SerializeField] private Transform _viewport;
+        [SerializeField] private FreeCasesBlock _freeCasesBlock;
 
         private readonly Dictionary<CaseId, CaseView> _createdCasesMap = new Dictionary<CaseId, CaseView>();
         private readonly List<CaseId> _builtCaseIds = new List<CaseId>();
         private readonly List<GameObject> _createdObjects = new List<GameObject>();
+
+        private void OnEnable()
+        {
+            _freeCasesBlock.OpenClicked += RequestOpenCase;
+        }
+
+        public void SetFreeCases(IReadOnlyList<FreeCaseOpenings> items, Func<CaseId, CaseConfig> getCase, Func<CaseConfig, ContentImageSource> iconSourceFactory)
+        {
+            _freeCasesBlock.SetItems(items, getCase, iconSourceFactory);
+        }
+
+        public void RequestOpenCase(CaseId caseId)
+        {
+            CaseOpenClicked?.Invoke(caseId);
+        }
 
         public void CreateCasesViews(IEnumerable<KeyValue<CasesCategory, List<CaseConfig>>> casesData, Func<CaseConfig, ContentImageSource> iconSourceFactory)
         {
@@ -60,7 +76,7 @@ namespace Features.Cases.UI.Panels
 
         private void CaseOpenClickHandle(CaseView sender)
         {
-            CaseOpenClicked?.Invoke(sender.CaseId);
+            RequestOpenCase(sender.CaseId);
         }
 
         private CaseView CreateCaseView(CaseConfig caseConfig, ContentImageSource iconSource, Transform parent)
@@ -96,6 +112,11 @@ namespace Features.Cases.UI.Panels
             _createdObjects.Clear();
             _createdCasesMap.Clear();
             _builtCaseIds.Clear();
+        }
+
+        private void OnDisable()
+        {
+            _freeCasesBlock.OpenClicked -= RequestOpenCase;
         }
 
         private void OnDestroy()

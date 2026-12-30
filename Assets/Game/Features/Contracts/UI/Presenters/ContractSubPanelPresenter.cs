@@ -17,6 +17,7 @@ using Features.Skins.Services;
 using QCore.UISystem.Presenters;
 using QCore.UISystem.Services;
 using Shared.Economy;
+using Shared.Lifecycle;
 using UnityEngine;
 
 namespace Features.Contracts.UI.Presenters
@@ -30,13 +31,15 @@ namespace Features.Contracts.UI.Presenters
         private readonly ISkinCardDataFactory _skinCardDataFactory;
         private readonly IUIPanelsService _panelsService;
         private readonly ISkinLockService _skinLockService;
+        private readonly IRevealGate _revealGate;
 
         private readonly List<Skin> _inputs = new List<Skin>();
         private bool _isExecuting;
+        private IDisposable _revealHold;
         private CancellationTokenSource _executeCancellation;
         private SkinPickerController _skinPicker;
 
-        public ContractSubPanelPresenter(IContractService contractService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ContractConfig contractConfig, ISkinCardDataFactory skinCardDataFactory, IUIPanelsService panelsService, ISkinLockService skinLockService)
+        public ContractSubPanelPresenter(IContractService contractService, IInventoryService inventoryService, ISkinsDatabaseService skinsDatabaseService, ContractConfig contractConfig, ISkinCardDataFactory skinCardDataFactory, IUIPanelsService panelsService, ISkinLockService skinLockService, IRevealGate revealGate)
         {
             _contractService = contractService;
             _inventoryService = inventoryService;
@@ -45,6 +48,7 @@ namespace Features.Contracts.UI.Presenters
             _skinCardDataFactory = skinCardDataFactory;
             _panelsService = panelsService;
             _skinLockService = skinLockService;
+            _revealGate = revealGate;
         }
 
         protected override void StartPresentingInternal()
@@ -151,43 +155,53 @@ namespace Features.Contracts.UI.Presenters
             _isExecuting = true;
             Panel.SetSignatureButtonsInteractable(false);
 
-            var isExecuted = _contractService.TryExecute(_inputs, out var result);
+            var revealHold = _revealGate.Hold();
+            _revealHold = revealHold;
 
-            if (isExecuted == false)
+            try
             {
+                var isExecuted = _contractService.TryExecute(_inputs, out var result);
+
+                if (isExecuted == false)
+                {
+                    _isExecuting = false;
+                    Panel.HideSignature();
+                    RemoveMissingInputs();
+                    Refresh();
+                    return;
+                }
+
+                var inputs = _inputs.ToArray();
+
+                _inputs.Clear();
+                Panel.SetInputBlocked(true);
+
+                var isCanceled = await UniTask
+                    .Delay(TimeSpan.FromSeconds(_contractConfig.ResultRevealDelay), DelayType.UnscaledDeltaTime, PlayerLoopTiming.Update, cancellationToken)
+                    .SuppressCancellationThrow();
+
+                if (isCanceled == true || Panel.gameObject.activeInHierarchy == false)
+                {
+                    return;
+                }
+
                 _isExecuting = false;
+
                 Panel.HideSignature();
-                RemoveMissingInputs();
+                Panel.SetInputBlocked(false);
+
                 Refresh();
-                return;
+
+                _skinPicker.CloseDropdowns();
+
+                var request = new SkinRevealRequest(new[] { result }, SkinRevealKind.Contract, inputs, default(Money));
+
+                _panelsService.OpenWithPayload<SkinRevealPanel, SkinRevealRequest>(request);
             }
-
-            var inputs = _inputs.ToArray();
-
-            _inputs.Clear();
-            Panel.SetInputBlocked(true);
-
-            var isCanceled = await UniTask
-                .Delay(TimeSpan.FromSeconds(_contractConfig.ResultRevealDelay), DelayType.UnscaledDeltaTime, PlayerLoopTiming.Update, cancellationToken)
-                .SuppressCancellationThrow();
-
-            if (isCanceled == true || Panel.gameObject.activeInHierarchy == false)
+            finally
             {
-                return;
+                revealHold.Dispose();
             }
-
-            _isExecuting = false;
-
-            Panel.HideSignature();
-            Panel.SetInputBlocked(false);
-
-            Refresh();
-
-            _skinPicker.CloseDropdowns();
-
-            var request = new SkinRevealRequest(new[] { result }, SkinRevealKind.Contract, inputs, default(Money));
-
-            _panelsService.OpenWithPayload<SkinRevealPanel, SkinRevealRequest>(request);
         }
 
         private void Refresh()
@@ -282,6 +296,7 @@ namespace Features.Contracts.UI.Presenters
             _executeCancellation.Cancel();
             _executeCancellation.Dispose();
             _isExecuting = false;
+            _revealHold?.Dispose();
 
             _skinPicker.SkinClicked -= SkinClickHandle;
             _skinPicker.Stop();

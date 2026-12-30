@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Features.Inventory.Configs;
 using Features.Inventory.Data;
@@ -8,6 +9,7 @@ using Features.Skins.Services;
 using QCore.UISystem.Presenters;
 using QCore.UISystem.Services;
 using Shared.Economy;
+using Shared.Lifecycle;
 
 namespace Features.Inventory.UI.Presenters
 {
@@ -19,12 +21,14 @@ namespace Features.Inventory.UI.Presenters
         private readonly ISkinRevealNotifier _skinRevealNotifier;
         private readonly ISkinsUIContextDataService _skinsUIContextDataService;
         private readonly SkinRevealConfig _config;
+        private readonly IRevealGate _revealGate;
 
         private SkinRevealRequest _request;
         private SkinRevealSession _session;
         private bool _isNotified;
+        private IDisposable _revealHold;
 
-        public SkinRevealPanelPresenter(ISkinCardDataFactory skinCardDataFactory, ISkinSellService skinSellService, IUIPanelsService uiPanelsService, ISkinRevealNotifier skinRevealNotifier, ISkinsUIContextDataService skinsUIContextDataService, SkinRevealConfig config)
+        public SkinRevealPanelPresenter(ISkinCardDataFactory skinCardDataFactory, ISkinSellService skinSellService, IUIPanelsService uiPanelsService, ISkinRevealNotifier skinRevealNotifier, ISkinsUIContextDataService skinsUIContextDataService, SkinRevealConfig config, IRevealGate revealGate)
         {
             _skinCardDataFactory = skinCardDataFactory;
             _skinSellService = skinSellService;
@@ -32,6 +36,7 @@ namespace Features.Inventory.UI.Presenters
             _skinRevealNotifier = skinRevealNotifier;
             _skinsUIContextDataService = skinsUIContextDataService;
             _config = config;
+            _revealGate = revealGate;
         }
 
         public void SetPayload(SkinRevealRequest payload)
@@ -41,6 +46,8 @@ namespace Features.Inventory.UI.Presenters
 
         protected override void StartPresentingInternal()
         {
+            _revealHold = _revealGate.Hold();
+
             var sellPrices = new List<Money>();
 
             foreach (var skin in _request.Skins)
@@ -84,6 +91,7 @@ namespace Features.Inventory.UI.Presenters
             Panel.BestRevealed -= BestRevealHandle;
 
             NotifyRevealed();
+            _revealHold.Dispose();
         }
 
         private void BestRevealHandle()

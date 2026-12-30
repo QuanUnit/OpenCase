@@ -13,6 +13,7 @@ namespace Features.Cases.Configs
         public float DetailsDelay => _detailsDelay;
         public float InputUnlockDelay => _inputUnlockDelay;
         public float RespinFadeDuration => _respinFadeDuration;
+        public float FreeEndLockDuration => _freeEndLockDuration;
         public float PortraitMinSlotHeight => _portraitMinSlotHeight;
 
         public float GetSpinScale(int count)
@@ -40,6 +41,7 @@ namespace Features.Cases.Configs
         [SerializeField, Min(0f)] private float _detailsDelay = 0.4f;
         [SerializeField, Min(0f)] private float _inputUnlockDelay = 0.45f;
         [SerializeField, Min(0f)] private float _respinFadeDuration = 0.15f;
+        [SerializeField, Min(0f)] private float _freeEndLockDuration = 0.6f;
 
         private void OnValidate()
         {
