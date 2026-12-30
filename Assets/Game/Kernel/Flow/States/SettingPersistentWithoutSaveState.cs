@@ -1,4 +1,6 @@
+using Features.Cases.Services;
 using Features.Inventory.Services;
+using Features.Levels.Services;
 using Features.Showcase.Services;
 using Features.Wallet.Configs;
 using Features.Wallet.Services;
@@ -13,13 +15,17 @@ namespace Kernel.Flow.States
         private readonly IWallet<Money> _wallet;
         private readonly IInventoryService _inventoryService;
         private readonly IShowcaseService _showcaseService;
+        private readonly IFreeCaseOpeningsService _freeCaseOpeningsService;
+        private readonly ILevelService _levelService;
 
-        public SettingPersistentWithoutSaveState(SoftCurrencyWalletConfig softCurrencyWalletConfig, IWallet<Money> wallet, IInventoryService inventoryService, IShowcaseService showcaseService)
+        public SettingPersistentWithoutSaveState(SoftCurrencyWalletConfig softCurrencyWalletConfig, IWallet<Money> wallet, IInventoryService inventoryService, IShowcaseService showcaseService, IFreeCaseOpeningsService freeCaseOpeningsService, ILevelService levelService)
         {
             _softCurrencyWalletConfig = softCurrencyWalletConfig;
             _wallet = wallet;
             _inventoryService = inventoryService;
             _showcaseService = showcaseService;
+            _freeCaseOpeningsService = freeCaseOpeningsService;
+            _levelService = levelService;
         }
 
         public override void Enter()
@@ -34,6 +40,8 @@ namespace Kernel.Flow.States
             ResetBalance();
             ClearInventory();
             _showcaseService.Reset();
+            _freeCaseOpeningsService.Reset();
+            _levelService.Reset();
         }
 
         private void ResetBalance()

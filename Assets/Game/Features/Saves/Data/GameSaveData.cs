@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Features.Saves.Data
 {
@@ -9,5 +10,7 @@ namespace Features.Saves.Data
         public WalletSaveData Wallet;
         public InventorySaveData Inventory;
         public ShowcaseSaveData Showcase;
+        public List<FreeOpeningSaveData> FreeOpenings;
+        public LevelsSaveData Levels;
     }
 }

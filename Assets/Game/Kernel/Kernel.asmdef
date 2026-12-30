@@ -12,6 +12,7 @@
         "Features.Saves",
         "Features.Settings",
         "Features.Showcase",
+        "Features.Levels",
         "Shared",
         "QCore.StateMachine",
         "QCore.UI",

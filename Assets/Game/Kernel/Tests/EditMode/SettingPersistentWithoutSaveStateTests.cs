@@ -1,5 +1,6 @@
 using System.Linq;
 using Features.Inventory.Services;
+using Features.Levels.Tests.EditMode;
 using Features.Skins.Data;
 using Features.Wallet.Services;
 using Kernel.Flow.States;
@@ -19,7 +20,7 @@ namespace Kernel.Tests.EditMode
             var config = new SoftCurrencyWalletConfigBuilder().WithDefaultValue(DefaultValue).Build();
             var wallet = new SoftCurrencyWallet();
             var inventory = new InventoryService();
-            var state = new SettingPersistentWithoutSaveState(config, wallet, inventory, new FakeShowcaseService());
+            var state = new SettingPersistentWithoutSaveState(config, wallet, inventory, new FakeShowcaseService(), new FakeFreeCaseOpeningsService(), new FakeLevelService());
 
             state.Apply();
 
@@ -35,7 +36,7 @@ namespace Kernel.Tests.EditMode
             var inventory = new InventoryService();
             inventory.Add(CreateSkin());
             inventory.Add(CreateSkin());
-            var state = new SettingPersistentWithoutSaveState(config, wallet, inventory, new FakeShowcaseService());
+            var state = new SettingPersistentWithoutSaveState(config, wallet, inventory, new FakeShowcaseService(), new FakeFreeCaseOpeningsService(), new FakeLevelService());
 
             state.Apply();
 
@@ -50,11 +51,25 @@ namespace Kernel.Tests.EditMode
             var wallet = new SoftCurrencyWallet();
             var inventory = new InventoryService();
             var showcase = new FakeShowcaseService();
-            var state = new SettingPersistentWithoutSaveState(config, wallet, inventory, showcase);
+            var state = new SettingPersistentWithoutSaveState(config, wallet, inventory, showcase, new FakeFreeCaseOpeningsService(), new FakeLevelService());
 
             state.Apply();
 
             Assert.AreEqual(1, showcase.ResetCalls);
+        }
+
+        [Test]
+        public void Apply_ResetsFreeOpeningsAndLevels()
+        {
+            var config = new SoftCurrencyWalletConfigBuilder().WithDefaultValue(DefaultValue).Build();
+            var freeOpenings = new FakeFreeCaseOpeningsService();
+            var levelService = new FakeLevelService();
+            var state = new SettingPersistentWithoutSaveState(config, new SoftCurrencyWallet(), new InventoryService(), new FakeShowcaseService(), freeOpenings, levelService);
+
+            state.Apply();
+
+            Assert.AreEqual(1, freeOpenings.ResetCalls);
+            Assert.AreEqual(1, levelService.ResetCalls);
         }
 
         private Skin CreateSkin()
