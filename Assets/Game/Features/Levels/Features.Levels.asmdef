@@ -4,7 +4,12 @@
     "references": [
         "Features.Cases",
         "Shared",
-        "Zenject"
+        "QCore.UI",
+        "Zenject",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.Addressables",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
