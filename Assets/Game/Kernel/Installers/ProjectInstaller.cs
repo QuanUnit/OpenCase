@@ -3,6 +3,7 @@ using Kernel.Flow;
 using Kernel.Services;
 using Shared.Lifecycle;
 using Shared.ContentLoading;
+using Shared.Economy.Stakes;
 using Shared.Tools.Clock;
 using Shared.Tools.Random;
 using Zenject;
@@ -17,6 +18,7 @@ namespace Kernel.Installers
             Container.Bind<GlobalStateMachine>().FromMethod(context => context.Container.Resolve<GlobalStateMachineFactory>().Create()).AsSingle();
             Container.Bind<IProgressResetter>().To<ProgressResetter>().AsSingle();
             Container.Bind<IRandomSource>().To<UnityRandomSource>().AsSingle();
+            Container.Bind<IStakeNotifier>().To<StakeNotifier>().AsSingle();
             Container.Bind<IWallClock>().To<SystemWallClock>().AsSingle();
             Container.Bind<IContentAssetSource>().To<AddressablesContentAssetSource>().AsSingle();
             Container.Bind<IContentSizeEstimator>().To<TextureContentSizeEstimator>().AsSingle();

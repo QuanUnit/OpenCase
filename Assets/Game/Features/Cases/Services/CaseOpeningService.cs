@@ -5,6 +5,7 @@ using Features.Skins.Data;
 using Features.Skins.Services;
 using Features.Wallet.Services;
 using Shared.Economy;
+using Shared.Economy.Stakes;
 using Shared.Tools.Random;
 
 namespace Features.Cases.Services
@@ -16,14 +17,18 @@ namespace Features.Cases.Services
         private readonly IInventoryService _inventoryService;
         private readonly IWallet<Money> _wallet;
         private readonly IRandomSource _random;
+        private readonly IStakeNotifier _stakeNotifier;
+        private readonly IFreeCaseOpeningsService _freeCaseOpeningsService;
 
-        public CaseOpeningService(ICasesDatabaseService casesDatabaseService, ISkinFactory skinFactory, IInventoryService inventoryService, IWallet<Money> wallet, IRandomSource random)
+        public CaseOpeningService(ICasesDatabaseService casesDatabaseService, ISkinFactory skinFactory, IInventoryService inventoryService, IWallet<Money> wallet, IRandomSource random, IStakeNotifier stakeNotifier, IFreeCaseOpeningsService freeCaseOpeningsService)
         {
             _casesDatabaseService = casesDatabaseService;
             _skinFactory = skinFactory;
             _inventoryService = inventoryService;
             _wallet = wallet;
             _random = random;
+            _stakeNotifier = stakeNotifier;
+            _freeCaseOpeningsService = freeCaseOpeningsService;
         }
 
         public Money GetTotalPrice(CaseId caseId, int count)
@@ -49,6 +54,37 @@ namespace Features.Cases.Services
                 return false;
             }
 
+            var created = CreateSkins(caseId, count);
+
+            _wallet.Spend(totalPrice);
+            _inventoryService.AddRange(created);
+            _stakeNotifier.Notify(StakeSource.Case, GetTotalPrice(caseId, 1), count);
+
+            skins = created;
+
+            return true;
+        }
+
+        public bool TryOpenFree(CaseId caseId, int count, out IReadOnlyList<Skin> skins)
+        {
+            if (_freeCaseOpeningsService.TrySpend(caseId, count) == false)
+            {
+                skins = null;
+
+                return false;
+            }
+
+            var created = CreateSkins(caseId, count);
+
+            _inventoryService.AddRange(created);
+
+            skins = created;
+
+            return true;
+        }
+
+        private List<Skin> CreateSkins(CaseId caseId, int count)
+        {
             var caseConfig = _casesDatabaseService.GetCaseById(caseId);
             var created = new List<Skin>(count);
 
@@ -59,12 +95,7 @@ namespace Features.Cases.Services
                 created.Add(_skinFactory.CreateRandom(skinConfig));
             }
 
-            _wallet.Spend(totalPrice);
-            _inventoryService.AddRange(created);
-
-            skins = created;
-
-            return true;
+            return created;
         }
     }
 }

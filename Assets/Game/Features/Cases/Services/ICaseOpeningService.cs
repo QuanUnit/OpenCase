@@ -12,5 +12,7 @@ namespace Features.Cases.Services
         public bool CanOpen(CaseId caseId, int count);
 
         public bool TryOpen(CaseId caseId, int count, out IReadOnlyList<Skin> skins);
+
+        public bool TryOpenFree(CaseId caseId, int count, out IReadOnlyList<Skin> skins);
     }
 }

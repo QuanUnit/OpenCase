@@ -9,6 +9,7 @@ using Features.Upgrade.Configs;
 using Features.Upgrade.Data;
 using Features.Wallet.Services;
 using Shared.Economy;
+using Shared.Economy.Stakes;
 using Shared.Tools.Random;
 
 namespace Features.Upgrade.Services
@@ -21,10 +22,11 @@ namespace Features.Upgrade.Services
         private readonly IInventoryService _inventoryService;
         private readonly IRandomSource _random;
         private readonly IWallet<Money> _wallet;
+        private readonly IStakeNotifier _stakeNotifier;
 
         public IReadOnlyList<float> Multipliers => _config.Multipliers;
 
-        public UpgradeService(UpgradeConfig config, ISkinsDatabaseService skinsDatabaseService, ISkinFactory skinFactory, IInventoryService inventoryService, IRandomSource random, IWallet<Money> wallet)
+        public UpgradeService(UpgradeConfig config, ISkinsDatabaseService skinsDatabaseService, ISkinFactory skinFactory, IInventoryService inventoryService, IRandomSource random, IWallet<Money> wallet, IStakeNotifier stakeNotifier)
         {
             _config = config;
             _skinsDatabaseService = skinsDatabaseService;
@@ -32,6 +34,7 @@ namespace Features.Upgrade.Services
             _inventoryService = inventoryService;
             _random = random;
             _wallet = wallet;
+            _stakeNotifier = stakeNotifier;
         }
 
         public Money GetSourcesPrice(IReadOnlyList<Skin> sources)
@@ -126,13 +129,20 @@ namespace Features.Upgrade.Services
             if (isSuccess == true)
             {
                 _inventoryService.Replace(offer.Sources, new[] { offer.Target });
+                NotifyStake(offer);
 
                 return UpgradeResult.Success;
             }
 
             _inventoryService.RemoveRange(offer.Sources);
+            NotifyStake(offer);
 
             return UpgradeResult.Lost;
+        }
+
+        private void NotifyStake(UpgradeOffer offer)
+        {
+            _stakeNotifier.Notify(StakeSource.Upgrade, offer.SourcesPrice + offer.Extra, 1);
         }
 
         private List<SkinConfig> GetCandidates(Money minPrice, Money maxPrice)

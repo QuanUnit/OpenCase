@@ -6,6 +6,7 @@ using Features.Skins.Configs;
 using Features.Skins.Data;
 using NUnit.Framework;
 using Shared.Economy;
+using Shared.Economy.Stakes;
 using UnityEngine;
 using Shared.Identifiers;
 using Shared.Tests.EditMode;
@@ -22,6 +23,8 @@ namespace Features.Contracts.Tests.EditMode
         private FakeSkinFactory _skinFactory;
         private FakeRandomSource _random;
         private InventoryService _inventory;
+        private StakeNotifier _stakeNotifier;
+        private List<(StakeSource Source, Money Stake, int Count)> _stakes;
         private SkinConfig _milSpecA;
         private SkinConfig _milSpecB;
         private SkinConfig _restrictedA1;
@@ -35,6 +38,9 @@ namespace Features.Contracts.Tests.EditMode
             _skinFactory = new FakeSkinFactory();
             _random = new FakeRandomSource();
             _inventory = new InventoryService();
+            _stakeNotifier = new StakeNotifier();
+            _stakes = new List<(StakeSource Source, Money Stake, int Count)>();
+            _stakeNotifier.Made += (source, stake, count) => _stakes.Add((source, stake, count));
 
             _milSpecA = AddConfig(Rarity.MilSpec, CollectionA);
             _milSpecB = AddConfig(Rarity.MilSpec, CollectionB);
@@ -45,7 +51,7 @@ namespace Features.Contracts.Tests.EditMode
 
         private ContractService CreateService()
         {
-            return new ContractService(new ContractConfigBuilder().Build(), _skinsDatabase, _skinFactory, _inventory, _random);
+            return new ContractService(new ContractConfigBuilder().Build(), _skinsDatabase, _skinFactory, _inventory, _random, _stakeNotifier);
         }
 
         private SkinConfig AddConfig(Rarity rarity, string collection)
@@ -299,6 +305,26 @@ namespace Features.Contracts.Tests.EditMode
             Assert.AreEqual(10, changes[0].Removed.Count);
             Assert.AreEqual(1, changes[0].Added.Count);
             Assert.AreSame(result, changes[0].Added[0]);
+        }
+
+        [Test]
+        public void TryExecute_Success_NotifiesInputsSum()
+        {
+            var service = CreateService();
+
+            service.TryExecute(CreateInputs(_milSpecA, 10, _milSpecB, 0), out _);
+
+            Assert.That(_stakes, Is.EqualTo(new[] { (StakeSource.Contract, new Money(1000), 1) }));
+        }
+
+        [Test]
+        public void TryExecute_WrongCount_DoesNotNotify()
+        {
+            var service = CreateService();
+
+            service.TryExecute(CreateInputs(_milSpecA, 9, _milSpecB, 0), out _);
+
+            Assert.That(_stakes, Is.Empty);
         }
 
         [Test]

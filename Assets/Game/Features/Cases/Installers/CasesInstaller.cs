@@ -21,6 +21,7 @@ namespace Features.Cases.Installers
 
             Container.Bind(typeof(ICasesDatabaseService), typeof(IInitializableService)).To<CasesDatabaseService>().AsSingle();
 
+            Container.Bind<IFreeCaseOpeningsService>().To<FreeCaseOpeningsService>().AsSingle();
             Container.Bind<ICaseOpeningService>().To<CaseOpeningService>().AsSingle();
 
             Container.BindPanelPresenter<CasesSubPanel, CasesSubPanelPresenter>();

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using QCore.Tools.Collections;
@@ -33,6 +34,19 @@ namespace Features.Cases.Services
         public CaseConfig GetCaseById(CaseId id)
         {
             return _allCasesMap[id];
+        }
+
+        public bool TryGetCaseById(CaseId id, out CaseConfig caseConfig)
+        {
+            return _allCasesMap.TryGetValue(id, out caseConfig);
+        }
+
+        public CaseConfig GetClosestByPrice(float price)
+        {
+            return _allCasesMap.Values
+                .Where(caseConfig => caseConfig.Price > 0f)
+                .OrderBy(caseConfig => Math.Abs(Math.Log(caseConfig.Price / price)))
+                .First();
         }
     }
 }

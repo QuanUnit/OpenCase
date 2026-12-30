@@ -50,6 +50,30 @@ namespace Features.Cases.Tests.EditMode
             Assert.That(config.CategoriesMap[0].Value.Select(caseConfig => caseConfig.Id.Value), Is.EqualTo(new[] { "Case_C", "Case_A" }));
         }
 
+        [TestCase(3f, "Case_B")]
+        [TestCase(0.2f, "Case_A")]
+        [TestCase(5000f, "Case_C")]
+        [TestCase(12f, "Case_B")]
+        public void GetClosestByPrice_ReturnsNearest(float price, string expectedId)
+        {
+            var service = new CasesDatabaseService(CreateConfig(
+                ("Weapons", new[] { CreateCase("Case_C", 50f), CreateCase("Case_A", 1f), CreateCase("Case_B", 3.2f), CreateCase("Case_Free", 0f) })));
+            service.Init();
+
+            Assert.That(service.GetClosestByPrice(price).Id.Value, Is.EqualTo(expectedId));
+        }
+
+        [Test]
+        public void TryGetCaseById_Unknown_ReturnsFalse()
+        {
+            var service = new CasesDatabaseService(CreateConfig(("Weapons", new[] { CreateCase("Case_A", 1f) })));
+            service.Init();
+
+            Assert.That(service.TryGetCaseById(new CaseId("Case_Removed"), out _), Is.False);
+            Assert.That(service.TryGetCaseById(new CaseId("Case_A"), out var caseConfig), Is.True);
+            Assert.That(caseConfig.Id.Value, Is.EqualTo("Case_A"));
+        }
+
         private AllCasesConfig CreateConfig(params (string Name, CaseConfig[] Cases)[] categories)
         {
             var config = ScriptableObject.CreateInstance<AllCasesConfig>();

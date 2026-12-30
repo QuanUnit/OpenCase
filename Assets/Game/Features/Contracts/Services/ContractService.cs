@@ -6,6 +6,8 @@ using Features.Inventory.Services;
 using Features.Skins.Configs;
 using Features.Skins.Data;
 using Features.Skins.Services;
+using Shared.Economy;
+using Shared.Economy.Stakes;
 using Shared.Tools.Random;
 
 namespace Features.Contracts.Services
@@ -17,16 +19,18 @@ namespace Features.Contracts.Services
         private readonly ISkinFactory _skinFactory;
         private readonly IInventoryService _inventoryService;
         private readonly IRandomSource _random;
+        private readonly IStakeNotifier _stakeNotifier;
 
         public int InputsCount => _config.InputsCount;
 
-        public ContractService(ContractConfig config, ISkinsDatabaseService skinsDatabaseService, ISkinFactory skinFactory, IInventoryService inventoryService, IRandomSource random)
+        public ContractService(ContractConfig config, ISkinsDatabaseService skinsDatabaseService, ISkinFactory skinFactory, IInventoryService inventoryService, IRandomSource random, IStakeNotifier stakeNotifier)
         {
             _config = config;
             _skinsDatabaseService = skinsDatabaseService;
             _skinFactory = skinFactory;
             _inventoryService = inventoryService;
             _random = random;
+            _stakeNotifier = stakeNotifier;
         }
 
         public bool IsEligible(Skin skin)
@@ -194,6 +198,7 @@ namespace Features.Contracts.Services
             result = _skinFactory.Create(picked.Config, floatValue, inputs[0].IsStatTrak, false);
 
             _inventoryService.Replace(inputs.ToList(), new[] { result });
+            _stakeNotifier.Notify(StakeSource.Contract, MoneyMath.Sum(accepted.Select(input => input.Price)), 1);
 
             return true;
         }

@@ -10,6 +10,7 @@ using Features.Wallet.Services;
 using NUnit.Framework;
 using QCore.Tools.Collections;
 using Shared.Economy;
+using Shared.Economy.Stakes;
 using Shared.Tests.EditMode;
 using UnityEngine;
 
@@ -25,6 +26,8 @@ namespace Features.Cases.Tests.EditMode
         private SoftCurrencyWallet _wallet;
         private InventoryService _inventory;
         private FakeRandomSource _random;
+        private FreeCaseOpeningsService _freeOpenings;
+        private List<(StakeSource Source, Money Stake, int Count)> _stakes;
         private CaseOpeningService _service;
 
         [SetUp]
@@ -47,7 +50,11 @@ namespace Features.Cases.Tests.EditMode
             _wallet = new SoftCurrencyWallet();
             _inventory = new InventoryService();
             _random = new FakeRandomSource();
-            _service = new CaseOpeningService(casesDatabase, new FakeSkinFactory(), _inventory, _wallet, _random);
+            _freeOpenings = new FreeCaseOpeningsService(casesDatabase);
+            _stakes = new List<(StakeSource Source, Money Stake, int Count)>();
+            var stakeNotifier = new StakeNotifier();
+            stakeNotifier.Made += (source, stake, count) => _stakes.Add((source, stake, count));
+            _service = new CaseOpeningService(casesDatabase, new FakeSkinFactory(), _inventory, _wallet, _random, stakeNotifier, _freeOpenings);
         }
 
         [TearDown]
@@ -96,6 +103,62 @@ namespace Features.Cases.Tests.EditMode
             Assert.That(_wallet.Current, Is.EqualTo(new Money(749)));
             Assert.That(_inventory.Count, Is.EqualTo(0));
             Assert.That(changedCount, Is.EqualTo(0));
+            Assert.That(_random.RollsCount, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void TryOpen_Five_NotifiesFiveSeparateStakes()
+        {
+            _wallet.Add(new Money(750));
+
+            _service.TryOpen(_caseConfig.Id, 5, out _);
+
+            Assert.That(_stakes, Is.EqualTo(new[] { (StakeSource.Case, new Money(150), 5) }));
+        }
+
+        [Test]
+        public void TryOpen_NotEnoughMoney_DoesNotNotify()
+        {
+            _service.TryOpen(_caseConfig.Id, 1, out _);
+
+            Assert.That(_stakes, Is.Empty);
+        }
+
+        [Test]
+        public void TryOpenFree_WithZeroBalance_AddsSkinsAndKeepsWallet()
+        {
+            _freeOpenings.Add(_caseConfig.Id, 3);
+
+            var opened = _service.TryOpenFree(_caseConfig.Id, 2, out var skins);
+
+            Assert.That(opened, Is.True);
+            Assert.That(skins.Count, Is.EqualTo(2));
+            Assert.That(_inventory.Count, Is.EqualTo(2));
+            Assert.That(_wallet.Current, Is.EqualTo(default(Money)));
+            Assert.That(_freeOpenings.GetCount(_caseConfig.Id), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TryOpenFree_DoesNotNotifyStake()
+        {
+            _freeOpenings.Add(_caseConfig.Id, 1);
+
+            _service.TryOpenFree(_caseConfig.Id, 1, out _);
+
+            Assert.That(_stakes, Is.Empty);
+        }
+
+        [Test]
+        public void TryOpenFree_NotEnoughOpenings_ReturnsFalseAndChangesNothing()
+        {
+            _freeOpenings.Add(_caseConfig.Id, 1);
+
+            var opened = _service.TryOpenFree(_caseConfig.Id, 2, out var skins);
+
+            Assert.That(opened, Is.False);
+            Assert.That(skins, Is.Null);
+            Assert.That(_inventory.Count, Is.EqualTo(0));
+            Assert.That(_freeOpenings.GetCount(_caseConfig.Id), Is.EqualTo(1));
             Assert.That(_random.RollsCount, Is.EqualTo(0));
         }
 

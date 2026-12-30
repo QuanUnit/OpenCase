@@ -42,5 +42,17 @@ namespace Features.OthersDrop.Tests.EditMode
 
             return null;
         }
+
+        public bool TryGetCaseById(CaseId id, out CaseConfig caseConfig)
+        {
+            caseConfig = GetCaseById(id);
+
+            return caseConfig != null;
+        }
+
+        public CaseConfig GetClosestByPrice(float price)
+        {
+            return null;
+        }
     }
 }

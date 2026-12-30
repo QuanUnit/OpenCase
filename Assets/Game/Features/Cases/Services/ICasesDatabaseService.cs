@@ -10,5 +10,9 @@ namespace Features.Cases.Services
         public IReadOnlyList<KeyValue<CasesCategory, List<CaseConfig>>> AllCases { get; }
 
         public CaseConfig GetCaseById(CaseId id);
+
+        public bool TryGetCaseById(CaseId id, out CaseConfig caseConfig);
+
+        public CaseConfig GetClosestByPrice(float price);
     }
 }

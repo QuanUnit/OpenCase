@@ -10,6 +10,7 @@ using Features.Upgrade.Services;
 using Features.Wallet.Services;
 using NUnit.Framework;
 using Shared.Economy;
+using Shared.Economy.Stakes;
 using Shared.Identifiers;
 using Shared.Tests.EditMode;
 using UnityEngine;
@@ -25,6 +26,8 @@ namespace Features.Upgrade.Tests.EditMode
         private FakeRandomSource _random;
         private InventoryService _inventory;
         private SoftCurrencyWallet _wallet;
+        private StakeNotifier _stakeNotifier;
+        private List<(StakeSource Source, Money Stake, int Count)> _stakes;
 
         [SetUp]
         public void SetUp()
@@ -34,11 +37,14 @@ namespace Features.Upgrade.Tests.EditMode
             _random = new FakeRandomSource();
             _inventory = new InventoryService();
             _wallet = new SoftCurrencyWallet();
+            _stakeNotifier = new StakeNotifier();
+            _stakes = new List<(StakeSource Source, Money Stake, int Count)>();
+            _stakeNotifier.Made += (source, stake, count) => _stakes.Add((source, stake, count));
         }
 
         private UpgradeService CreateService(UpgradeConfig config)
         {
-            return new UpgradeService(config, _skinsDatabase, _skinFactory, _inventory, _random, _wallet);
+            return new UpgradeService(config, _skinsDatabase, _skinFactory, _inventory, _random, _wallet, _stakeNotifier);
         }
 
         private UpgradeService CreateService()
@@ -392,6 +398,35 @@ namespace Features.Upgrade.Tests.EditMode
             Assert.AreEqual(Units(90f), _wallet.Current);
             Assert.IsTrue(_inventory.TryGet(source.Id, out _) == false);
             Assert.IsTrue(_inventory.TryGet(target.Id, out _) == false);
+        }
+
+        [TestCase(0f)]
+        [TestCase(1f)]
+        public void Upgrade_AnyOutcome_NotifiesSourcesPlusExtra(float roll)
+        {
+            var source = AddSourceSkin(10f);
+            var target = CreateSkin(40f);
+            var service = CreateService();
+            _wallet.Add(Units(100f));
+            var offer = service.CreateOffer(new[] { source }, target, Units(12.34f));
+            _random.DefaultValue = roll;
+
+            service.Upgrade(offer);
+
+            Assert.That(_stakes, Is.EqualTo(new[] { (StakeSource.Upgrade, Units(22.34f), 1) }));
+        }
+
+        [Test]
+        public void Upgrade_Rejected_DoesNotNotify()
+        {
+            var source = AddSourceSkin(10f);
+            var service = CreateService();
+            var offer = service.CreateOffer(new[] { source }, CreateSkin(40f), default(Money));
+            _inventory.Remove(source);
+
+            service.Upgrade(offer);
+
+            Assert.That(_stakes, Is.Empty);
         }
 
         [Test]
