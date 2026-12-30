@@ -49,8 +49,7 @@ namespace Features.SlotMachine.Tests.EditMode
             _slot.SetSold();
             var priceText = price.GetComponent<TMP_Text>().text;
 
-            _slot.ApplyRevealSize(GetSize(SlotRevealMode.PortraitRow));
-            _slot.ApplyRevealSize(GetSize(SlotRevealMode.PortraitSingle));
+            _slot.ApplyRevealSize(GetSize(SlotRevealMode.Portrait));
             _slot.ApplyRevealSize(GetSize(SlotRevealMode.Landscape));
 
             Assert.That(Find<TMP_Text>(SellPath + "/Visual/Label").text, Is.EqualTo("SOLD"));
@@ -59,15 +58,14 @@ namespace Features.SlotMachine.Tests.EditMode
             Assert.That(price.GetComponent<TMP_Text>().text, Is.EqualTo(priceText));
         }
 
-        [TestCase(SlotRevealMode.PortraitSingle, 1.259f)]
-        [TestCase(SlotRevealMode.PortraitRow, 1.14f)]
-        [TestCase(SlotRevealMode.PortraitRow, 0.732f)]
-        [TestCase(SlotRevealMode.PortraitRow, 0.5386f)]
-        public void ApplyRevealSize_PortraitScale_SellTouchAndTextsReachMinimum(SlotRevealMode mode, float reelScale)
+        [TestCase(0.977f)]
+        [TestCase(0.732f)]
+        [TestCase(0.5386f)]
+        public void ApplyRevealSize_PortraitScale_SellTouchAndTextsReachMinimum(float reelScale)
         {
             _slot.transform.localScale = new Vector3(reelScale, reelScale, 1f);
 
-            _slot.ApplyRevealSize(GetSize(mode));
+            _slot.ApplyRevealSize(GetSize(SlotRevealMode.Portrait));
 
             var screenScale = Find<RectTransform>(ContentPath).localScale.y * reelScale;
             var touchHeight = Find<LayoutElement>(SellPath).preferredHeight - Find<Image>(SellPath).raycastPadding.y - Find<Image>(SellPath).raycastPadding.w;
@@ -78,18 +76,17 @@ namespace Features.SlotMachine.Tests.EditMode
             Assert.That(Find<TMP_Text>(PriceRowPath + "/Price").fontSizeMin * screenScale, Is.GreaterThanOrEqualTo(MinTextSize - 0.01f));
         }
 
-        [TestCase(1.141f)]
-        [TestCase(1.009f)]
+        [TestCase(0.977f)]
         [TestCase(0.855f)]
         [TestCase(0.732f)]
-        public void ApplyRevealSize_RowOnNarrowestPhone_EveryWeaponNameFits(float reelScale)
+        public void ApplyRevealSize_PortraitOnNarrowestPhone_EveryWeaponNameFits(float reelScale)
         {
             var maxWidth = NarrowestPhoneWidth / reelScale - 16f;
             _slot.transform.localScale = new Vector3(reelScale, reelScale, 1f);
             ((RectTransform)_slot.transform).sizeDelta = new Vector2(maxWidth, 220f);
             Find<RectTransform>("Visual/Info").gameObject.SetActive(true);
 
-            _slot.ApplyRevealSize(SlotRevealLayout.Calculate(new Vector2(268f, 220f), 1.18f, 340f, maxWidth, SlotRevealMode.PortraitRow));
+            _slot.ApplyRevealSize(SlotRevealLayout.Calculate(new Vector2(268f, 220f), 1.18f, 340f, maxWidth, SlotRevealMode.Portrait));
             LayoutRebuilder.ForceRebuildLayoutImmediate(Find<RectTransform>(ContentPath));
 
             var weapon = Find<TMP_Text>(ContentPath + "/TextColumn/Weapon");
@@ -106,7 +103,7 @@ namespace Features.SlotMachine.Tests.EditMode
         [Test]
         public void ResetState_AfterPortraitReveal_RestoresLandscapeInfo()
         {
-            _slot.ApplyRevealSize(GetSize(SlotRevealMode.PortraitRow));
+            _slot.ApplyRevealSize(GetSize(SlotRevealMode.Portrait));
 
             _slot.ResetState();
 

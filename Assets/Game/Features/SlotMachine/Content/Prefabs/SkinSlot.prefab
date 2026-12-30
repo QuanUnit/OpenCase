@@ -3042,7 +3042,6 @@ MonoBehaviour:
   _content: {fileID: 3111205899515969732}
   _topRow: {fileID: 5117219039855523644}
   _priceRow: {fileID: 8520526912763059036}
-  _priceRowElement: {fileID: 4150660629091456513}
   _sellElement: {fileID: 3734709848384650368}
   _sellHitArea: {fileID: 8137375267150538110}
   _rarity: {fileID: 5907987686874923321}
@@ -3058,16 +3057,12 @@ MonoBehaviour:
   - {fileID: 9187233273704482921}
   _portraitMinTextSize: 17
   _portraitMinTouchHeight: 81
-  _rowPriceColumnWidth: 110
   _landscape:
-    ContentAxis: 1
     ContentSpacing: 0
     TopRowAxis: 0
     TopRowSpacing: 10
-    PriceAxis: 0
     PriceSpacing: 12
     PriceTopPadding: 10
-    PriceAlignment: 513
     SellHeight: 56
     ChipHeight: 28
     ChipSize: 18
@@ -3077,42 +3072,21 @@ MonoBehaviour:
     NameSize: 32
     PriceSize: 34
     SellSize: 22
-  _portraitSingle:
-    ContentAxis: 1
+  _portrait:
     ContentSpacing: 0
     TopRowAxis: 1
     TopRowSpacing: 4
-    PriceAxis: 1
-    PriceSpacing: 10
-    PriceTopPadding: 6
-    PriceAlignment: 513
+    PriceSpacing: 12
+    PriceTopPadding: 8
     SellHeight: 64
     ChipHeight: 28
     ChipSize: 18
-    RaritySize: 16
-    RarityCharacterSpacing: 12.5
-    WeaponSize: 20
+    RaritySize: 20
+    RarityCharacterSpacing: 0
+    WeaponSize: 22
     NameSize: 32
     PriceSize: 34
-    SellSize: 22
-  _portraitRow:
-    ContentAxis: 0
-    ContentSpacing: 12
-    TopRowAxis: 1
-    TopRowSpacing: 4
-    PriceAxis: 1
-    PriceSpacing: 6
-    PriceTopPadding: 0
-    PriceAlignment: 514
-    SellHeight: 111
-    ChipHeight: 34
-    ChipSize: 26
-    RaritySize: 26
-    RarityCharacterSpacing: 0
-    WeaponSize: 28
-    NameSize: 40
-    PriceSize: 34
-    SellSize: 32
+    SellSize: 24
 --- !u!1 &8696070202353626209
 GameObject:
   m_ObjectHideFlags: 0

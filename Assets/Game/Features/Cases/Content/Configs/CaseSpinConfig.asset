@@ -22,9 +22,9 @@ MonoBehaviour:
   - 0.68
   - 0.58
   _portraitSlotHeightsByCount:
-  - 277
-  - 251
-  - 222
+  - 215
+  - 215
+  - 215
   - 188
   - 161
   _portraitMinSlotHeight: 118

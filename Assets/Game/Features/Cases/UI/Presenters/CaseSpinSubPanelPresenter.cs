@@ -292,7 +292,7 @@ namespace Features.Cases.UI.Presenters
                 CompleteSpins();
             }
 
-            var revealMode = Panel.GetRevealMode(_slotMachines.Count);
+            var revealMode = Panel.GetRevealMode();
 
             foreach (var slotMachine in _slotMachines)
             {
@@ -383,7 +383,7 @@ namespace Features.Cases.UI.Presenters
         {
             Panel.RefreshSlotMachinesSize();
 
-            var revealMode = Panel.GetRevealMode(_slotMachines.Count);
+            var revealMode = Panel.GetRevealMode();
 
             for (var index = 0; index < _slotMachines.Count; index++)
             {

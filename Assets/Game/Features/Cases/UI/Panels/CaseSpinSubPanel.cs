@@ -316,14 +316,9 @@ namespace Features.Cases.UI.Panels
             ApplyCellHeights(_activeSlotMachines.Count);
         }
 
-        public SlotRevealMode GetRevealMode(int count)
+        public SlotRevealMode GetRevealMode()
         {
-            if (IsPortrait() == false)
-            {
-                return SlotRevealMode.Landscape;
-            }
-
-            return count == 1 ? SlotRevealMode.PortraitSingle : SlotRevealMode.PortraitRow;
+            return IsPortrait() == true ? SlotRevealMode.Portrait : SlotRevealMode.Landscape;
         }
 
         public void RefreshLayout(LayoutOrientation orientation, bool isOrientationChanged)
@@ -429,7 +424,6 @@ namespace Features.Cases.UI.Panels
 
             if (IsPortrait() == true)
             {
-                designHeight = count == 1 ? designHeight : _slotMachineCellPrefab.CompactDesignHeight;
                 cellHeight = GetPortraitCellHeight(count, designHeight);
                 maxScale = cellHeight / designHeight;
             }

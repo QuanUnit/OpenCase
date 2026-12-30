@@ -188,7 +188,7 @@ namespace Features.SlotMachine.Tests.EditMode
             var winSlot = _slotMachine.WinSlot;
 
             SetWidth(PortraitWidth);
-            var portraitSize = _slotMachine.RelayoutRevealed(SlotRevealMode.PortraitSingle);
+            var portraitSize = _slotMachine.RelayoutRevealed(SlotRevealMode.Portrait);
 
             Assert.That(_slotMachine.WinSlot, Is.SameAs(winSlot));
             Assert.That(portraitSize.Size.x, Is.EqualTo(PortraitWidth - 16f).Within(0.01f));

@@ -31,40 +31,28 @@ namespace Features.SlotMachine.Tests.EditMode
         }
 
         [Test]
-        public void Calculate_PortraitSingle_WidthLimitedByMaxWidth()
+        public void Calculate_PortraitWithFreeSpace_MatchesLandscape()
         {
-            var size = SlotRevealLayout.Calculate(DesignSlot, 1.18f, 340f, 571f, SlotRevealMode.PortraitSingle);
+            var landscape = SlotRevealLayout.Calculate(DesignSlot, 1.18f, 340f, 1900f, SlotRevealMode.Landscape);
+            var portrait = SlotRevealLayout.Calculate(DesignSlot, 1.18f, 340f, 967f, SlotRevealMode.Portrait);
 
-            Assert.That(size.Size.y, Is.EqualTo(259.6f).Within(0.01f));
+            Assert.That(portrait.Size, Is.EqualTo(landscape.Size));
+            Assert.That(portrait.MediaWidth, Is.EqualTo(landscape.MediaWidth));
+            Assert.That(portrait.Mode, Is.EqualTo(SlotRevealMode.Portrait));
+        }
+
+        [Test]
+        public void Calculate_PortraitNarrowWindow_WidthLimitedByMaxWidth()
+        {
+            var size = SlotRevealLayout.Calculate(DesignSlot, 1.18f, 340f, 571f, SlotRevealMode.Portrait);
+
             Assert.That(size.Size.x, Is.EqualTo(571f).Within(0.01f));
-            Assert.That(size.MediaWidth, Is.EqualTo(316.24f).Within(0.01f));
-            Assert.That(size.Mode, Is.EqualTo(SlotRevealMode.PortraitSingle));
-        }
-
-        [Test]
-        public void Calculate_PortraitSingleWideWindow_FillsMaxWidth()
-        {
-            var size = SlotRevealLayout.Calculate(DesignSlot, 1.18f, 340f, 713f, SlotRevealMode.PortraitSingle);
-
-            Assert.That(size.Size.x, Is.EqualTo(713f).Within(0.01f));
             Assert.That(size.Size.y, Is.EqualTo(259.6f).Within(0.01f));
-            Assert.That(size.MediaWidth, Is.EqualTo(316.24f).Within(0.01f));
-        }
-
-        [Test]
-        public void Calculate_PortraitRow_KeepsHeightAndTakesMaxWidth()
-        {
-            var size = SlotRevealLayout.Calculate(DesignSlot, 1.18f, 340f, 986f, SlotRevealMode.PortraitRow);
-
-            Assert.That(size.Size.y, Is.EqualTo(220f).Within(0.01f));
-            Assert.That(size.Size.x, Is.EqualTo(986f).Within(0.01f));
-            Assert.That(size.MediaWidth, Is.EqualTo(268f).Within(0.01f));
-            Assert.That(size.Mode, Is.EqualTo(SlotRevealMode.PortraitRow));
         }
 
         [TestCase(SlotRevealMode.Landscape, float.PositiveInfinity)]
-        [TestCase(SlotRevealMode.PortraitSingle, 571f)]
-        [TestCase(SlotRevealMode.PortraitRow, 986f)]
+        [TestCase(SlotRevealMode.Portrait, 571f)]
+        [TestCase(SlotRevealMode.Portrait, 986f)]
         public void Calculate_AnyMode_ShiftKeepsPlateCenterOnSlotCenter(SlotRevealMode mode, float maxWidth)
         {
             var size = SlotRevealLayout.Calculate(DesignSlot, 1.18f, 340f, maxWidth, mode);
