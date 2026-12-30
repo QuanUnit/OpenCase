@@ -68,6 +68,9 @@ namespace Shared.Editor.UI
         private const float RingThinOuterGlowWidth = 5f;
         private const float RingThinGlowStrength = 0.3f;
 
+        private const int RingClosedSize = 128;
+        private const float RingClosedThickness = 12.5f;
+
         private const int SoftDotSize = 32;
         private const float SoftDotCoreRadius = 0.25f;
 
@@ -133,6 +136,7 @@ namespace Shared.Editor.UI
             var sparkleCenter = Vector2.one * (SparkleSize * 0.5f);
             var cardGlowSize = new Vector2(CardGlowSize, CardGlowSize);
             var softDotCenter = Vector2.one * (SoftDotSize * 0.5f);
+            var ringClosedSize = new Vector2(RingClosedSize, RingClosedSize);
             var ringThinCenter = Vector2.one * (RingThinSize * 0.5f);
             var scanBarCenter = ScanBarHeight * 0.5f;
 
@@ -213,6 +217,9 @@ namespace Shared.Editor.UI
                         RingThinInnerGlowWidth,
                         RingThinOuterGlowWidth,
                         RingThinGlowStrength)),
+
+                new SpriteDefinition("RingClosed", RingClosedSize, RingClosedSize, 0f, TextureWrapMode.Clamp, SupersamplingSmooth,
+                    point => UiSpritePainter.RingAlpha(point, ringClosedSize, RingClosedSize * 0.5f, RingClosedThickness)),
 
                 new SpriteDefinition("SoftDot", SoftDotSize, SoftDotSize, 0f, TextureWrapMode.Clamp, SupersamplingSmooth,
                     point => UiSpritePainter.SoftDotAlpha((point - softDotCenter).magnitude / softDotCenter.x, SoftDotCoreRadius)),
