@@ -1,5 +1,9 @@
 using System;
 using System.Collections.Generic;
+using Features.Cases.Services;
+using Features.Levels.Data;
+using Features.Levels.Services;
+using Features.Levels.UI.Panels;
 using Features.OthersDrop.UI.Panels;
 using Features.GameHub.UI.Panels;
 using Features.Settings.UI.Panels;
@@ -10,6 +14,7 @@ using QCore.UISystem.Services;
 using Features.Wallet.Services;
 using Shared.Economy;
 using Shared.Lifecycle;
+using UnityEngine;
 
 namespace Features.GameHub.UI.Presenters
 {
@@ -19,16 +24,26 @@ namespace Features.GameHub.UI.Presenters
         private readonly IWallet<Money> _wallet;
         private readonly ISaveCheckpoint _saveCheckpoint;
         private readonly IShowcaseService _showcaseService;
+        private readonly ILevelService _levelService;
+        private readonly LevelAnnouncer _levelAnnouncer;
+        private readonly IFreeCaseOpeningsService _freeCaseOpeningsService;
+        private readonly IRevealGate _revealGate;
 
         private Dictionary<GameHubTab, Func<Panel>> _tabPanelGetters;
         private Panel _openedChildPanel;
+        private LevelUpRequest _levelUpRequest;
+        private int _shownFreeOpenings;
 
-        public GameHubPanelPresenter(IUIPanelsService panelsService, IWallet<Money> wallet, ISaveCheckpoint saveCheckpoint, IShowcaseService showcaseService)
+        public GameHubPanelPresenter(IUIPanelsService panelsService, IWallet<Money> wallet, ISaveCheckpoint saveCheckpoint, IShowcaseService showcaseService, ILevelService levelService, LevelAnnouncer levelAnnouncer, IFreeCaseOpeningsService freeCaseOpeningsService, IRevealGate revealGate)
         {
             _panelsService = panelsService;
             _wallet = wallet;
             _saveCheckpoint = saveCheckpoint;
             _showcaseService = showcaseService;
+            _levelService = levelService;
+            _levelAnnouncer = levelAnnouncer;
+            _freeCaseOpeningsService = freeCaseOpeningsService;
+            _revealGate = revealGate;
         }
         
         protected override void StartPresentingInternal()
@@ -45,13 +60,21 @@ namespace Features.GameHub.UI.Presenters
 
             Panel.TabClicked += TabClickHandle;
             Panel.ProfileClicked += ProfileClickHandle;
+            Panel.ProfilePopup.SettingsClicked += SettingsClickHandle;
+            Panel.LevelUpPopup.OpenNowClicked += OpenNowClickHandle;
 
             _wallet.Changed += WalletChangeHandle;
             _showcaseService.BankChanged += ShowcaseBankChangeHandle;
             _showcaseService.SlotsChanged += ShowcaseSlotsChangeHandle;
+            _levelAnnouncer.Ready += LevelNoticeReadyHandle;
+            _freeCaseOpeningsService.Changed += FreeOpeningsChangeHandle;
+            _revealGate.Opened += RevealGateOpenHandle;
             
             Panel.SetSoftCurrency(_wallet.Current.ToUnits());
             RefreshShowcaseBadge();
+            ShowFreeOpenings(_freeCaseOpeningsService.TotalCount);
+            Panel.LevelBadge.SetLevel(_levelService.Level);
+            Panel.LevelBadge.SetProgress(GetLevelProgress());
 
             _panelsService.Open(() => Panel.OthersDropBar);
 
@@ -78,6 +101,55 @@ namespace Features.GameHub.UI.Presenters
             Panel.SetShowcaseBadge(_showcaseService.IsBankBadgeVisible);
         }
 
+        private void FreeOpeningsChangeHandle()
+        {
+            var total = _freeCaseOpeningsService.TotalCount;
+
+            ShowFreeOpenings(_revealGate.IsOpen == true ? total : Mathf.Min(_shownFreeOpenings, total));
+        }
+
+        private void RevealGateOpenHandle()
+        {
+            ShowFreeOpenings(_freeCaseOpeningsService.TotalCount);
+        }
+
+        private void ShowFreeOpenings(int count)
+        {
+            _shownFreeOpenings = count;
+            Panel.SetCasesBadge(count);
+        }
+
+        private float GetLevelProgress()
+        {
+            return (float)_levelService.LevelExperience / _levelService.LevelExperienceSize;
+        }
+
+        private void LevelNoticeReadyHandle(LevelNotice notice)
+        {
+            Panel.LevelBadge.PlayGain(notice.Experience);
+            Panel.LevelBadge.PlayProgress(_levelService.Level, GetLevelProgress());
+
+            if (notice.LevelUps.Count == 0)
+            {
+                return;
+            }
+
+            _levelUpRequest = new LevelUpRequest(notice.LevelUps);
+
+            Panel.CloseDropdowns();
+            _panelsService.Close<ProfilePopup>();
+            _panelsService.Close<SettingsPanel>();
+            _panelsService.OpenWithPayload(() => Panel.LevelUpPopup, _levelUpRequest);
+        }
+
+        private void OpenNowClickHandle()
+        {
+            _panelsService.Close<LevelUpPopup>();
+
+            OpenTab(GameHubTab.Cases);
+            Panel.CasesSubPanel.RequestOpenCase(_levelUpRequest.Last.Reward.CaseId);
+        }
+
         private void TabClickHandle(GameHubTab tab)
         {
             OpenTab(tab);
@@ -99,6 +171,12 @@ namespace Features.GameHub.UI.Presenters
 
         private void ProfileClickHandle()
         {
+            _panelsService.Open(() => Panel.ProfilePopup);
+        }
+
+        private void SettingsClickHandle()
+        {
+            _panelsService.Close<ProfilePopup>();
             _panelsService.Open(() => Panel.SettingsPanel);
         }
 
@@ -114,12 +192,20 @@ namespace Features.GameHub.UI.Presenters
         {
             Panel.TabClicked -= TabClickHandle;
             Panel.ProfileClicked -= ProfileClickHandle;
+            Panel.ProfilePopup.SettingsClicked -= SettingsClickHandle;
+            Panel.LevelUpPopup.OpenNowClicked -= OpenNowClickHandle;
             _wallet.Changed -= WalletChangeHandle;
             _showcaseService.BankChanged -= ShowcaseBankChangeHandle;
             _showcaseService.SlotsChanged -= ShowcaseSlotsChangeHandle;
+            _levelAnnouncer.Ready -= LevelNoticeReadyHandle;
+            _freeCaseOpeningsService.Changed -= FreeOpeningsChangeHandle;
+            _revealGate.Opened -= RevealGateOpenHandle;
+            _levelAnnouncer.Clear();
 
             CloseActiveChildPanel();
             
+            _panelsService.Close<LevelUpPopup>();
+            _panelsService.Close<ProfilePopup>();
             _panelsService.Close<SettingsPanel>();
             _panelsService.Close<OthersDropBar>();
         }

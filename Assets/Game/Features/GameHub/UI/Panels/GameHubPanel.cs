@@ -4,11 +4,13 @@ using Features.Cases.UI.Panels;
 using Features.Clicker.UI.Panels;
 using Features.Contracts.UI.Panels;
 using Features.Inventory.UI.Panels;
+using Features.Levels.UI.Panels;
 using Features.OthersDrop.UI.Panels;
 using Features.Settings.UI.Panels;
 using Features.Showcase.UI.Panels;
 using Features.Upgrade.UI.Panels;
 using QCore.UISystem.Panels;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -27,6 +29,9 @@ namespace Features.GameHub.UI.Panels
         public ShowcaseSubPanel ShowcaseSubPanel => _showcaseSubPanel;
         public OthersDropBar OthersDropBar => _othersDropBar;
         public SettingsPanel SettingsPanel => _settingsPanel;
+        public LevelUpPopup LevelUpPopup => _levelUpPopup;
+        public ProfilePopup ProfilePopup => _profilePopup;
+        public LevelBadgeView LevelBadge => _levelBadge;
         
         [Header("Buttons")]
         [SerializeField] private Button _casesButton;
@@ -36,6 +41,8 @@ namespace Features.GameHub.UI.Panels
         [SerializeField] private Button _contractsButton;
         [SerializeField] private Button _showcaseButton;
         [SerializeField] private GameObject _showcaseBadge;
+        [SerializeField] private GameObject _casesBadge;
+        [SerializeField] private TMP_Text _casesBadgeText;
         [SerializeField] private Button _profileButton;
         [SerializeField] private TabIndicator _tabIndicator;
         
@@ -49,10 +56,13 @@ namespace Features.GameHub.UI.Panels
 
         [Header("Popups")]
         [SerializeField] private SettingsPanel _settingsPanel;
+        [SerializeField] private LevelUpPopup _levelUpPopup;
+        [SerializeField] private ProfilePopup _profilePopup;
 
         [Header("Hub elements")] 
         [SerializeField] private OthersDropBar _othersDropBar;
         [SerializeField] private NumberCounter _softCurrencyCounter;
+        [SerializeField] private LevelBadgeView _levelBadge;
 
         
         private void OnEnable()
@@ -74,6 +84,18 @@ namespace Features.GameHub.UI.Panels
         public void SetShowcaseBadge(bool isVisible)
         {
             _showcaseBadge.SetActive(isVisible);
+        }
+
+        public void SetCasesBadge(int count)
+        {
+            _casesBadge.SetActive(count > 0);
+            _casesBadgeText.text = count.ToString();
+        }
+
+        public void CloseDropdowns()
+        {
+            _upgradeSubPanel.SkinPicker.CloseDropdowns();
+            _contractSubPanel.SkinPicker.CloseDropdowns();
         }
 
         public void SetActiveTab(GameHubTab tab)

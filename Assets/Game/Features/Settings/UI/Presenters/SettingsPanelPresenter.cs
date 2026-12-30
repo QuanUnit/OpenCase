@@ -23,6 +23,8 @@ namespace Features.Settings.UI.Presenters
         {
             Panel.ClearSaveClickHandle -= ClearSaveClickHandle;
             Panel.CloseClickHandle -= CloseClickHandle;
+
+            _uiPanelsService.Close<ClearSaveConfirmPopup>();
         }
 
         private void ClearSaveClickHandle()

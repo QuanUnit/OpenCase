@@ -6,6 +6,7 @@
         "Features.Clicker",
         "Features.Contracts",
         "Features.Inventory",
+        "Features.Levels",
         "Features.OthersDrop",
         "Features.Settings",
         "Features.Showcase",

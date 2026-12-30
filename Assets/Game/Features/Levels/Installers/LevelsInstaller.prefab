@@ -45,3 +45,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Features.Levels::Features.Levels.Installers.LevelsInstaller
   _levelsConfig: {fileID: 11400000, guid: 9af3a179b05a5466dad6d5bf55ceb915, type: 2}
+  _levelBadgeConfig: {fileID: 11400000, guid: 0cf7d1097ac0442a490c8a4a646418b6, type: 2}
